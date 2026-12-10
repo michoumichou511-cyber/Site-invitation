@@ -5,3 +5,9 @@ onlyBuiltDependencies:
   - workerd
 ignoredBuiltDependencies:
   - unrs-resolver
+
+# @swc/core >= 1.16.12 livre son module natif compressé et le décompresse dans un cache au
+# premier chargement ; le conteneur de build Cloudflare refuse ce cache (ERR_SWC_NATIVE_CACHE).
+# 1.16.2 = dernière version avec le module brut. next-intl exige ~1.16.0 : compatible.
+overrides:
+  "@swc/core": "1.16.2"
