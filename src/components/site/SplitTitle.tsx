@@ -32,14 +32,30 @@ export function SplitTitle({
       if (cancelled || !ref.current) return;
       gsap.registerPlugin(ScrollTrigger, SplitText);
       const ctx = gsap.context(() => {
-        const split = SplitText.create(ref.current!, { type: "words" });
-        gsap.from(split.words, {
-          yPercent: 60,
-          opacity: 0,
-          stagger: 0.06,
-          duration: 0.7,
-          ease: "power3.out",
-          scrollTrigger: { trigger: ref.current, start: "top 85%", once: true },
+        // Chaque ligne monte depuis un masque (comme découpée dans la page). Jamais de
+        // découpe en lettres : elle casserait les liaisons de l'arabe. autoSplit recalcule
+        // les lignes si l'écran tourne ou si la police finit de charger.
+        SplitText.create(ref.current!, {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit: (self) => {
+            // Le masque coupe ce qui dépasse : on l'agrandit sans bouger le texte
+            // (jambages, accents, italiques).
+            for (const m of self.masks as HTMLElement[]) {
+              m.style.padding = "0.14em 0.1em";
+              m.style.margin = "-0.14em -0.1em";
+            }
+            return gsap.from(self.lines, {
+              yPercent: 110,
+              rotate: 3,
+              transformOrigin: "0% 100%",
+              stagger: 0.12,
+              duration: 0.95,
+              ease: "power4.out",
+              scrollTrigger: { trigger: ref.current, start: "top 88%", once: true },
+            });
+          },
         });
       });
       revert = () => ctx.revert();

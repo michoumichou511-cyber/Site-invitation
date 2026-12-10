@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { SplitTitle } from "@/components/site/SplitTitle";
 import { SealPlayground } from "./SealPlayground";
@@ -26,14 +27,15 @@ export async function HowItWorks() {
       <ol className="relative mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
         <span
           aria-hidden="true"
-          className="absolute start-6 top-6 bottom-6 w-px bg-gradient-to-b from-brass to-transparent md:start-[12%] md:end-[12%] md:top-6 md:bottom-auto md:h-px md:w-auto md:bg-gradient-to-r rtl:md:bg-gradient-to-l"
+          className="draw-line absolute start-6 top-6 bottom-6 w-px bg-gradient-to-b from-brass to-transparent md:start-[12%] md:end-[12%] md:top-6 md:bottom-auto md:h-px md:w-auto md:bg-gradient-to-r rtl:md:bg-gradient-to-l"
         />
         {steps.map(([title, text], i) => (
           <li
             key={i}
+            style={{ "--i": i } as CSSProperties}
             className="reveal relative flex gap-4 md:flex-col md:items-center md:text-center"
           >
-            <span className="relative grid size-12 flex-none place-items-center rounded-full border border-brass bg-surface text-brass-ink shadow-float">
+            <span className="badge-in relative grid size-12 flex-none place-items-center rounded-full border border-brass bg-surface text-brass-ink shadow-float">
               <svg
                 viewBox="0 0 24 24"
                 className="size-5"
@@ -136,7 +138,7 @@ export async function Compare() {
           </thead>
           <tbody>
             {Object.entries(rows).map(([key, [label, digital, paper]]) => (
-              <tr key={key} className="border-t border-wall align-top">
+              <tr key={key} className="reveal-row border-t border-wall align-top">
                 <th scope="row" className="p-3 text-start font-bold">
                   {label}
                 </th>
@@ -158,12 +160,13 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
     <section className="mx-auto max-w-site px-4 py-16">
       {showTitle && <SplitTitle className={sectionTitle}>{h("packsTitle")}</SplitTitle>}
       <div className="mt-8 grid gap-6 md:grid-cols-3">
-        {PACK_IDS.map((id) => {
+        {PACK_IDS.map((id, n) => {
           const popular = id === "premium";
           const items = t.raw(`${id}.items`) as string[];
           return (
             <article
               key={id}
+              style={{ "--i": n } as CSSProperties}
               className={`reveal relative flex flex-col gap-4 rounded-card bg-surface p-6 ${popular ? "border-2 border-sea shadow-float" : "border border-wall"}`}
             >
               {popular && (
@@ -209,8 +212,12 @@ export async function ReviewsList({ reviews }: { reviews: PublicReview[] }) {
   }
   return (
     <ul className="mt-8 grid gap-5 md:grid-cols-3">
-      {reviews.map((r) => (
-        <li key={r.id} className="reveal rounded-card border border-wall bg-surface p-6">
+      {reviews.map((r, n) => (
+        <li
+          key={r.id}
+          style={{ "--i": n } as CSSProperties}
+          className="reveal rounded-card border border-wall bg-surface p-6"
+        >
           <p aria-label={t("rating", { rating: r.rating })} className="text-brass">
             {"★".repeat(r.rating)}
             <span className="text-wall">{"★".repeat(5 - r.rating)}</span>
@@ -247,7 +254,7 @@ export async function FinalCta() {
   const c = await getTranslations("common");
   return (
     <section className="mx-auto max-w-site px-4 py-16">
-      <div className="reveal rounded-card bg-sea px-6 py-12 text-center text-white md:px-12">
+      <div className="reveal-zoom rounded-card bg-sea px-6 py-12 text-center text-white md:px-12">
         <h2 className="text-[28px] md:text-[40px]">{t("ctaTitle")}</h2>
         <p className="mx-auto mt-3 max-w-prose text-white/90">{t("ctaText")}</p>
         <Link

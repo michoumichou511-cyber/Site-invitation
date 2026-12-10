@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDa, type CatalogItem } from "@/lib/catalog";
@@ -26,19 +27,23 @@ export async function TemplateCard({
   return (
     <Link
       href={`/modeles/${item.slug}`}
+      style={{ "--i": (index ?? 0) % 3 } as CSSProperties}
       className="reveal group relative block aspect-[3/4.3] overflow-hidden rounded-[24px] bg-cedar shadow-float transition-transform duration-500 [transform-style:preserve-3d] hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(-4deg)] motion-reduce:hover:transform-none rtl:hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(4deg)]"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- aperçus WebP/SVG déjà optimisés */}
-      <img
-        src={media?.card ?? item.previewImage}
-        alt=""
-        width={360}
-        height={780}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 size-full object-cover object-top"
-      />
-      {media && <CardVideo src={media.video} poster={media.card} />}
+      {/* Image et vidéo glissent ensemble, un peu plus lentement que la page (.card-parallax). */}
+      <div className="card-parallax absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element -- aperçus WebP/SVG déjà optimisés */}
+        <img
+          src={media?.card ?? item.previewImage}
+          alt=""
+          width={360}
+          height={780}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-top"
+        />
+        {media && <CardVideo src={media.video} poster={media.card} />}
+      </div>
 
       <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         {index !== undefined && (

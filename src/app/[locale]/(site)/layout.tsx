@@ -15,6 +15,7 @@ export default function SiteLayout({ children, params }: LayoutProps<"/[locale]"
   const home = useTranslations("home");
   return (
     <>
+      <div className="scroll-progress" aria-hidden="true" />
       <SiteHeader />
       <div id="contenu">{children}</div>
       <SiteFooter />

@@ -77,6 +77,26 @@ body {
   --font-script-family: var(--font-aref-ruqaa);
 }
 
+/* Sens de lecture pour les déplacements horizontaux (1 = gauche → droite). */
+:root {
+  --dir: 1;
+}
+[dir="rtl"] {
+  --dir: -1;
+}
+
+/* Barre de progression : cachée tant que le navigateur ne sait pas la piloter au défilement. */
+.scroll-progress {
+  display: none;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brass), var(--sea));
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------------------
    Mouvement du site, en CSS seul : rien à télécharger, 60 i/s (opacité et
    déplacements uniquement), et tout reste lisible si l'animation ne se lance pas.
@@ -85,7 +105,67 @@ body {
 @keyframes rise {
   from {
     opacity: 0.01;
-    translate: 0 22px;
+    translate: 0 36px;
+    scale: 0.96;
+  }
+}
+
+/* Ligne du tableau comparatif : glisse depuis le côté de lecture. */
+@keyframes row-in {
+  from {
+    opacity: 0.01;
+    translate: calc(var(--dir, 1) * -28px) 0;
+  }
+}
+
+/* Bloc final : monte et grandit. */
+@keyframes zoom-in {
+  from {
+    opacity: 0.01;
+    scale: 0.88;
+    translate: 0 48px;
+  }
+}
+
+/* Fil des étapes qui se dessine pendant qu'on défile. */
+@keyframes draw-y {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes draw-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Pastille numérotée qui rebondit à l'arrivée. */
+@keyframes badge-in {
+  from {
+    opacity: 0.01;
+    scale: 0.4;
+  }
+  70% {
+    scale: 1.14;
+  }
+}
+
+/* Image de carte : glisse plus lentement que la page (agrandie pour ne jamais montrer le bord). */
+@keyframes parallax {
+  from {
+    translate: 0 -5%;
+    scale: 1.14;
+  }
+  to {
+    translate: 0 5%;
+    scale: 1.14;
+  }
+}
+
+/* Barre de progression de la page, en haut. */
+@keyframes progress {
+  from {
+    scale: 0 1;
   }
 }
 
@@ -213,18 +293,77 @@ body {
     animation-delay: 180ms;
   }
 
-  /* Cartes révélées au défilement (sans JavaScript, navigateurs récents ;
-     ailleurs elles sont simplement visibles). */
+  /* Révélations au défilement (sans JavaScript, navigateurs récents ; ailleurs tout est
+     simplement visible). Opacité, déplacement et échelle seulement : 60 i/s sur téléphone
+     modeste. --i = rang dans une grille : sur grand écran, chaque carte démarre un peu
+     après sa voisine (sur téléphone elles sont déjà l'une sous l'autre). */
   @supports (animation-timeline: view()) {
     .reveal {
+      --d: 0;
       animation: rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 75%;
+      animation-range: entry calc(var(--d) * 12%) entry calc(70% + var(--d) * 12%);
+    }
+    @media (min-width: 768px) {
+      .reveal {
+        --d: var(--i, 0);
+      }
+    }
+
+    .reveal-row {
+      animation: row-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .reveal-zoom {
+      animation: zoom-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    /* Le fil se dessine du haut vers le bas (téléphone), du début vers la fin (grand écran,
+       sens inversé en arabe). */
+    .draw-line {
+      transform-origin: top;
+      animation: draw-y linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+    }
+    @media (min-width: 768px) {
+      .draw-line {
+        transform-origin: left;
+        animation-name: draw-x;
+      }
+      [dir="rtl"] .draw-line {
+        transform-origin: right;
+      }
+    }
+
+    .badge-in {
+      animation: badge-in linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 95%;
+    }
+
+    .card-parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+
+    .scroll-progress {
+      display: block;
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    [dir="rtl"] .scroll-progress {
+      transform-origin: right;
     }
   }
 
   /* Dans un carrousel horizontal, pas de révélation au défilement vertical. */
-  .no-reveal .reveal {
+  .no-reveal :is(.reveal, .card-parallax) {
     animation: none;
   }
 
