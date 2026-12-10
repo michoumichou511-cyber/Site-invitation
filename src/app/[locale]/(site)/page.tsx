@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
+import { Ornament } from "@/components/home/Ornament";
 import {
   Compare,
   FaqList,
@@ -63,16 +64,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HowItWorks />
       <Compare />
       <Packs />
-      <section className="mx-auto max-w-site px-4 py-16">
-        <SplitTitle className="text-[28px] text-cedar md:text-[40px]">
-          {t("reviewsTitle")}
-        </SplitTitle>
-        <ReviewsList reviews={reviews} />
+      <section className="band-paper">
+        <div className="mx-auto max-w-site px-4 py-20 md:py-28">
+          <div className="flex flex-col items-center text-center">
+            <Ornament className="text-brass-ink" />
+            <SplitTitle className="h-section mt-5 max-w-[18ch]">{t("reviewsTitle")}</SplitTitle>
+          </div>
+          <ReviewsList reviews={reviews} />
+        </div>
       </section>
-      <section className="mx-auto max-w-site px-4 py-16">
+      <section className="mx-auto max-w-3xl px-4 py-20 md:py-28">
         <div className="flex items-end justify-between gap-4">
-          <SplitTitle className="text-[28px] text-cedar md:text-[40px]">{t("faqTitle")}</SplitTitle>
-          <Link href="/faq" className="inline-flex min-h-12 items-center font-bold text-sea">
+          <SplitTitle className="h-section max-w-[14ch]">{t("faqTitle")}</SplitTitle>
+          <Link href="/faq" className="btn btn-ghost flex-none px-5">
             {t("faqAll")}
           </Link>
         </div>

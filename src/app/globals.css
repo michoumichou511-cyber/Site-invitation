@@ -16,6 +16,11 @@
   --color-coral: var(--coral);
   --color-danger: var(--danger);
   --color-whatsapp: var(--whatsapp);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-night: var(--night);
+  --color-brass-light: var(--brass-light);
+  --color-sea-deep: var(--sea-deep);
 
   --font-display: var(--font-display-family);
   --font-sans: var(--font-body-family);
@@ -34,7 +39,9 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  /* Grain de papier : une tuile SVG de 160 px répétée, pas de filtre plein écran. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .26 0 0 0 0 .1 0 0 0 0 .05 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--ink);
   font-family: var(--font-body-family), system-ui, sans-serif;
   font-size: 16px;
@@ -95,6 +102,228 @@ body {
   height: 3px;
   background: linear-gradient(90deg, var(--brass), var(--sea));
   pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Mise en page « papeterie de la Casbah » : bandes alternées (sable, papier, cèdre
+   profond, bleu profond), cadres à double filet de laiton, motif d'étoile à 8 branches.
+   Tout est en CSS : aucune image à télécharger.
+   --------------------------------------------------------------------------- */
+
+/* Étoile à 8 branches (khatem) répétée, en filet laiton très discret. */
+:root {
+  --zellige-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23d7c099' stroke-opacity='.17'%3E%3Crect x='12' y='12' width='40' height='40'/%3E%3Crect x='12' y='12' width='40' height='40' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/svg%3E");
+}
+
+@layer components {
+/* Bande papier : un ton plus chaud et un peu plus clair que le fond. */
+.band-paper {
+  background-color: var(--paper-deep);
+  border-block: 1px solid var(--hairline);
+}
+
+/* Bande sombre : cèdre profond, motif zellige, texte clair. Les titres et filets s'adaptent. */
+.band-night {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--night);
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgb(215 192 153 / 0.1), transparent 60%),
+    var(--zellige-tile);
+  color: var(--wall);
+}
+.band-night :where(h1, h2, h3, strong) {
+  color: #fff;
+}
+.band-night .eyebrow {
+  color: var(--brass);
+}
+.band-night .lead {
+  color: rgb(220 216 207 / 0.86);
+}
+
+/* Bande bleu profond (appel final). */
+.band-sea {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--sea-deep);
+  background-image:
+    radial-gradient(90% 90% at 50% 0%, rgb(168 199 222 / 0.22), transparent 62%),
+    var(--zellige-tile);
+  color: #fff;
+}
+
+/* Contour de focus clair sur les fonds sombres (le bleu y ferait moins de 3:1). */
+.band-night :focus-visible,
+.band-sea :focus-visible {
+  outline-color: var(--brass);
+}
+
+/* Cadre à double filet, comme une carte imprimée. */
+.frame {
+  position: relative;
+  background-color: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  box-shadow: var(--shadow-float);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  pointer-events: none;
+}
+.frame-night {
+  background-color: var(--night);
+  border-color: var(--hairline-night);
+  color: var(--wall);
+}
+.frame-night::before {
+  border-color: var(--hairline-night);
+}
+
+/* Surtitre : filets de part et d'autre, comme sur un faire-part. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass-ink);
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+:where([dir="rtl"]) .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Surtitre seul (aligné au début, texte long) : sans filets. */
+.eyebrow-plain::before,
+.eyebrow-plain::after {
+  display: none;
+}
+
+/* Titre de section : plus grand, mot en italique laiton avec <em>. */
+.h-section {
+  font-size: clamp(32px, 8.4vw, 52px);
+  line-height: 1.06;
+  color: var(--cedar);
+  text-wrap: balance;
+}
+:where([dir="rtl"]) .h-section {
+  line-height: 1.35;
+}
+.h-section em {
+  color: var(--brass-ink);
+  font-style: italic;
+}
+.band-night .h-section,
+.band-sea .h-section {
+  color: #fff;
+}
+.band-night .h-section em,
+.band-sea .h-section em {
+  color: var(--brass);
+}
+
+/* Boutons : pilule 48 px, filet intérieur laiton, ombre portée colorée. */
+.btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease,
+    translate 0.2s ease;
+}
+.btn-primary {
+  background-color: var(--sea);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 10px 22px -10px rgb(4 85 136 / 0.75);
+}
+.btn-primary:hover {
+  background-color: var(--sea-deep);
+}
+.btn-ghost {
+  color: var(--sea);
+  box-shadow: inset 0 0 0 1.5px var(--sea);
+}
+.btn-ghost:hover {
+  background-color: rgb(4 85 136 / 0.08);
+}
+.btn-gold {
+  background-color: var(--brass);
+  color: var(--night);
+  box-shadow: 0 10px 22px -10px rgb(215 192 153 / 0.55);
+}
+.btn-gold:hover {
+  background-color: var(--brass-light);
+}
+.btn-light {
+  background-color: var(--paper);
+  color: var(--sea-deep);
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+}
+.btn-light:hover {
+  background-color: #fff;
+}
+.btn-line-night {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--hairline-night);
+}
+.btn-line-night:hover {
+  background-color: rgb(255 255 255 / 0.08);
+}
+
+/* Lien de navigation : filet laiton qui se dessine au survol. */
+.nav-link {
+  position: relative;
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--brass-ink);
+  scale: 0 1;
+  transition: scale 0.25s ease;
+}
+.nav-link:hover {
+  color: var(--cedar);
+}
+.nav-link:hover::after {
+  scale: 1 1;
+}
+}
+
+/* Sur l'accueil, la bande bleue finale touche directement le pied de page. */
+#contenu:has(> main.home) + footer {
+  margin-top: 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -386,16 +615,18 @@ body {
   }
 
   /* Retour au toucher sur tous les boutons ronds. */
-  #contenu :is(a, button).rounded-full {
+  #contenu :is(a, button):is(.rounded-full, .btn) {
     transition:
       scale 0.15s ease,
       translate 0.2s ease,
-      box-shadow 0.2s ease;
+      box-shadow 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
-  #contenu :is(a, button).rounded-full:hover {
+  #contenu :is(a, button):is(.rounded-full, .btn):hover {
     translate: 0 -2px;
   }
-  #contenu :is(a, button).rounded-full:active {
+  #contenu :is(a, button):is(.rounded-full, .btn):active {
     scale: 0.96;
   }
 }

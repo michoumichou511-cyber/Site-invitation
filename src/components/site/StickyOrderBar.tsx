@@ -46,7 +46,7 @@ export function StickyOrderBar({ cta, from }: { cta: string; from: string }) {
 
   return (
     <div className="bar-in fixed inset-x-0 bottom-0 z-30 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-      <div className="flex items-center gap-2 rounded-full bg-cedar p-1.5 shadow-float">
+      <div className="flex items-center gap-2 rounded-full bg-night p-1.5 shadow-float ring-1 ring-[var(--hairline-night)]">
         <Link
           href="/commander"
           className="sheen flex min-h-12 flex-1 items-center justify-between gap-2 rounded-full bg-sea ps-5 pe-4 text-white"

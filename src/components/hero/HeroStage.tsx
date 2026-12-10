@@ -292,14 +292,14 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
         <Motifs className="opacity-60" />
         <div className="z-10 flex flex-col gap-3 md:gap-5">
           <span
-            className="rise text-sm font-bold tracking-[0.14em] text-cedar uppercase rtl:tracking-normal"
+            className="rise eyebrow eyebrow-plain"
             style={order(0)}
           >
             {copy.eyebrow}
           </span>
           <h1
             style={order(1)}
-            className="rise text-[clamp(30px,8.5vw,40px)] [text-wrap:balance] text-ink md:text-[clamp(38px,5.4vw,64px)]"
+            className="rise text-[clamp(34px,9.6vw,46px)] [text-wrap:balance] text-cedar md:text-[clamp(44px,5.6vw,72px)]"
           >
             {copy.titlePre} <WordRotator words={copy.words} />
           </h1>
@@ -309,13 +309,13 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
           <div className="rise flex flex-wrap gap-3" style={order(3)}>
             <a
               href={copy.ctaHref}
-              className="sheen inline-flex min-h-12 items-center rounded-full bg-sea px-6 font-bold text-white"
+              className="btn btn-primary sheen px-7"
             >
               {copy.cta}
             </a>
             <a
               href={copy.howHref}
-              className="hidden min-h-12 items-center rounded-full border-[1.5px] border-sea px-6 font-bold text-sea md:inline-flex"
+              className="btn btn-ghost hidden px-7 md:inline-flex"
             >
               {copy.how}
             </a>
@@ -339,7 +339,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
           role="img"
           aria-label={copy.phoneLabel}
         >
-          <div className="absolute inset-x-[14%] top-[6%] bottom-0 rounded-t-full border border-b-0 border-wall bg-gradient-to-b from-wall to-transparent" />
+          <div className="absolute inset-x-[12%] top-[5%] bottom-0 rounded-t-full border border-b-0 border-[var(--hairline)] bg-gradient-to-b from-paper-deep via-paper-deep/50 to-transparent shadow-[inset_0_0_0_7px_var(--bg),inset_0_0_0_8px_var(--hairline)]" />
           {mode === "3d" && screen ? (
             <div className="absolute inset-0">
               <PhoneScene
@@ -371,7 +371,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
               <div
                 key={chip.k}
                 style={order(i)}
-                className={`chip-in absolute z-10 flex items-center gap-2.5 rounded-card border border-wall bg-surface px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]}`}
+                className={`chip-in absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]}`}
               >
                 <span className="grid size-7 flex-none place-items-center rounded-[10px] bg-sea-light/40 text-sea md:size-8">
                   <svg

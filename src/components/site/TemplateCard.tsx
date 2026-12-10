@@ -28,7 +28,7 @@ export async function TemplateCard({
     <Link
       href={`/modeles/${item.slug}`}
       style={{ "--i": (index ?? 0) % 3 } as CSSProperties}
-      className="reveal group relative block aspect-[3/4.3] overflow-hidden rounded-[24px] bg-cedar shadow-float transition-transform duration-500 [transform-style:preserve-3d] hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(-4deg)] motion-reduce:hover:transform-none rtl:hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(4deg)]"
+      className="reveal group relative block aspect-[3/4.3] overflow-hidden rounded-[24px] border border-[var(--hairline)] bg-cedar shadow-float transition-transform duration-500 [transform-style:preserve-3d] hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(-4deg)] motion-reduce:hover:transform-none rtl:hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(4deg)]"
     >
       {/* Image et vidéo glissent ensemble, un peu plus lentement que la page (.card-parallax). */}
       <div className="card-parallax absolute inset-0">

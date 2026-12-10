@@ -31,6 +31,11 @@ Ces valeurs vont dans `src/styles/tokens.css`. Les couleurs du site viennent des
 | `--zellige` | #16544E | vert zellige mesuré (Tlemcen) | Succès, « Présent » |
 | `--coral` | #DB7456 | corail mesuré (bijoux kabyles) | Alertes douces, badges « Nouveau » |
 | `--danger` | #A3302A | dérivée du corail | Erreurs, « Absent » |
+| `--paper` | #F7F3EA | dérivée | Cartes et cadres clairs sur `--bg` |
+| `--paper-deep` | #F2ECDF | dérivée | Bandes alternées (`.band-paper`), 4,65:1 avec `--brass-ink` |
+| `--night` | #1F0E06 | dérivée du cèdre | Bandes sombres (`.band-night`), pied de page, barre fixe |
+| `--brass-light` | #ECDFC3 | dérivée du laiton | Texte et survols sur fond sombre |
+| `--sea-deep` | #033D63 | dérivée du bleu | Survol des boutons, bande finale (`.band-sea`) |
 
 Contrastes calculés (minimum exigé : 4,5:1) : `--ink` sur `--bg` 14,5:1 · blanc sur `--sea` 7,9:1 · `--sea` sur `--bg` 6,6:1 · `--ink-soft` sur `--bg` 5,5:1 · blanc sur `--zellige` 8,7:1 · blanc sur `--danger` 7,0:1. Attention : sur `--coral`, écrire en `--ink` (5,5:1), jamais en blanc (3,2:1, illisible).
 
@@ -54,6 +59,8 @@ Interligne : 1,6 pour le texte, 1,1 pour les titres latins, 1,4 pour les titres 
 - Rayons : 8 px (champs), 16 px (cartes), 999 px (boutons), arche pour les cadres de photo (rayon complet en haut).
 - Une seule ombre douce pour les éléments qui flottent : `0 12px 32px -12px rgba(43,20,10,.25)`.
 - Grille : 4 colonnes sur mobile, 8 sur tablette, 12 sur ordinateur, largeur maximale 1 180 px.
+
+**Mise en page « papeterie de la Casbah »** (`globals.css`, couche `components`) : l'accueil alterne des bandes sable, papier (`.band-paper`), cèdre profond à motif zellige (`.band-night`) et bleu profond (`.band-sea`). Les blocs sont des cartes à double filet de laiton (`.frame`, `.frame-night`), les surtitres ont des filets de chaque côté (`.eyebrow`), les titres de section font 32 / 52 px (`.h-section`, mot d'accent en `<em>` laiton), les boutons sont `.btn` + `.btn-primary` / `.btn-ghost` / `.btn-gold` / `.btn-light`. Le grain du papier et l'étoile à 8 branches sont des SVG intégrés (rien à télécharger). Sur fond sombre, le contour de focus passe en laiton.
 
 ## Composants
 

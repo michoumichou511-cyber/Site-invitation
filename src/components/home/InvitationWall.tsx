@@ -47,9 +47,9 @@ export async function InvitationWall({
               href={`/modeles/${item.slug}`}
               tabIndex={copy === 1 ? -1 : undefined}
               aria-label={item.name[locale]}
-              className={`group relative block overflow-hidden bg-cedar shadow-float ring-1 ring-black/5 transition-transform duration-500 hover:-translate-y-1.5 ${
+              className={`group relative block overflow-hidden bg-cedar shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] ring-1 ring-[var(--hairline-night)] transition-transform duration-500 hover:-translate-y-1.5 ${
                 kind === "open"
-                  ? "aspect-[360/780] w-[150px] rounded-[26px] border-[5px] border-[#2B140A] md:w-[190px]"
+                  ? "aspect-[360/780] w-[150px] rounded-[26px] border-[5px] border-[#4a2412] md:w-[190px]"
                   : "aspect-[3/4] w-[130px] rounded-card md:w-[160px]"
               }`}
             >
@@ -76,19 +76,17 @@ export async function InvitationWall({
     ));
 
   return (
-    <section className="relative overflow-hidden py-16 md:py-24" aria-labelledby="wall-title">
-      <Motifs className="opacity-70" />
+    <section className="band-night relative overflow-hidden py-20 md:py-28" aria-labelledby="wall-title">
+      <Motifs className="opacity-40" />
       <div className="relative mx-auto max-w-site px-4 text-center">
-        <p className="text-sm font-bold tracking-[0.14em] text-brass-ink uppercase rtl:tracking-normal">
-          {t("wallEyebrow")}
-        </p>
+        <p className="eyebrow">{t("wallEyebrow")}</p>
         <SplitTitle
           id="wall-title"
-          className="mx-auto mt-3 max-w-[22ch] text-[28px] [text-wrap:balance] text-cedar md:text-[44px]"
+          className="h-section mx-auto mt-4 max-w-[20ch]"
         >
           {t("wallTitle")}
         </SplitTitle>
-        <p className="mx-auto mt-4 max-w-[52ch] text-ink-soft md:text-lg">{t("wallLead")}</p>
+        <p className="lead mx-auto mt-4 max-w-[52ch] md:text-lg">{t("wallLead")}</p>
       </div>
 
       <WallRunner className="wall relative mt-10 flex flex-col gap-5 md:mt-14 md:gap-7">
@@ -99,7 +97,7 @@ export async function InvitationWall({
       <div className="relative mt-10 text-center">
         <Link
           href="/modeles"
-          className="sheen inline-flex min-h-12 items-center rounded-full bg-sea px-7 font-bold text-white"
+          className="btn btn-gold sheen px-8"
         >
           {t("wallCta")}
         </Link>
