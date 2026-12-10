@@ -8,7 +8,7 @@ export function SiteFooter() {
   const c = useTranslations("common");
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-24 bg-cedar text-wall">
+    <footer className="mt-24 bg-cedar text-wall max-md:pb-20">
       <div className="mx-auto grid max-w-site gap-10 px-4 py-14 md:grid-cols-3">
         <div className="space-y-3">
           <p className="font-display text-2xl text-white">{c("brand")}</p>

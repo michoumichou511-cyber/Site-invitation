@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
+import { InvitationWall } from "@/components/home/InvitationWall";
 import {
   Compare,
   FaqList,
@@ -8,10 +9,15 @@ import {
   HowItWorks,
   Packs,
   ReviewsList,
+  SealShowcase,
 } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
 import { Link } from "@/i18n/navigation";
 import { getCatalog, getPublishedReviews } from "@/lib/catalog";
+import { demoMedia } from "@/lib/demoMedia";
+
+/** Modèles du tour du téléphone 3D, dans l'ordre des écrans (mariage, anniversaire, naissance). */
+const TOUR = ["karakou", "ciel", "baie-alger"];
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +35,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const copy: HeroCopy = {
     lang: locale,
     eyebrow: t("eyebrow"),
-    title: t("heroTitle"),
+    titlePre: t("heroPre"),
+    words: t.raw("heroWords") as string[],
+    videos: TOUR.map((slug) => demoMedia(slug, locale)?.video ?? ""),
     lead: t("heroLead"),
     cta: c("seeModels"),
     ctaHref: `/${locale}/modeles`,
@@ -49,8 +57,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <main className="home">
       <HeroStage copy={copy} />
-      <HowItWorks />
+      <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />
+      <SealShowcase />
+      <HowItWorks />
       <Compare />
       <Packs />
       <section className="mx-auto max-w-site px-4 py-16">

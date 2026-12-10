@@ -59,6 +59,6 @@ test("version sans animation (reduced-motion) : tout le contenu reste lisible", 
   });
   const page = await ctx.newPage();
   await page.goto("/fr");
-  await expect(page.getByRole("heading", { name: "Trois étapes, livré en 24 h" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quatre étapes, livré en 24 h" })).toBeVisible();
   await ctx.close();
 });

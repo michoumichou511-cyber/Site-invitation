@@ -1,0 +1,20 @@
+import { DEMOS } from "@/invitation/demos";
+
+/**
+ * Médias des démos enregistrés par `pnpm demo:videos` dans public/demos/<modèle>/.
+ * Seuls les modèles qui ont une démo en ont ; les autres gardent leur aperçu SVG.
+ */
+const RECORDED = new Set<string>(DEMOS.map((d) => d.template.slug));
+
+export type DemoMedia = { video: string; poster: string; card: string };
+
+export function demoMedia(slug: string, lang: "fr" | "ar"): DemoMedia | null {
+  if (!RECORDED.has(slug)) return null;
+  const s = lang === "ar" ? ".ar" : "";
+  const dir = `/demos/${slug}`;
+  return {
+    video: `${dir}/phone${s}.mp4`,
+    poster: `${dir}/poster${s}.webp`,
+    card: `${dir}/card${s}.webp`,
+  };
+}

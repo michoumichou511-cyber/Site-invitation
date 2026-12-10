@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "./config";
 import { createConfetti } from "./confetti";
+import { useDemoPlayback, type DemoControls } from "./demoPlay";
 import { translator, type Dicts } from "./i18n";
 import { SoundOffIcon, SoundOnIcon } from "./icons";
 import { useMusic } from "./music";
@@ -40,6 +41,7 @@ export function InvitationApp({
   const [lang, setLang] = useState<Lang>(vm.defaultLang);
   const [opened, setOpened] = useState(false);
   const [ctaHidden, setCtaHidden] = useState(Boolean(vm.existingRsvp));
+  const demo = useRef<DemoControls>({});
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
   const musicConfig = vm.config.music;
   const music = useMusic(
@@ -101,6 +103,11 @@ export function InvitationApp({
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(() => confetti.current?.burst(), reduce ? 0 : 900);
   }, [music]);
+
+  useDemoPlayback(Boolean(vm.demoPlay), {
+    open: () => demo.current.open?.(),
+    rsvp: (seats) => demo.current.rsvp?.(seats),
+  });
 
   const onAnswered = useCallback(
     (answer: "oui" | "non") => {
@@ -173,6 +180,7 @@ export function InvitationApp({
         greeting={vm.guest ? t("greeting", { name: vm.guest.name }) : ""}
         onOpen={onOpen}
         onGone={() => setOpened(true)}
+        demoRef={demo}
       />
 
       <main ref={main} className="inv-main">
@@ -182,7 +190,7 @@ export function InvitationApp({
         {vm.config.sections.venue && <Venue {...props} />}
         {theme.candle && <Candle {...props} onBlow={() => confetti.current?.burst(0.5)} />}
         {vm.config.sections.gallery && <Gallery {...props} style={theme.galleryStyle} />}
-        <Rsvp {...props} onAnswered={onAnswered} />
+        <Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />
         <Guestbook {...props} />
         <Closing {...props} />
       </main>

@@ -1,43 +1,79 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDa, type CatalogItem } from "@/lib/catalog";
+import { demoMedia } from "@/lib/demoMedia";
+import { CardVideo } from "./CardVideo";
 
-/** Carte modèle : aperçu en arche, nom, événements, prix « à partir de », badges. */
-export async function TemplateCard({ item, locale }: { item: CatalogItem; locale: "fr" | "ar" }) {
+/**
+ * Carte modèle : la vraie démo joue en boucle dans la carte (image d'aperçu avant),
+ * numéro, badges, nom FR/AR, événements, prix « à partir de » et « Voir la démo ».
+ * Légère inclinaison 3D au survol (inversée en arabe).
+ */
+export async function TemplateCard({
+  item,
+  locale,
+  index,
+}: {
+  item: CatalogItem;
+  locale: "fr" | "ar";
+  /** Rang affiché dans la grille (01, 02…). */
+  index?: number;
+}) {
   const t = await getTranslations("catalog");
   const c = await getTranslations("common");
   const ev = await getTranslations("events");
+  const media = demoMedia(item.slug, locale);
   return (
     <Link
       href={`/modeles/${item.slug}`}
-      className="reveal group block rounded-card bg-surface p-3 shadow-float transition-transform duration-300 [transform-style:preserve-3d] hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(-4deg)] motion-reduce:hover:transform-none rtl:hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(4deg)]"
+      className="reveal group relative block aspect-[3/4.3] overflow-hidden rounded-[24px] bg-cedar shadow-float transition-transform duration-500 [transform-style:preserve-3d] hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(-4deg)] motion-reduce:hover:transform-none rtl:hover:[transform:perspective(900px)_rotateX(4deg)_rotateY(4deg)]"
     >
-      <div className="relative overflow-hidden rounded-t-full bg-wall">
-        {/* eslint-disable-next-line @next/next/no-img-element -- aperçus SVG/WebP déjà optimisés */}
-        <img
-          src={item.previewImage}
-          alt=""
-          width={270}
-          height={570}
-          loading="lazy"
-          className="aspect-[3/4] w-full object-cover object-top"
-        />
-        {item.badges.length > 0 && (
-          <div className="absolute start-3 top-[40%] flex flex-col gap-1">
-            {item.badges.map((b) => (
-              <span key={b} className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-ink">
-                {t(`badges.${b}`)}
-              </span>
-            ))}
-          </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- aperçus WebP/SVG déjà optimisés */}
+      <img
+        src={media?.card ?? item.previewImage}
+        alt=""
+        width={360}
+        height={780}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 size-full object-cover object-top"
+      />
+      {media && <CardVideo src={media.video} poster={media.card} />}
+
+      <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+        {index !== undefined && (
+          <span className="grid size-9 place-items-center rounded-full bg-black/35 text-sm font-bold text-white backdrop-blur">
+            {String(index + 1).padStart(2, "0")}
+          </span>
         )}
+        <div className="ms-auto flex flex-col items-end gap-1">
+          {item.badges.map((b) => (
+            <span key={b} className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-ink">
+              {t(`badges.${b}`)}
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="space-y-1 px-1 pt-3 pb-1">
-        <h3 className="text-xl text-cedar">{item.name[locale]}</h3>
-        <p className="text-sm text-ink-soft">{item.eventTypes.map((e) => ev(e)).join(" · ")}</p>
-        <p className="font-bold text-sea">
-          {c("from", { price: c("da", { amount: formatDa(item.basePriceDa, locale) }) })}
-        </p>
+
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pt-16 pb-4 text-white">
+        <h3 className="text-2xl">{item.name[locale]}</h3>
+        <p className="text-sm opacity-85">{item.eventTypes.map((e) => ev(e)).join(" · ")}</p>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="font-bold">
+            {c("from", { price: c("da", { amount: formatDa(item.basePriceDa, locale) }) })}
+          </span>
+          <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold backdrop-blur transition-colors group-hover:bg-white group-hover:text-cedar">
+            {t("seeDemo")}
+            <svg
+              viewBox="0 0 24 24"
+              className="size-4 rtl:-scale-x-100"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </div>
       </div>
     </Link>
   );

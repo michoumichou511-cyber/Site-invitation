@@ -207,3 +207,62 @@ Teste en fr et ar à 375x812 et respecte le budget de performance.
 ```
 
 Règle : uniquement des illustrations, polices et musiques que vous avez le droit d'utiliser commercialement (ressources gratuites ou Pro de Canva selon leur licence, polices Google Fonts, créations maison).
+
+## Après le MVP : phases 7 à 10 (Studio, automatisations, IA)
+
+Détail complet dans `docs/V2_STUDIO_IA_AUTOMATISATIONS.md`. Une phase à la fois, en mode plan.
+
+**Phase 7 — Studio simple + Brief admin** (peut être avancée juste après la phase 3)
+
+```text
+Lis docs/V2_STUDIO_IA_AUTOMATISATIONS.md (sections 1.4, 1.6 et 5). Construis la version simple
+du Studio sur /[lang]/studio (5 écrans : événement, ambiance, couleurs, inspirations, contact),
+la table design_briefs (+ brief_assets) avec une migration Drizzle, l'envoi des images dans R2
+(compressées dans le navigateur), la page /admin/briefs/[id] et l'e-mail à l'équipe.
+La config du brief doit utiliser le même schéma zod que le moteur d'invitation, pour que le
+Studio complet de la phase 9 s'y branche sans rien casser. FR et AR, 375x812.
+Vérifie les critères « Terminé quand » de la phase 7. Montre-moi le plan avant de coder.
+```
+
+**Phase 8 — Automatisations et centre de contrôle**
+
+```text
+Lis docs/V2_STUDIO_IA_AUTOMATISATIONS.md section 3. Mets en place les tâches de la section 3.1
+avec Cloudflare Cron Triggers (et Queues si utile) : idempotentes, journalisées dans
+automation_runs, activables une par une depuis /admin/automatisations. Construis la Gardienne
+(site_checks) et le centre de contrôle /admin (section 3.2), avec l'alerte à 80 % des limites
+gratuites D1/R2/Workers. E-mails via Resend, aucun envoi WhatsApp automatique.
+Ajoute des tests pour chaque tâche (dont un test où la Gardienne détecte une page cassée).
+Montre-moi le plan avant de coder.
+```
+
+**Phase 9 — Studio animé complet**
+
+```text
+Lis docs/V2_STUDIO_IA_AUTOMATISATIONS.md sections 1.2 à 1.5 et docs/ANIMATIONS.md.
+Transforme le Studio simple en Studio complet : aperçu en direct dans un cadre de téléphone,
+toutes les étapes du tableau 1.2, ▶ Rejouer, Voir comme un invité, Surprends-moi, remix d'un
+modèle, couleurs depuis une photo (extraction dans le navigateur), annuler/rétablir, brouillon
+et lien de reprise, mode duo (commentaires), vote famille, prix en direct, garde-fous
+(contraste, nombre de décors, version allégée). Tables brief_versions, brief_comments,
+brief_votes. Chaque animation est un composant du moteur, réglé par le curseur d'intensité,
+avec prefers-reduced-motion et sens inversé en arabe. L'admin doit rejouer exactement la même
+invitation que le client. L'invitation finale doit garder LCP < 2 s en 4G et JS < 150 Ko :
+le code du Studio ne doit jamais être chargé dans l'invitation publiée.
+Propose-moi 3 améliorations avant de coder, puis montre-moi le plan.
+```
+
+**Phase 10 — Lou, l'assistante IA**
+
+```text
+Lis docs/V2_STUDIO_IA_AUTOMATISATIONS.md section 2. Crée la couche src/lib/ai/ (Workers AI par
+défaut, modèle plus puissant optionnel derrière une variable d'environnement), avec budget
+journalier, limite par IP, prompts système versionnés et coupure automatique vers WhatsApp.
+Construis : la bulle Lou publique (base de connaissances content/lou/*.md que tu prépares en
+FR et AR à partir du PRD, et que je relirai), Lou dans le Studio (description → combinaison +
+3 textes), le back-office /admin/lou (résumés, radar des tendances, questions sur les chiffres
+via fonctions de lecture prédéfinies, jamais de SQL libre), la modération du livre d'or.
+Tables ai_conversations, ai_usage, feedback, insights. Aucune donnée personnelle dans les
+journaux, conversations supprimées après 30 jours. Écris les 30 questions de référence
+(FR/AR/darja) et lance-les en CI. Montre-moi le plan avant de coder.
+```

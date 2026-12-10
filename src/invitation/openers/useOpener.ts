@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DemoRef } from "../engine/demoPlay";
 
 export type OpenerProps = {
   t: (key: string, vars?: Record<string, string | number>) => string;
@@ -9,11 +10,13 @@ export type OpenerProps = {
   greeting: string;
   onOpen: () => void;
   onGone: () => void;
+  /** Mode démo : l'ouverture s'y enregistre pour être déclenchée par le site. */
+  demoRef?: DemoRef;
 };
 
 /** Logique commune des ouvertures : un seul déclenchement, vibration, durée, geste vers le haut. */
 export function useOpener(
-  { onOpen, onGone }: Pick<OpenerProps, "onOpen" | "onGone">,
+  { onOpen, onGone, demoRef }: Pick<OpenerProps, "onOpen" | "onGone" | "demoRef">,
   duration = 1700,
 ) {
   const [open, setOpen] = useState(false);
@@ -34,6 +37,10 @@ export function useOpener(
       reduce ? 0 : duration,
     );
   };
+
+  useEffect(() => {
+    if (demoRef) demoRef.current.open = trigger;
+  });
 
   const swipe = {
     onPointerDown: (e: React.PointerEvent) => (startY.current = e.clientY),

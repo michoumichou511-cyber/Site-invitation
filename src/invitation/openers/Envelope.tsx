@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { DemoRef } from "../engine/demoPlay";
 import type { T } from "../engine/i18n";
 
 /**
@@ -15,6 +16,7 @@ export function Envelope({
   greeting,
   onOpen,
   onGone,
+  demoRef,
 }: {
   t: T;
   cardText: string;
@@ -22,6 +24,7 @@ export function Envelope({
   greeting: string;
   onOpen: () => void;
   onGone: () => void;
+  demoRef?: DemoRef;
 }) {
   const [open, setOpen] = useState(false);
   const [gone, setGone] = useState(false);
@@ -46,6 +49,10 @@ export function Envelope({
       reduce ? 0 : 1700,
     );
   };
+
+  useEffect(() => {
+    if (demoRef) demoRef.current.open = trigger;
+  });
 
   return (
     <section

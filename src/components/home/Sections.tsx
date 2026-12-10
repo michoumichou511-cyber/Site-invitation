@@ -1,35 +1,85 @@
 import { getTranslations } from "next-intl/server";
 import { SplitTitle } from "@/components/site/SplitTitle";
+import { SealPlayground } from "./SealPlayground";
 import { TemplateCard } from "@/components/site/TemplateCard";
 import { Link } from "@/i18n/navigation";
 import type { CatalogItem, PublicReview } from "@/lib/catalog";
 
 export const PACK_IDS = ["essentiel", "premium", "prestige"] as const;
 
-const sectionTitle = "text-[28px] text-cedar md:text-[40px]";
+const sectionTitle = "text-[28px] [text-wrap:balance] text-cedar md:text-[40px]";
 
+const STEP_ICONS = [
+  <path key="a" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
+  <path key="b" d="m14.5 4.5 5 5L9 20H4v-5zM12.5 6.5l5 5" />,
+  <path key="c" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" />,
+  <path key="d" d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />,
+];
+
+/** Comment ça marche : 4 étapes reliées par un fil, icône + titre + phrase. */
 export async function HowItWorks() {
   const t = await getTranslations("home");
-  const steps = [
-    [t("how1"), t("how1p")],
-    [t("how2"), t("how2p")],
-    [t("how3"), t("how3p")],
-  ];
+  const steps = [1, 2, 3, 4].map((n) => [t(`how${n}`), t(`how${n}p`)]);
   return (
     <section id="comment" className="mx-auto max-w-site scroll-mt-20 px-4 py-16 md:py-24">
       <SplitTitle className={sectionTitle}>{t("howTitle")}</SplitTitle>
-      <ol className="mt-8 grid gap-5 md:grid-cols-3">
+      <ol className="relative mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
+        <span
+          aria-hidden="true"
+          className="absolute start-6 top-6 bottom-6 w-px bg-gradient-to-b from-brass to-transparent md:start-[12%] md:end-[12%] md:top-6 md:bottom-auto md:h-px md:w-auto md:bg-gradient-to-r rtl:md:bg-gradient-to-l"
+        />
         {steps.map(([title, text], i) => (
           <li
             key={i}
-            className="reveal flex flex-col gap-2 rounded-card border border-wall bg-surface p-6"
+            className="reveal relative flex gap-4 md:flex-col md:items-center md:text-center"
           >
-            <span className="font-display text-3xl text-sea">{i + 1}</span>
-            <strong className="text-xl">{title}</strong>
-            <p className="text-ink-soft">{text}</p>
+            <span className="relative grid size-12 flex-none place-items-center rounded-full border border-brass bg-surface text-brass-ink shadow-float">
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {STEP_ICONS[i]}
+              </svg>
+              <span className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-sea text-xs font-bold text-white">
+                {i + 1}
+              </span>
+            </span>
+            <div className="flex flex-col gap-1">
+              <strong className="text-xl text-cedar">{title}</strong>
+              <p className="text-ink-soft">{text}</p>
+            </div>
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** Enveloppe et sceau : le visiteur essaie ses initiales et la couleur de cire. */
+export async function SealShowcase() {
+  const t = await getTranslations("home");
+  return (
+    <section className="relative overflow-hidden bg-wall/50 py-16 md:py-24">
+      <div className="mx-auto max-w-site px-4">
+        <p className="text-sm font-bold tracking-[0.14em] text-brass-ink uppercase rtl:tracking-normal">
+          {t("sealEyebrow")}
+        </p>
+        <SplitTitle className={`${sectionTitle} mt-3`}>{t("sealTitle")}</SplitTitle>
+        <p className="mt-3 max-w-[56ch] text-ink-soft md:text-lg">{t("sealLead")}</p>
+        <div className="mt-10">
+          <SealPlayground
+            inputLabel={t("sealInput")}
+            colorsLabel={t("sealColors")}
+            colorNames={t.raw("sealColorNames") as string[]}
+          />
+        </div>
+      </div>
     </section>
   );
 }
@@ -51,9 +101,12 @@ export async function FeaturedModels({
           {t("featuredAll")}
         </Link>
       </div>
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.slice(0, 6).map((item) => (
-          <TemplateCard key={item.slug} item={item} locale={locale} />
+      {/* Carrousel à glisser sur téléphone, grille ailleurs. */}
+      <div className="no-reveal -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+        {items.slice(0, 6).map((item, i) => (
+          <div key={item.slug} className="w-[78%] flex-none snap-center sm:w-auto">
+            <TemplateCard item={item} locale={locale} index={i} />
+          </div>
         ))}
       </div>
     </section>

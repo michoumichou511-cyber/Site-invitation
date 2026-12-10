@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev-d",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/loulou/AppData/Local/Temp/claude/C--Users-loulou-Site-invitation-ccr-d2267a67-rbmgy6/ce900a9e-8556-4052-8b80-1cbc48d7b70a/scratchpad/dev-d.cjs"],
+      "port": 3000
+    }
+  ]
+}

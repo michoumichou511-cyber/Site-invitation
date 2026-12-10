@@ -42,6 +42,15 @@ export const pinyonScript = Pinyon_Script({
   variable: "--font-pinyon",
 });
 
+/** Même police pour le site (sceau de la vitrine) : sans préchargement, sous la ligne de flottaison. */
+export const pinyonScriptLazy = Pinyon_Script({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-pinyon",
+});
+
 export const arefRuqaa = Aref_Ruqaa({
   weight: "400",
   subsets: ["arabic"],

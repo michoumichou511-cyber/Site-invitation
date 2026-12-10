@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "demo:videos": "node scripts/demo-videos.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "budget": "node scripts/check-budget.mjs",
     "db:generate": "drizzle-kit generate",

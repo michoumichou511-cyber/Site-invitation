@@ -12,10 +12,12 @@ export type PhoneState = { ry: number; rx: number; y: number };
 /** Téléphone 3D procédural (aucun modèle à télécharger) avec l'écran en texture canvas. */
 function Phone({
   screen,
+  video,
   state,
   version,
 }: {
   screen: HTMLCanvasElement;
+  video: HTMLVideoElement | null;
   state: React.RefObject<PhoneState>;
   version: number;
 }) {
@@ -56,6 +58,21 @@ function Phone({
     return t;
   }, [screen]);
 
+  // La vraie démo en vidéo, dès qu'elle joue ; sinon l'écran dessiné sur canvas. Chaque
+  // image est recopiée dans un canvas à la taille de l'écran (plus sûr qu'une VideoTexture
+  // sur les GPU mobiles), au plus 30 fois par seconde.
+  const videoScreen = useMemo(() => {
+    if (!video) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = screen.width;
+    canvas.height = screen.height;
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return { canvas, ctx: canvas.getContext("2d"), texture: t, last: 0 };
+  }, [video, screen]);
+  useEffect(() => () => videoScreen?.texture.dispose(), [videoScreen]);
+  const screenMap = videoScreen?.texture ?? texture;
+
   const alpha = useMemo(() => {
     const m = document.createElement("canvas");
     m.width = 128;
@@ -75,6 +92,14 @@ function Phone({
   }, [texture, version]);
 
   useFrame(({ clock }) => {
+    if (videoScreen?.ctx && video && video.readyState >= 2) {
+      const now = clock.elapsedTime;
+      if (now - videoScreen.last > 1 / 30) {
+        videoScreen.last = now;
+        videoScreen.ctx.drawImage(video, 0, 0, videoScreen.canvas.width, videoScreen.canvas.height);
+        videoScreen.texture.needsUpdate = true;
+      }
+    }
     const p = group.current;
     if (!p) return;
     const float = reduce ? 0 : Math.sin(clock.elapsedTime * 1.1) * 0.05;
@@ -87,14 +112,20 @@ function Phone({
       <mesh geometry={bodyGeo}>
         <meshStandardMaterial color="#2B140A" metalness={0.7} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 0, D / 2 + 0.032]}>
-        <planeGeometry args={[W - 0.1, H - 0.1]} />
-        <meshBasicMaterial map={texture} alphaMap={alpha} transparent toneMapped={false} />
-      </mesh>
-      <mesh position={[0, H / 2 - 0.13, D / 2 + 0.034]}>
-        <planeGeometry args={[0.32, 0.07]} />
-        <meshBasicMaterial color="#0b0f14" />
-      </mesh>
+      {/* Écran des deux côtés : pendant le tour complet, le dos montre le modèle suivant
+          au lieu d'une plaque noire (sinon le téléphone semble disparaître). */}
+      {[1, -1].map((side) => (
+        <group key={side} rotation={[0, side === 1 ? 0 : Math.PI, 0]}>
+          <mesh position={[0, 0, D / 2 + 0.032]}>
+            <planeGeometry args={[W - 0.1, H - 0.1]} />
+            <meshBasicMaterial map={screenMap} alphaMap={alpha} transparent toneMapped={false} />
+          </mesh>
+          <mesh position={[0, H / 2 - 0.13, D / 2 + 0.034]}>
+            <planeGeometry args={[0.32, 0.07]} />
+            <meshBasicMaterial color="#0b0f14" />
+          </mesh>
+        </group>
+      ))}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.62, 0]} scale={[1.1, 0.35, 1]}>
         <circleGeometry args={[1, 48]} />
         <meshBasicMaterial color="#2B140A" transparent opacity={0.12} />
@@ -114,12 +145,21 @@ function CameraFit() {
 
 export default function PhoneScene({
   screen,
+  video,
   state,
   version,
+  onReady,
+  onLost,
 }: {
   screen: HTMLCanvasElement;
+  /** Vidéo de la démo prête à jouer (null : écran dessiné). */
+  video: HTMLVideoElement | null;
   state: React.RefObject<PhoneState>;
   version: number;
+  /** Premier rendu 3D fait : l'aperçu statique peut s'effacer. */
+  onReady: () => void;
+  /** Contexte WebGL perdu (fréquent sur Android en arrière-plan) : repli en version plate. */
+  onLost: () => void;
 }) {
   return (
     <Canvas
@@ -127,13 +167,17 @@ export default function PhoneScene({
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       aria-hidden="true"
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("webglcontextlost", onLost, { once: true });
+        requestAnimationFrame(() => requestAnimationFrame(onReady));
+      }}
     >
       <CameraFit />
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 4, 6]} intensity={1.6} />
       <pointLight position={[-3, -1, 2]} intensity={6} color="#D7C099" distance={12} />
       <pointLight position={[3, 2, -2]} intensity={5} color="#A8C7DE" distance={12} />
-      <Phone screen={screen} state={state} version={version} />
+      <Phone screen={screen} video={video} state={state} version={version} />
     </Canvas>
   );
 }

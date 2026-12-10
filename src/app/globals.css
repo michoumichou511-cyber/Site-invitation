@@ -11,6 +11,7 @@
   --color-sea: var(--sea);
   --color-sea-light: var(--sea-light);
   --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
   --color-zellige: var(--zellige);
   --color-coral: var(--coral);
   --color-danger: var(--danger);
@@ -104,6 +105,34 @@ body {
   }
 }
 
+@keyframes drift {
+  to {
+    translate: 0 -16px;
+    rotate: 8deg;
+  }
+}
+
+/* En arabe, le mur part dans l'autre sens (le contenu doublé est à gauche). */
+@keyframes wall {
+  to {
+    translate: calc(var(--wall-dir, -1) * 50%) 0;
+  }
+}
+[dir="rtl"] .wall {
+  --wall-dir: 1;
+}
+
+/* Bords du mur en fondu ; sans animation, on peut le faire glisser au doigt. */
+.wall {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall {
+    overflow-x: auto;
+    mask-image: none;
+  }
+}
+
 @keyframes bob {
   50% {
     translate: 0 -10px;
@@ -147,6 +176,31 @@ body {
     animation: bob 7s ease-in-out infinite;
   }
 
+  /* Motifs algériens qui flottent en fond (Motifs.tsx), chacun à son rythme. */
+  .motif {
+    animation: drift calc(9s + var(--i, 0) * 1.3s) ease-in-out infinite alternate;
+    animation-delay: calc(var(--i, 0) * -1.7s);
+  }
+
+  /* Mur d'invitations : rangées qui défilent sans fin (contenu doublé, -50 %). */
+  .wall-track {
+    animation: wall 70s linear infinite;
+  }
+  .wall-b {
+    animation-duration: 95s;
+    animation-direction: reverse;
+  }
+  .seal-pop {
+    animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .bar-in {
+    animation: enter 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .wall:not([data-run]) .wall-track,
+  .wall:hover .wall-track {
+    animation-play-state: paused;
+  }
+
   /* Pages secondaires : titre et chapeau montent en cascade à l'arrivée. Seulement les
      textes (un déplacement sur un conteneur décalerait les aperçus d'invitation plein écran). */
   #contenu > main:not(.home) > :is(h1, h2, p) {
@@ -167,6 +221,11 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
+  }
+
+  /* Dans un carrousel horizontal, pas de révélation au défilement vertical. */
+  .no-reveal .reveal {
+    animation: none;
   }
 
   /* Reflet qui passe sur les boutons principaux. */

@@ -6,7 +6,7 @@ import { ErrorReporter, WebAnalytics } from "@/components/site/Monitoring";
 import { publicBaseUrl } from "@/lib/url";
 import { analyticsToken } from "@/lib/analytics";
 import { localeDir, routing } from "@/i18n/routing";
-import { marcellus, reemKufi, tajawal } from "../fonts";
+import { marcellus, pinyonScriptLazy, reemKufi, tajawal } from "../fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -49,7 +49,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html
       lang={locale}
       dir={localeDir(locale)}
-      className={`${marcellus.variable} ${tajawal.variable} ${reemKufi.variable}`}
+      className={`${marcellus.variable} ${tajawal.variable} ${reemKufi.variable} ${pinyonScriptLazy.variable}`}
     >
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages}>

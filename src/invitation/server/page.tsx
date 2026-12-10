@@ -30,13 +30,17 @@ export async function renderInvitation({
   slug,
   code,
   lang,
+  play = false,
 }: {
   slug: string;
   code: string | null;
   lang?: string;
+  /** `?play=1` : lecture pilotée, acceptée seulement sur les démos. */
+  play?: boolean;
 }) {
   const inv = await loadInvitation(slug);
   if (!inv) notFound();
+  const demoPlay = play && inv.isDemo;
   const pick = (l?: string | null): Lang | null =>
     l === "fr" || l === "ar" ? (inv.languages.includes(l) ? l : null) : null;
   const fallbackLang = pick(lang) ?? inv.languages[0] ?? "fr";
@@ -85,7 +89,7 @@ export async function renderInvitation({
   }
 
   // Compteurs d'ouverture (non bloquants pour l'affichage).
-  if (inv.isPublished) {
+  if (inv.isPublished && !demoPlay) {
     const updates: Promise<unknown>[] = [
       db
         .update(invitations)
@@ -134,6 +138,7 @@ export async function renderInvitation({
     discreet: inv.discreet,
     wishes,
     turnstileSiteKey: env.TURNSTILE_SITE_KEY || null,
+    demoPlay,
   };
 
   return <InvitationApp vm={vm} theme={entry.theme} dicts={dicts} />;

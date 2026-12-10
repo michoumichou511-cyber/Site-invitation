@@ -13,6 +13,7 @@
   --sea: #045588;
   --sea-light: #a8c7de;
   --brass: #d7c099;
+  --brass-ink: #8c6119; /* laiton foncé pour du texte : 4,56:1 sur --bg */
   --zellige: #16544e;
   --coral: #db7456; /* écrire en --ink dessus, jamais en blanc */
   --danger: #a3302a;

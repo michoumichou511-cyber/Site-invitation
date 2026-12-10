@@ -5,6 +5,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Motifs } from "@/components/home/Motifs";
 import { onFirstInteraction } from "@/lib/idle";
 import { KarakouScreen } from "./KarakouScreen";
 import { drawScreen, SCREEN_H, SCREEN_W } from "./screens";
@@ -15,7 +16,11 @@ const PhoneScene = dynamic(() => import("./PhoneScene"), { ssr: false });
 export type HeroCopy = {
   lang: "fr" | "ar";
   eyebrow: string;
-  title: string;
+  /** Début du titre, puis le mot qui change (« votre mariage », « vos fiançailles »…). */
+  titlePre: string;
+  words: string[];
+  /** Vidéo de la démo jouée sur l'écran du téléphone 3D, une par modèle du tour. */
+  videos: string[];
   lead: string;
   cta: string;
   ctaHref: string;
@@ -69,8 +74,45 @@ function canRun3D() {
   }
 }
 
+/**
+ * Mot qui change dans le titre. Tous les mots sont empilés dans la même case (pas de
+ * saut de mise en page) ; le lecteur d'écran ne lit que le premier.
+ */
+function WordRotator({ words }: { words: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (words.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % words.length), 2600);
+    return () => window.clearInterval(id);
+  }, [words.length]);
+  return (
+    <>
+      <span className="sr-only">{words[0]}</span>
+      <span aria-hidden="true" className="grid text-brass-ink italic">
+        {words.map((w, k) => (
+          <span
+            key={w}
+            className={`transition-[opacity,translate] ease-out [grid-area:1/1] motion-reduce:transition-none ${
+              k === i
+                ? "translate-y-0 opacity-100 delay-300 duration-500"
+                : "-translate-y-2 opacity-0 duration-300"
+            }`}
+          >
+            {w}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
 /** Rang dans la cascade d'apparition (classes .rise / .chip-in de globals.css). */
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
+/** Le téléphone est de profil (on ne voit pas l'écran) à ces avancées du tour : c'est là
+ * que le modèle change, sans saut visible. ry = -0.42 + p·2π → |ry| = π/2 puis 3π/2. */
+const SWAP_1 = (Math.PI / 2 + 0.42) / (Math.PI * 2);
+const SWAP_2 = ((3 * Math.PI) / 2 + 0.42) / (Math.PI * 2);
 
 const POSITIONS = [
   "top-[8%] start-0",
@@ -91,6 +133,9 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   const state = useRef<PhoneState>({ ry: -0.42, rx: 0.08, y: 0 });
   const [screen, setScreen] = useState<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<"static" | "canvas" | "3d">("static");
+  const [ready3D, setReady3D] = useState(false);
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
   const [slide, setSlide] = useState(0);
   const [version, setVersion] = useState(0);
   const [eventDate] = useState(() => {
@@ -122,6 +167,48 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
     paint();
     document.fonts?.ready.then(paint).catch(() => {});
   }, [screen, slide, copy.lang, eventDate]);
+
+  // Écran du téléphone 3D : la vraie vidéo de la démo (chargée seulement en mode 3D).
+  useEffect(() => {
+    if (mode !== "3d") return;
+    const v = document.createElement("video");
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    const onReady = () => setVideoReady(true);
+    v.addEventListener("playing", onReady);
+    setVideo(v);
+    return () => {
+      v.removeEventListener("playing", onReady);
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    };
+  }, [mode]);
+
+  // Le modèle change quand le téléphone est de profil : on change de vidéo au même moment.
+  useEffect(() => {
+    const src = copy.videos[slide];
+    if (!video || !src) return;
+    if (!video.src.endsWith(src)) {
+      video.src = src;
+      video.currentTime = 0;
+    }
+    video.play().catch(() => {});
+  }, [video, slide, copy.videos]);
+
+  // Vidéo en pause quand le héro n'est plus à l'écran.
+  useEffect(() => {
+    const el = stage.current;
+    if (!video || !el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [video]);
 
   // Version plate (téléphone modeste, reduced-motion, pas de WebGL).
   useEffect(() => {
@@ -170,7 +257,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
             state.current.ry = dir * (-0.42 + p * Math.PI * 2);
             state.current.rx = 0.08 + Math.sin(p * Math.PI) * 0.12;
             state.current.y = Math.sin(p * Math.PI * 2) * 0.08;
-            setSlide(p < 0.33 ? 0 : p < 0.66 ? 1 : 2);
+            setSlide(p < SWAP_1 ? 0 : p < SWAP_2 ? 1 : 2);
           },
         });
         gsap.utils.toArray<HTMLElement>(chipsRef.current?.children ?? []).forEach((chip, i) => {
@@ -199,7 +286,10 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
 
   return (
     <section ref={stage} className="relative h-[300vh] motion-reduce:h-auto">
-      <div className="sticky top-0 mx-auto grid h-svh max-w-site grid-rows-[auto_1fr] content-start gap-2 px-4 pt-20 motion-reduce:relative md:grid-cols-2 md:grid-rows-1 md:items-center md:gap-6 md:pt-0">
+      {/* Collé sous l'en-tête (h-16 + bordure = 65 px) : le téléphone tient en entier dans
+          l'écran dès le chargement, pas seulement une fois la page défilée. */}
+      <div className="sticky top-[65px] mx-auto grid h-[calc(100svh-65px)] max-w-site grid-rows-[auto_minmax(0,1fr)] gap-2 px-4 pt-4 pb-4 motion-reduce:relative md:grid-cols-2 md:grid-rows-1 md:items-center md:gap-6 md:pt-0">
+        <Motifs className="opacity-60" />
         <div className="z-10 flex flex-col gap-3 md:gap-5">
           <span
             className="rise text-sm font-bold tracking-[0.14em] text-cedar uppercase rtl:tracking-normal"
@@ -211,7 +301,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
             style={order(1)}
             className="rise text-[clamp(30px,8.5vw,40px)] [text-wrap:balance] text-ink md:text-[clamp(38px,5.4vw,64px)]"
           >
-            {copy.title}
+            {copy.titlePre} <WordRotator words={copy.words} />
           </h1>
           <p className="rise max-w-[44ch] text-ink-soft md:text-lg" style={order(2)}>
             {copy.lead}
@@ -244,7 +334,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
         </div>
 
         <div
-          className="rise relative h-[56svh] w-full md:h-[min(78svh,720px)]"
+          className="rise relative h-full min-h-0 w-full md:h-[min(78svh,720px)]"
           style={order(2)}
           role="img"
           aria-label={copy.phoneLabel}
@@ -252,13 +342,27 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
           <div className="absolute inset-x-[14%] top-[6%] bottom-0 rounded-t-full border border-b-0 border-wall bg-gradient-to-b from-wall to-transparent" />
           {mode === "3d" && screen ? (
             <div className="absolute inset-0">
-              <PhoneScene screen={screen} state={state} version={version} />
+              <PhoneScene
+                screen={screen}
+                video={videoReady ? video : null}
+                state={state}
+                version={version}
+                onReady={() => setReady3D(true)}
+                onLost={() => setMode("canvas")}
+              />
             </div>
           ) : (
             <div
               ref={fallbackHost}
               className="bob absolute inset-0 grid place-items-center py-[6%]"
             >
+              <KarakouScreen className="h-full w-auto rounded-[34px] border-[10px] border-[#2B140A] bg-[#2B140A] shadow-float" />
+            </div>
+          )}
+          {/* L'aperçu statique reste affiché tant que la 3D n'a pas fait son premier rendu :
+              pas d'écran vide pendant le chargement de three.js. */}
+          {mode === "3d" && !ready3D && (
+            <div className="bob pointer-events-none absolute inset-0 grid place-items-center py-[6%]">
               <KarakouScreen className="h-full w-auto rounded-[34px] border-[10px] border-[#2B140A] bg-[#2B140A] shadow-float" />
             </div>
           )}

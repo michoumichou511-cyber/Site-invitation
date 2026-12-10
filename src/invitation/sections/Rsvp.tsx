@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { submitRsvp } from "@/actions/submitRsvp";
+import type { DemoRef } from "../engine/demoPlay";
 import type { SectionProps } from "./types";
 
 type Pending = Parameters<typeof submitRsvp>[0];
@@ -41,7 +42,12 @@ export function Rsvp({
   vm,
   t,
   onAnswered,
-}: SectionProps & { onAnswered: (answer: "oui" | "non") => void }) {
+  demoRef,
+}: SectionProps & {
+  onAnswered: (answer: "oui" | "non") => void;
+  /** Mode démo : le RSVP s'y enregistre pour simuler « présent » (rien n'est envoyé). */
+  demoRef?: DemoRef;
+}) {
   const existing = vm.existingRsvp;
   const [name, setName] = useState(existing?.name ?? vm.guest?.name ?? "");
   const [yes, setYes] = useState(existing ? existing.answer !== "non" : true);
@@ -62,6 +68,20 @@ export function Rsvp({
     addEventListener("online", onOnline);
     return () => removeEventListener("online", onOnline);
   }, []);
+
+  // Démo pilotée : on montre la réponse sans jamais appeler le serveur.
+  useEffect(() => {
+    if (!vm.demoPlay || !demoRef) return;
+    demoRef.current.rsvp = (wanted) => {
+      const s = Math.min(vm.maxSeats, wanted);
+      setYes(true);
+      setSeats(s);
+      setResult({ answer: "oui", seats: s });
+      setStatus("done");
+      setCelebrate(true);
+      onAnswered("oui");
+    };
+  });
 
   const state = vm.rsvp;
   if (state.kind === "off") return null;
@@ -90,6 +110,13 @@ export function Rsvp({
       seats: yes ? seats : 0,
       message: message.trim() || null,
     };
+    if (vm.demoPlay) {
+      setResult({ answer: payload.answer, seats: payload.seats });
+      setStatus("done");
+      setCelebrate(payload.answer === "oui");
+      onAnswered(payload.answer);
+      return;
+    }
     setStatus("sending");
     try {
       if (!navigator.onLine) throw new TypeError("offline");

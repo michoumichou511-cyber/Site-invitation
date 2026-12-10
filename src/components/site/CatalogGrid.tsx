@@ -82,8 +82,8 @@ export async function CatalogGrid({
         </div>
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => (
-            <TemplateCard key={item.slug} item={item} locale={locale} />
+          {filtered.map((item, i) => (
+            <TemplateCard key={item.slug} item={item} locale={locale} index={i} />
           ))}
         </div>
       )}

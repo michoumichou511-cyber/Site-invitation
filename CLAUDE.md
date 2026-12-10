@@ -10,7 +10,11 @@ en français et en arabe. Public : téléphones Android moyens en 4G, ouverts de
 docs/PRD.md · docs/TRD.md · docs/APP_FLOW.md · docs/UI_UX.md · docs/BACKEND_SCHEMA.md
 · docs/IMPLEMENTATION_PLAN.md · docs/ANIMATIONS.md
 · docs/DEPLOIEMENT.md (mise en ligne) · docs/LANCEMENT.md (reste à faire, choix faits)
+· docs/V2_STUDIO_IA_AUTOMATISATIONS.md (Studio, IA « Lou », automatisations : phases 7 à 10,
+  APRÈS le MVP ; ne pas les commencer avant que les phases 0 à 6 soient terminées)
 En cas de contradiction : BACKEND_SCHEMA (données) et UI_UX (design) font foi.
+IA : tout appel passe par src/lib/ai/ (budget journalier, limites, prompts versionnés) ;
+jamais de prix, délai ou texte religieux inventé ; passage à un humain via wa.me.
 Prototypes de référence : design/references/hero-3d.html, invitation-envelope.html.
 
 ## Stack (tout sur Cloudflare)

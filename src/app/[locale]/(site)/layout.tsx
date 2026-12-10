@@ -1,20 +1,28 @@
+import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
+import { StickyOrderBar } from "@/components/site/StickyOrderBar";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 
 /** Site public : en-tête, pied de page, WhatsApp flottant, défilement fluide. */
 export default function SiteLayout({ children, params }: LayoutProps<"/[locale]">) {
   // Chaque layout fixe la langue avant toute traduction (sinon next-intl garde le défaut).
   setRequestLocale(use(params).locale);
+  const packs = useTranslations("packs");
+  const home = useTranslations("home");
   return (
     <>
       <SiteHeader />
       <div id="contenu">{children}</div>
       <SiteFooter />
       <WhatsAppFloat />
+      <StickyOrderBar
+        cta={home("barCta")}
+        from={home("barFrom", { price: packs("essentiel.price") })}
+      />
       <SmoothScroll />
     </>
   );

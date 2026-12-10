@@ -49,4 +49,6 @@ export type InvitationViewModel<C extends BaseConfig = BaseConfig> = {
   discreet: boolean;
   wishes: ViewWish[];
   turnstileSiteKey: string | null;
+  /** Démo pilotée par le site ou le script des vidéos (voir demoPlay.ts) : RSVP simulé. */
+  demoPlay?: boolean;
 };
