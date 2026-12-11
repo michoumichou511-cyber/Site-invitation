@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { SITE, waLink } from "@/config/site";
@@ -27,7 +27,7 @@ async function ContactContent() {
     [t("tiktok"), SITE.tiktok, "TikTok"],
   ];
   return (
-    <main className="mx-auto max-w-site px-4 py-10">
+    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="190">
       <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
       <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
@@ -40,7 +40,7 @@ async function ContactContent() {
               className="reveal flex min-h-16 flex-col justify-center rounded-card border border-wall bg-surface p-5"
             >
               <span className="text-sm text-ink-soft">{label}</span>
-              <bdi className="font-bold text-sea">{value}</bdi>
+              <bdi className="text-link font-bold">{value}</bdi>
             </a>
           </li>
         ))}
@@ -49,3 +49,6 @@ async function ContactContent() {
     </main>
   );
 }
+
+/** Couleur de la barre du navigateur : nuit, comme le fond animé de cette page. */
+export const viewport: Viewport = { themeColor: "#060a1a" };

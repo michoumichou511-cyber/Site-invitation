@@ -94,6 +94,9 @@ texte #2B140A, principal bleu Méditerranée #045588, détails laiton #D7C099).
 Polices : Marcellus + Tajawal (FR), Reem Kufi + Tajawal (AR), Pinyon Script / Aref Ruqaa
 pour les prénoms des invitations. Palettes des thèmes : PRD, « Identité algérienne ».
 Mobile d'abord (375 px), zones tactiles de 48 px, texte 16 px minimum.
+Vitrine (accueil, modèles, tarifs, avis, FAQ, contact) : thème sombre « aurore de verre » (fond nuit
+#060A1A, taches animées, verre, or et rose) ; commande, suivi, compte : style clair calme. Détails
+dans docs/UI_UX.md. Pas de pin GSAP (utiliser position: sticky) : le CLS doit rester à 0.
 
 ## Définition de « terminé »
 

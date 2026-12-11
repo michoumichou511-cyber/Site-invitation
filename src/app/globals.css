@@ -84,6 +84,16 @@ body {
   --font-script-family: var(--font-aref-ruqaa);
 }
 
+/* Teinte du fond animé : change d'une section à l'autre (AuroraHue) et glisse en douceur. */
+@property --h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 212;
+}
+:root {
+  transition: --h 1.6s ease;
+}
+
 /* Sens de lecture pour les déplacements horizontaux (1 = gauche → droite). */
 :root {
   --dir: 1;
@@ -116,209 +126,713 @@ body {
 }
 
 @layer components {
-/* Bande papier : un ton plus chaud et un peu plus clair que le fond. */
-.band-paper {
-  background-color: var(--paper-deep);
-  border-block: 1px solid var(--hairline);
+  /* Bande papier : un ton plus chaud et un peu plus clair que le fond. */
+  .band-paper {
+    background-color: var(--paper-deep);
+    border-block: 1px solid var(--hairline);
+  }
+
+  /* Bande sombre : cèdre profond, motif zellige, texte clair. Les titres et filets s'adaptent. */
+  .band-night {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--night);
+    background-image:
+      radial-gradient(120% 70% at 50% 0%, rgb(215 192 153 / 0.1), transparent 60%),
+      var(--zellige-tile);
+    color: var(--wall);
+  }
+  .band-night :where(h1, h2, h3, strong) {
+    color: #fff;
+  }
+  .band-night .eyebrow {
+    color: var(--brass);
+  }
+  .band-night .lead {
+    color: rgb(220 216 207 / 0.86);
+  }
+
+  /* Bande bleu profond (appel final). */
+  .band-sea {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--sea-deep);
+    background-image:
+      radial-gradient(90% 90% at 50% 0%, rgb(168 199 222 / 0.22), transparent 62%),
+      var(--zellige-tile);
+    color: #fff;
+  }
+
+  /* Contour de focus clair sur les fonds sombres (le bleu y ferait moins de 3:1). */
+  .band-night :focus-visible,
+  .band-sea :focus-visible {
+    outline-color: var(--brass);
+  }
+
+  /* Cadre à double filet, comme une carte imprimée. */
+  .frame {
+    position: relative;
+    background-color: var(--paper);
+    border: 1px solid var(--hairline);
+    border-radius: 22px;
+    box-shadow: var(--shadow-float);
+  }
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  .frame-night {
+    background-color: var(--night);
+    border-color: var(--hairline-night);
+    color: var(--wall);
+  }
+  .frame-night::before {
+    border-color: var(--hairline-night);
+  }
+
+  /* Surtitre : filets de part et d'autre, comme sur un faire-part. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass-ink);
+  }
+  .eyebrow::before,
+  .eyebrow::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  :where([dir="rtl"]) .eyebrow {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  /* Surtitre seul (aligné au début, texte long) : sans filets. */
+  .eyebrow-plain::before,
+  .eyebrow-plain::after {
+    display: none;
+  }
+
+  /* Titre de section : plus grand, mot en italique laiton avec <em>. */
+  .h-section {
+    font-size: clamp(32px, 8.4vw, 52px);
+    line-height: 1.06;
+    color: var(--cedar);
+    text-wrap: balance;
+  }
+  :where([dir="rtl"]) .h-section {
+    line-height: 1.35;
+  }
+  .h-section em {
+    color: var(--brass-ink);
+    font-style: italic;
+  }
+  .band-night .h-section,
+  .band-sea .h-section {
+    color: #fff;
+  }
+  .band-night .h-section em,
+  .band-sea .h-section em {
+    color: var(--brass);
+  }
+
+  /* Boutons : pilule 48 px, filet intérieur laiton, ombre portée colorée. */
+  .btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.25s ease,
+      translate 0.2s ease;
+  }
+  .btn-primary {
+    background-color: var(--sea);
+    color: #fff;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 10px 22px -10px rgb(4 85 136 / 0.75);
+  }
+  .btn-primary:hover {
+    background-color: var(--sea-deep);
+  }
+  .btn-ghost {
+    color: var(--sea);
+    box-shadow: inset 0 0 0 1.5px var(--sea);
+  }
+  .btn-ghost:hover {
+    background-color: rgb(4 85 136 / 0.08);
+  }
+  .btn-gold {
+    background-color: var(--brass);
+    color: var(--night);
+    box-shadow: 0 10px 22px -10px rgb(215 192 153 / 0.55);
+  }
+  .btn-gold:hover {
+    background-color: var(--brass-light);
+  }
+  .btn-light {
+    background-color: var(--paper);
+    color: var(--sea-deep);
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+  }
+  .btn-light:hover {
+    background-color: #fff;
+  }
+  .btn-line-night {
+    color: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--hairline-night);
+  }
+  .btn-line-night:hover {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+
+  /* Lien de navigation : filet laiton qui se dessine au survol. */
+  .nav-link {
+    position: relative;
+    color: var(--ink-soft);
+    transition: color 0.2s ease;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--brass-ink);
+    scale: 0 1;
+    transition: scale 0.25s ease;
+  }
+  .nav-link:hover {
+    color: var(--cedar);
+  }
+  .nav-link:hover::after {
+    scale: 1 1;
+  }
 }
 
-/* Bande sombre : cèdre profond, motif zellige, texte clair. Les titres et filets s'adaptent. */
-.band-night {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--night);
-  background-image:
-    radial-gradient(120% 70% at 50% 0%, rgb(215 192 153 / 0.1), transparent 60%),
-    var(--zellige-tile);
-  color: var(--wall);
+/* ---------------------------------------------------------------------------
+   Thème « aurore de verre » : fond nuit avec taches de couleur qui bougent, cartes en verre,
+   formes 3D flottantes, boutons dégradés. Actif seulement sur les pages qui contiennent
+   .aurora-page (accueil, modèles, tarifs, avis, FAQ, contact). La commande, le suivi et
+   l'espace client gardent le style calme (UI_UX : le spectacle sur la vitrine).
+   --------------------------------------------------------------------------- */
+:root:has(.aurora-page) {
+  color-scheme: dark;
+  --bg: #060a1a;
+  --surface: rgb(255 255 255 / 0.07);
+  --paper: #0f1636;
+  --paper-deep: #131b40;
+  --ink: #f6f1e8;
+  --ink-soft: #cfd5ec;
+  --cedar: #ffffff;
+  --brass: #f2cf84;
+  --brass-ink: #f2cf84;
+  --brass-light: #fbe7b6;
+  --night: #040714;
+  --hairline: rgb(255 255 255 / 0.16);
+  --hairline-night: rgb(255 255 255 / 0.14);
+  --shadow-float: 0 24px 60px -24px rgb(0 0 0 / 0.75);
+  --link: #8fd5ff;
 }
-.band-night :where(h1, h2, h3, strong) {
-  color: #fff;
+:root:has(.aurora-page) body {
+  background-image: none;
 }
-.band-night .eyebrow {
-  color: var(--brass);
+.text-link {
+  color: var(--link, var(--sea));
 }
-.band-night .lead {
-  color: rgb(220 216 207 / 0.86);
+/* --wall reste un gris clair (couleur de texte sur fond sombre) ; ses usages en bordure ou
+   en fond passent en filet translucide. */
+:root:has(.aurora-page) .border-wall,
+:root:has(.aurora-page) .divide-wall > * + * {
+  border-color: rgb(255 255 255 / 0.14);
+}
+:root:has(.aurora-page) .bg-wall {
+  background-color: rgb(255 255 255 / 0.18);
 }
 
-/* Bande bleu profond (appel final). */
-.band-sea {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--sea-deep);
-  background-image:
-    radial-gradient(90% 90% at 50% 0%, rgb(168 199 222 / 0.22), transparent 62%),
-    var(--zellige-tile);
-  color: #fff;
+/* Appareil modeste ou économie de données : un fond plus simple (réglé par AuroraHue). */
+html[data-lite] {
+  transition: none;
 }
 
-/* Contour de focus clair sur les fonds sombres (le bleu y ferait moins de 3:1). */
-.band-night :focus-visible,
-.band-sea :focus-visible {
-  outline-color: var(--brass);
+.aurora {
+  display: none;
 }
-
-/* Cadre à double filet, comme une carte imprimée. */
-.frame {
-  position: relative;
-  background-color: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: 22px;
-  box-shadow: var(--shadow-float);
-}
-.frame::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid var(--hairline);
-  border-radius: 16px;
+:root:has(.aurora-page) .aurora {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
   pointer-events: none;
 }
-.frame-night {
-  background-color: var(--night);
-  border-color: var(--hairline-night);
-  color: var(--wall);
-}
-.frame-night::before {
-  border-color: var(--hairline-night);
-}
-
-/* Surtitre : filets de part et d'autre, comme sur un faire-part. */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--brass-ink);
-}
-.eyebrow::before,
-.eyebrow::after {
+.aurora::after {
   content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.55;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 90% at 50% 0%, transparent 35%, rgb(6 10 26 / 0.85) 100%),
+    linear-gradient(180deg, rgb(6 10 26 / 0.15), rgb(6 10 26 / 0.55));
 }
-:where([dir="rtl"]) .eyebrow {
-  letter-spacing: 0;
-  text-transform: none;
+.aurora-field {
+  position: absolute;
+  inset: -20% -10%;
 }
-/* Surtitre seul (aligné au début, texte long) : sans filets. */
-.eyebrow-plain::before,
-.eyebrow-plain::after {
+.aurora i {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.5;
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  top: -18vmax;
+  inset-inline-start: -18vmax;
+  background: radial-gradient(closest-side, hsl(var(--h) 90% 55% / 0.75), transparent);
+  animation: aurora-a 19s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(2) {
+  bottom: -22vmax;
+  inset-inline-end: -16vmax;
+  background: radial-gradient(closest-side, hsl(calc(var(--h) + 55) 85% 58% / 0.7), transparent);
+  animation: aurora-b 23s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(3) {
+  top: 30%;
+  inset-inline-start: 35%;
+  width: 55vmax;
+  height: 55vmax;
+  opacity: 0.38;
+  background: radial-gradient(closest-side, hsl(calc(var(--h) - 50) 95% 62% / 0.6), transparent);
+  animation: aurora-c 16s ease-in-out infinite alternate;
+}
+html[data-lite] .aurora i:nth-child(3) {
   display: none;
 }
 
-/* Titre de section : plus grand, mot en italique laiton avec <em>. */
-.h-section {
-  font-size: clamp(32px, 8.4vw, 52px);
-  line-height: 1.06;
-  color: var(--cedar);
-  text-wrap: balance;
+@keyframes aurora-a {
+  to {
+    transform: translate(22vmax, 14vmax) scale(1.15);
+  }
 }
-:where([dir="rtl"]) .h-section {
-  line-height: 1.35;
+@keyframes aurora-b {
+  to {
+    transform: translate(-20vmax, -16vmax) scale(1.2);
+  }
 }
-.h-section em {
-  color: var(--brass-ink);
-  font-style: italic;
+@keyframes aurora-c {
+  to {
+    transform: translate(-14vmax, 12vmax) scale(0.85);
+  }
 }
-.band-night .h-section,
-.band-sea .h-section {
-  color: #fff;
+@keyframes aurora-scroll {
+  to {
+    translate: 0 -18vh;
+  }
 }
-.band-night .h-section em,
-.band-sea .h-section em {
+@keyframes star-spin {
+  from {
+    transform: rotateX(62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateZ(360deg);
+  }
+}
+@keyframes float-y {
+  50% {
+    translate: 0 -14px;
+  }
+}
+
+/* Formes 3D flottantes : étoiles à 8 branches empilées en verre doré (CSS 3D, sans image). */
+.shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 900px;
+}
+html[data-lite] .shapes {
+  display: none;
+}
+.star3d {
+  position: absolute;
+  width: var(--s, 90px);
+  height: var(--s, 90px);
+  transform-style: preserve-3d;
+  animation: star-spin var(--d, 18s) linear infinite;
+}
+.star3d i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgb(242 207 132 / 0.85);
+  background: linear-gradient(135deg, rgb(242 207 132 / 0.26), rgb(244 163 180 / 0.12));
+  box-shadow: 0 0 24px -4px rgb(242 207 132 / 0.35);
+}
+.star3d i:nth-child(1) {
+  transform: translateZ(-16px);
+}
+.star3d i:nth-child(2) {
+  transform: rotate(45deg) translateZ(-16px);
+}
+.star3d i:nth-child(3) {
+  transform: translateZ(16px);
+}
+.star3d i:nth-child(4) {
+  transform: rotate(45deg) translateZ(16px);
+}
+.shape-float {
+  position: absolute;
+}
+
+/* Texte à dégradé or → rose → lavande. */
+.grad-text {
+  background: linear-gradient(90deg, #f9dc8a, #f4a3b4 55%, #a9b6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  /* Cartes en verre. Le flou n'est appliqué que sur grand écran : sur téléphone moyen
+     des dizaines de zones floutées feraient ramer le défilement. */
+  :root:has(.aurora-page) .frame {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+    border-color: rgb(255 255 255 / 0.18);
+  }
+  :root:has(.aurora-page) .frame::before {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  :root:has(.aurora-page) .frame-night {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05));
+    border-color: rgb(242 207 132 / 0.5);
+    box-shadow:
+      0 24px 60px -24px rgb(0 0 0 / 0.75),
+      0 0 60px -20px rgb(242 207 132 / 0.35);
+  }
+  @media (min-width: 768px) and (hover: hover) {
+    html:not([data-lite]):has(.aurora-page) .frame {
+      backdrop-filter: blur(16px) saturate(140%);
+    }
+  }
+
+  /* Bandes : verre léger, nuit profonde ou panneau lumineux. */
+  :root:has(.aurora-page) .band-paper {
+    background-color: rgb(255 255 255 / 0.035);
+    border-block-color: rgb(255 255 255 / 0.1);
+  }
+  :root:has(.aurora-page) .band-night {
+    background-color: rgb(3 5 16 / 0.62);
+    background-image:
+      radial-gradient(120% 70% at 50% 0%, rgb(143 213 255 / 0.1), transparent 60%),
+      var(--zellige-tile);
+  }
+  :root:has(.aurora-page) .band-sea {
+    background-color: transparent;
+    background-image:
+      var(--zellige-tile),
+      linear-gradient(135deg, hsl(212 90% 38%), hsl(272 70% 42%) 55%, hsl(330 75% 48%));
+  }
+
+  /* Boutons dégradés or → rose ; contour de verre ; clair. */
+  :root:has(.aurora-page) :is(.btn-primary, .btn-gold) {
+    color: #1a0e12;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      0 12px 30px -10px rgb(244 163 180 / 0.6);
+  }
+  :root:has(.aurora-page) :is(.btn-primary, .btn-gold):hover {
+    background-color: transparent;
+    filter: brightness(1.07) saturate(1.1);
+  }
+  :root:has(.aurora-page) .btn-ghost {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+  :root:has(.aurora-page) .btn-ghost:hover {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+  :root:has(.aurora-page) .btn-light {
+    background-color: #fff;
+    color: #1b1340;
+  }
+  :root:has(.aurora-page) .btn-light:hover {
+    background-color: #f1ecff;
+  }
+}
+
+/* Boutons dégradés or → rose. Hors couche, car le reflet .sheen (hors couche aussi) définit
+   déjà un fond : on empile le reflet au-dessus du dégradé. */
+:root:has(.aurora-page) :is(.btn-primary, .btn-gold) {
+  background-color: transparent;
+  background-image:
+    linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%),
+    linear-gradient(135deg, #f9dc8a, #f4a3b4);
+  background-size:
+    250% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-position:
+    160% 0,
+    0 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Histoire au défilement (ScrollStory) : la scène reste fixe, 4 chapitres se suivent.
+   Tant que le script n'a pas activé la scène (data-live), on voit la liste simple.
+   --------------------------------------------------------------------------- */
+.story-track {
+  display: none;
+}
+.story[data-live] .story-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* La piste fait ~4,4 écrans de haut ; la scène y reste collée (sticky) pendant qu'on défile. */
+.story[data-live] .story-track {
+  display: block;
+  height: calc(440svh - 65px);
+}
+.story[data-live] .story-pin {
+  position: sticky;
+  top: 65px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 4px;
+  height: calc(100svh - 65px);
+  max-width: var(--max-width);
+  margin-inline: auto;
+  /* En bas : de la place pour la barre « Créer mon invitation » (téléphone). */
+  padding: 18px 16px 88px;
+  overflow: hidden;
+}
+.story-title {
+  justify-self: center;
+}
+.story-stage {
+  position: relative;
+  min-height: 0;
+  --cw: clamp(140px, 42vw, 200px);
+}
+.story-card {
+  position: absolute;
+  inset-inline-start: auto;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  aspect-ratio: 360 / 780;
+  object-fit: cover;
+  border-radius: 26px;
+  border: 5px solid #4a2412;
+  background: #2b140a;
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.story-clip {
+  opacity: 0;
+  pointer-events: none;
+}
+.story-chip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: rgb(15 22 54 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: var(--shadow-float);
+}
+.story-chip b {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--brass);
 }
-
-/* Boutons : pilule 48 px, filet intérieur laiton, ombre portée colorée. */
-.btn {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 1.5rem;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.25s ease,
-    translate 0.2s ease;
+:where([dir="rtl"]) .story-chip b {
+  letter-spacing: 0;
+  text-transform: none;
 }
-.btn-primary {
-  background-color: var(--sea);
-  color: #fff;
+.story-receipt {
+  position: absolute;
+  inset-inline-end: 4%;
+  bottom: 12%;
+  width: 34%;
+  max-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 12px;
+  border-radius: 6px;
+  background: #fbf7ee;
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.7);
+}
+.story-receipt i {
+  height: 6px;
+  border-radius: 3px;
+  background: #d6cdb9;
+}
+.story-receipt i.short {
+  width: 55%;
+  background: #f2cf84;
+}
+.story-seal {
+  position: absolute;
+  left: calc(50% - 30px);
+  top: 58%;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 50%;
+  color: #3a2308;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f2cf84 55%, #b98a2c);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.16),
-    0 10px 22px -10px rgb(4 85 136 / 0.75);
+    0 10px 24px rgb(0 0 0 / 0.5),
+    inset 0 -4px 8px rgb(0 0 0 / 0.25);
 }
-.btn-primary:hover {
-  background-color: var(--sea-deep);
+.story-seal svg {
+  width: 28px;
+  height: 28px;
 }
-.btn-ghost {
-  color: var(--sea);
-  box-shadow: inset 0 0 0 1.5px var(--sea);
-}
-.btn-ghost:hover {
-  background-color: rgb(4 85 136 / 0.08);
-}
-.btn-gold {
-  background-color: var(--brass);
-  color: var(--night);
-  box-shadow: 0 10px 22px -10px rgb(215 192 153 / 0.55);
-}
-.btn-gold:hover {
-  background-color: var(--brass-light);
-}
-.btn-light {
-  background-color: var(--paper);
-  color: var(--sea-deep);
-  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
-}
-.btn-light:hover {
-  background-color: #fff;
-}
-.btn-line-night {
+.story-wa {
+  position: absolute;
+  inset-inline-end: 8%;
+  top: 6%;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
   color: #fff;
-  box-shadow: inset 0 0 0 1.5px var(--hairline-night);
+  background: #128c7e;
+  box-shadow:
+    0 0 0 8px rgb(18 140 126 / 0.25),
+    0 16px 34px -8px rgb(18 140 126 / 0.7);
 }
-.btn-line-night:hover {
-  background-color: rgb(255 255 255 / 0.08);
+.story-wa svg {
+  width: 32px;
+  height: 32px;
 }
-
-/* Lien de navigation : filet laiton qui se dessine au survol. */
-.nav-link {
+.story-guest {
+  position: absolute;
+  inset-inline-end: calc(8% + 24px);
+  top: calc(6% + 24px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+.story-text {
   position: relative;
-  color: var(--ink-soft);
-  transition: color 0.2s ease;
+  min-height: 15.5rem;
 }
-.nav-link::after {
-  content: "";
+.story-ch {
   position: absolute;
   inset-inline: 0;
-  bottom: -6px;
-  height: 1px;
-  background: var(--brass-ink);
-  scale: 0 1;
-  transition: scale 0.25s ease;
+  top: 0;
 }
-.nav-link:hover {
-  color: var(--cedar);
+.story-num {
+  display: block;
+  font-family: var(--font-display-family), serif;
+  font-size: clamp(60px, 17vw, 108px);
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--brass);
 }
-.nav-link:hover::after {
-  scale: 1 1;
+.story-h {
+  margin-top: 6px;
+  font-size: clamp(30px, 8.4vw, 54px);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  text-wrap: balance;
 }
+:where([dir="rtl"]) .story-h {
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.story-p {
+  margin-top: 10px;
+  max-width: 38ch;
+  color: var(--ink-soft);
+}
+.story-index {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 46%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.4);
+  translate: 0 -50%;
+}
+.story-index li {
+  transition:
+    color 0.3s ease,
+    scale 0.3s ease;
+}
+.story-index li[data-active] {
+  color: var(--brass);
+  scale: 1.25;
+}
+@media (min-width: 768px) {
+  .story[data-live] .story-pin {
+    padding-bottom: 16px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  .story-title {
+    grid-column: 1 / -1;
+  }
+  .story-text {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+  .story-stage {
+    grid-column: 2;
+    grid-row: 2;
+    --cw: clamp(190px, 18vw, 250px);
+  }
+  .story-index {
+    inset-inline-end: 24px;
+  }
 }
 
 /* Sur l'accueil, la bande bleue finale touche directement le pied de page. */
@@ -578,6 +1092,11 @@ body {
     .card-parallax {
       animation: parallax linear both;
       animation-timeline: view();
+    }
+
+    .aurora-field {
+      animation: aurora-scroll linear both;
+      animation-timeline: scroll(root block);
     }
 
     .scroll-progress {

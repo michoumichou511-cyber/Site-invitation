@@ -32,6 +32,16 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(base),
     title: { default: t("title"), template: `%s · ${t("brand")}` },
     description: t("description"),
+    // Aperçu quand le lien est envoyé sur WhatsApp : image légère (70 Ko) dans public/.
+    openGraph: {
+      type: "website",
+      siteName: t("brand"),
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "ar" ? "ar_DZ" : "fr_DZ",
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: t("brand") }],
+    },
+    twitter: { card: "summary_large_image", images: ["/og.jpg"] },
   };
 }
 

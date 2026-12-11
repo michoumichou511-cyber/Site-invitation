@@ -76,14 +76,15 @@ export async function InvitationWall({
     ));
 
   return (
-    <section className="band-night relative overflow-hidden py-20 md:py-28" aria-labelledby="wall-title">
+    <section
+      data-hue="285"
+      className="band-night relative overflow-hidden py-20 md:py-28"
+      aria-labelledby="wall-title"
+    >
       <Motifs className="opacity-40" />
       <div className="relative mx-auto max-w-site px-4 text-center">
         <p className="eyebrow">{t("wallEyebrow")}</p>
-        <SplitTitle
-          id="wall-title"
-          className="h-section mx-auto mt-4 max-w-[20ch]"
-        >
+        <SplitTitle id="wall-title" className="h-section mx-auto mt-4 max-w-[20ch]">
           {t("wallTitle")}
         </SplitTitle>
         <p className="lead mx-auto mt-4 max-w-[52ch] md:text-lg">{t("wallLead")}</p>
@@ -95,10 +96,7 @@ export async function InvitationWall({
       </WallRunner>
 
       <div className="relative mt-10 text-center">
-        <Link
-          href="/modeles"
-          className="btn btn-gold sheen px-8"
-        >
+        <Link href="/modeles" className="btn btn-gold sheen px-8">
           {t("wallCta")}
         </Link>
       </div>

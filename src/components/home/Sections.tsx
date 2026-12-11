@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { SplitTitle } from "@/components/site/SplitTitle";
+import { FloatingShapes } from "@/components/site/Aurora";
 import { Ornament } from "./Ornament";
 import { SealPlayground } from "./SealPlayground";
 import { TemplateCard } from "@/components/site/TemplateCard";
@@ -37,11 +38,12 @@ function Check({ className = "" }: { className?: string }) {
 }
 
 /** Comment ça marche : 4 étapes reliées par un fil laiton qui se dessine au défilement. */
-export async function HowItWorks() {
+export async function HowItWorks({ standalone = true }: { standalone?: boolean } = {}) {
   const t = await getTranslations("home");
   const steps = [1, 2, 3, 4].map((n) => [t(`how${n}`), t(`how${n}p`)]);
+  const Wrap = standalone ? "section" : "div";
   return (
-    <section id="comment" className="scroll-mt-20">
+    <Wrap {...(standalone ? { id: "comment", "data-hue": "190" } : {})} className="scroll-mt-20">
       <div className="mx-auto max-w-site px-4 py-20 md:py-28">
         <div className="flex flex-col items-center text-center">
           <Ornament className="text-brass-ink" />
@@ -89,7 +91,7 @@ export async function HowItWorks() {
           ))}
         </ol>
       </div>
-    </section>
+    </Wrap>
   );
 }
 
@@ -97,7 +99,7 @@ export async function HowItWorks() {
 export async function SealShowcase() {
   const t = await getTranslations("home");
   return (
-    <section className="band-paper relative overflow-hidden py-20 md:py-28">
+    <section data-hue="40" className="band-paper relative overflow-hidden py-20 md:py-28">
       <div className="mx-auto max-w-site px-4">
         <p className="eyebrow">{t("sealEyebrow")}</p>
         <SplitTitle className="h-section mt-4 max-w-[18ch]">{t("sealTitle")}</SplitTitle>
@@ -124,7 +126,7 @@ export async function FeaturedModels({
   const t = await getTranslations("home");
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-site px-4 py-20 md:py-28">
+    <section data-hue="330" className="mx-auto max-w-site px-4 py-20 md:py-28">
       <div className="flex items-end justify-between gap-4">
         <SplitTitle className="h-section max-w-[16ch]">{t("featuredTitle")}</SplitTitle>
         <Link href="/modeles" className="btn btn-ghost flex-none px-5">
@@ -160,7 +162,7 @@ export async function Compare() {
   const t = await getTranslations("home");
   const rows = t.raw("compareRows") as Record<string, [string, string, string]>;
   return (
-    <section className="band-night py-20 md:py-28">
+    <section data-hue="255" className="band-night py-20 md:py-28">
       <div className="mx-auto max-w-site px-4">
         <div className="flex flex-col items-center text-center">
           <Ornament className="text-brass" />
@@ -173,10 +175,16 @@ export async function Compare() {
                 <th className="p-3 text-start md:p-4" scope="col">
                   <span className="sr-only">—</span>
                 </th>
-                <th className="bg-brass/15 p-3 text-start font-display text-lg font-normal text-brass-light md:p-4" scope="col">
+                <th
+                  className="bg-brass/15 p-3 text-start font-display text-lg font-normal text-brass-light md:p-4"
+                  scope="col"
+                >
                   {t("compareDigital")}
                 </th>
-                <th className="p-3 text-start font-display text-lg font-normal text-wall/75 md:p-4" scope="col">
+                <th
+                  className="p-3 text-start font-display text-lg font-normal text-wall/75 md:p-4"
+                  scope="col"
+                >
                   {t("comparePaper")}
                 </th>
               </tr>
@@ -187,7 +195,10 @@ export async function Compare() {
                   key={key}
                   className="reveal-row border-t border-[var(--hairline-night)] align-top"
                 >
-                  <th scope="row" className="p-3 text-start text-[15px] font-bold text-white md:p-4 md:text-base">
+                  <th
+                    scope="row"
+                    className="p-3 text-start text-[15px] font-bold text-white md:p-4 md:text-base"
+                  >
                     {label}
                   </th>
                   <td className="bg-brass/10 p-3 text-[15px] font-medium text-white md:p-4 md:text-base">
@@ -212,7 +223,7 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
   const t = await getTranslations("packs");
   const h = await getTranslations("home");
   return (
-    <section className="mx-auto max-w-site px-4 py-20 md:py-28">
+    <section data-hue="330" className="mx-auto max-w-site px-4 py-20 md:py-28">
       {showTitle && (
         <div className="flex flex-col items-center text-center">
           <Ornament className="text-brass-ink" />
@@ -276,9 +287,7 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
 export async function ReviewsList({ reviews }: { reviews: PublicReview[] }) {
   const t = await getTranslations("reviews");
   if (reviews.length === 0) {
-    return (
-      <p className="frame mt-8 p-6 text-ink-soft">{t("empty")}</p>
-    );
+    return <p className="frame mt-8 p-6 text-ink-soft">{t("empty")}</p>;
   }
   return (
     <ul className="mt-10 grid gap-5 md:grid-cols-3">
@@ -286,7 +295,7 @@ export async function ReviewsList({ reviews }: { reviews: PublicReview[] }) {
         <li key={r.id} style={rank(n)} className="reveal frame p-7">
           <span
             aria-hidden="true"
-            className="absolute -top-1 start-6 font-display text-[64px] leading-none text-brass-ink/45"
+            className="absolute start-6 -top-1 font-display text-[64px] leading-none text-brass-ink/45"
           >
             “
           </span>
@@ -329,8 +338,12 @@ export async function FinalCta() {
   const t = await getTranslations("home");
   const c = await getTranslations("common");
   return (
-    <section className="band-sea mt-12 overflow-hidden py-24 text-center md:py-32">
-      <div className="reveal-zoom mx-auto max-w-site px-4">
+    <section
+      data-hue="280"
+      className="band-sea relative mt-12 overflow-hidden py-24 text-center md:py-32"
+    >
+      <FloatingShapes />
+      <div className="reveal-zoom relative mx-auto max-w-site px-4">
         <Ornament className="mx-auto text-brass" />
         <h2 className="h-section mx-auto mt-6 max-w-[18ch]">{t("ctaTitle")}</h2>
         <p className="mx-auto mt-4 max-w-prose text-lg text-white/90">{t("ctaText")}</p>

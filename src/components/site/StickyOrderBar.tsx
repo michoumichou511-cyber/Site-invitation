@@ -49,7 +49,7 @@ export function StickyOrderBar({ cta, from }: { cta: string; from: string }) {
       <div className="flex items-center gap-2 rounded-full bg-night p-1.5 shadow-float ring-1 ring-[var(--hairline-night)]">
         <Link
           href="/commander"
-          className="sheen flex min-h-12 flex-1 items-center justify-between gap-2 rounded-full bg-sea ps-5 pe-4 text-white"
+          className="btn btn-primary sheen flex-1 justify-between gap-2 ps-5 pe-4"
         >
           <span className="font-bold whitespace-nowrap">{cta}</span>
           <span className="text-sm whitespace-nowrap opacity-90">{from}</span>

@@ -53,7 +53,7 @@ export async function TemplateCard({
         )}
         <div className="ms-auto flex flex-col items-end gap-1">
           {item.badges.map((b) => (
-            <span key={b} className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-ink">
+            <span key={b} className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-night">
               {t(`badges.${b}`)}
             </span>
           ))}

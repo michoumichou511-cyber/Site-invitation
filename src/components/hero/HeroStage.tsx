@@ -6,6 +6,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Motifs } from "@/components/home/Motifs";
+import { FloatingShapes } from "@/components/site/Aurora";
 import { onFirstInteraction } from "@/lib/idle";
 import { KarakouScreen } from "./KarakouScreen";
 import { drawScreen, SCREEN_H, SCREEN_W } from "./screens";
@@ -92,7 +93,7 @@ function WordRotator({ words }: { words: string[] }) {
         {words.map((w, k) => (
           <span
             key={w}
-            className={`transition-[opacity,translate] ease-out [grid-area:1/1] motion-reduce:transition-none ${
+            className={`grad-text transition-[opacity,translate] ease-out [grid-area:1/1] motion-reduce:transition-none ${
               k === i
                 ? "translate-y-0 opacity-100 delay-300 duration-500"
                 : "-translate-y-2 opacity-0 duration-300"
@@ -285,16 +286,14 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   }, [copy.lang]);
 
   return (
-    <section ref={stage} className="relative h-[300vh] motion-reduce:h-auto">
+    <section ref={stage} data-hue="212" className="relative h-[300vh] motion-reduce:h-auto">
       {/* Collé sous l'en-tête (h-16 + bordure = 65 px) : le téléphone tient en entier dans
           l'écran dès le chargement, pas seulement une fois la page défilée. */}
       <div className="sticky top-[65px] mx-auto grid h-[calc(100svh-65px)] max-w-site grid-rows-[auto_minmax(0,1fr)] gap-2 px-4 pt-4 pb-4 motion-reduce:relative md:grid-cols-2 md:grid-rows-1 md:items-center md:gap-6 md:pt-0">
         <Motifs className="opacity-60" />
+        <FloatingShapes />
         <div className="z-10 flex flex-col gap-3 md:gap-5">
-          <span
-            className="rise eyebrow eyebrow-plain"
-            style={order(0)}
-          >
+          <span className="rise eyebrow eyebrow-plain" style={order(0)}>
             {copy.eyebrow}
           </span>
           <h1
@@ -307,16 +306,10 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
             {copy.lead}
           </p>
           <div className="rise flex flex-wrap gap-3" style={order(3)}>
-            <a
-              href={copy.ctaHref}
-              className="btn btn-primary sheen px-7"
-            >
+            <a href={copy.ctaHref} className="btn btn-primary sheen px-7">
               {copy.cta}
             </a>
-            <a
-              href={copy.howHref}
-              className="btn btn-ghost hidden px-7 md:inline-flex"
-            >
+            <a href={copy.howHref} className="btn btn-ghost hidden px-7 md:inline-flex">
               {copy.how}
             </a>
           </div>

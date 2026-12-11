@@ -1,7 +1,9 @@
+import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
+import { ScrollStory } from "@/components/home/ScrollStory";
 import {
   Compare,
   FaqList,
@@ -56,15 +58,24 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   };
 
   return (
-    <main className="home">
+    <main className="home aurora-page">
       <HeroStage copy={copy} />
       <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />
       <SealShowcase />
-      <HowItWorks />
+      <ScrollStory
+        title={t("howTitle")}
+        steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
+        chips={copy.chips.map(({ k, v }) => ({ k, v }))}
+        cards={TOUR.map((slug) => demoMedia(slug, locale)?.card ?? "")}
+        video={demoMedia(TOUR[0], locale)?.video ?? ""}
+        cta={{ label: c("seeModels"), href: `/${locale}/modeles` }}
+      >
+        <HowItWorks standalone={false} />
+      </ScrollStory>
       <Compare />
       <Packs />
-      <section className="band-paper">
+      <section data-hue="40" className="band-paper">
         <div className="mx-auto max-w-site px-4 py-20 md:py-28">
           <div className="flex flex-col items-center text-center">
             <Ornament className="text-brass-ink" />
@@ -73,7 +84,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <ReviewsList reviews={reviews} />
         </div>
       </section>
-      <section className="mx-auto max-w-3xl px-4 py-20 md:py-28">
+      <section data-hue="212" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
         <div className="flex items-end justify-between gap-4">
           <SplitTitle className="h-section max-w-[14ch]">{t("faqTitle")}</SplitTitle>
           <Link href="/faq" className="btn btn-ghost flex-none px-5">
@@ -86,3 +97,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     </main>
   );
 }
+
+/** Couleur de la barre du navigateur : nuit, comme le fond animé de cette page. */
+export const viewport: Viewport = { themeColor: "#060a1a" };

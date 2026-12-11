@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogGrid } from "@/components/site/CatalogGrid";
 import { getCatalog } from "@/lib/catalog";
@@ -22,7 +22,7 @@ export default async function CatalogPage({
   const t = await getTranslations("catalog");
   const items = await getCatalog();
   return (
-    <main className="mx-auto max-w-site px-4 py-10">
+    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="212">
       <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
       <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
       <CatalogGrid
@@ -33,3 +33,6 @@ export default async function CatalogPage({
     </main>
   );
 }
+
+/** Couleur de la barre du navigateur : nuit, comme le fond animé de cette page. */
+export const viewport: Viewport = { themeColor: "#060a1a" };
