@@ -13,8 +13,6 @@ import { Venue } from "../sections/Venue";
 
 export type ScrapView = "table" | "details" | "rsvp" | "story";
 
-const ART = "/themes/lettre-arums";
-
 /**
  * Mise en page « table de scrapbook » : après l'ouverture, des objets posés sur la soie.
  * Chacun ouvre sa page (détails, réponse, histoire) avec un bouton de retour. Les pages
@@ -27,7 +25,14 @@ export function Scrapbook({
   view,
   onView,
   rsvp,
-}: SectionProps & { view: ScrapView; onView: (v: ScrapView) => void; rsvp: ReactNode }) {
+  art,
+}: SectionProps & {
+  view: ScrapView;
+  onView: (v: ScrapView) => void;
+  rsvp: ReactNode;
+  art: string;
+}) {
+  const base = `/themes/${art}`;
   const props = { vm, lang, t };
   const { config, events, guest } = vm;
   const first = events[0];
@@ -97,7 +102,7 @@ export function Scrapbook({
           {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
           <img
             className="scrap-frame-art"
-            src={`${ART}/cadre.webp`}
+            src={`${base}/cadre.webp`}
             alt=""
             width={420}
             height={560}
@@ -116,7 +121,7 @@ export function Scrapbook({
           <span className="scrap-mail-title">{t("scrapRsvp")}</span>
           <span className="scrap-hint">{t("scrapTap")}</span>
           {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
-          <img src={`${ART}/sceau.webp`} alt="" width={64} height={64} loading="lazy" />
+          <img src={`${base}/sceau.webp`} alt="" width={64} height={64} loading="lazy" />
         </button>
 
         <div className="inv-reveal scrap-pair">

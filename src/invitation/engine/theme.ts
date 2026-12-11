@@ -18,6 +18,18 @@ export type ThemePalette = {
   action: string;
   /** Texte des boutons pleins */
   onAction: string;
+  /** Thèmes « scrapbook » : surfaces sombres (carte des prénoms, pochette, fond de fin). */
+  dark?: string;
+  darkDeep?: string;
+  /** Enveloppe de la table (corps, rabat, dentelle) et texte posé dessus. */
+  envelope?: string;
+  flap?: string;
+  lace?: string;
+  onEnvelope?: string;
+  /** Texte clair, filet doré et doré doux sur les surfaces sombres. */
+  onDark?: string;
+  gold?: string;
+  goldSoft?: string;
 };
 
 export type ThemeDefinition = {
@@ -26,6 +38,10 @@ export type ThemeDefinition = {
   opener: "envelope" | "doors" | "gift" | "letter";
   /** Après l'ouverture : sections à la suite (défaut) ou table d'objets cliquables. */
   layout?: "scrapbook";
+  /** Dossier des décors dans public/themes/ (fleurs, sceau, cadre, soie-claire, soie-fonce). */
+  art?: string;
+  /** Ton de l'ouverture : lettre d'amour (défaut) ou invitation de fête. */
+  tone?: "love" | "party";
   /** Galerie : arches (défaut) ou polaroïds. */
   galleryStyle?: "arch" | "polaroid";
   /** Bougie à souffler (anniversaire). */
@@ -49,6 +65,15 @@ export function paletteVars(p: ThemePalette): Record<string, string> {
     "--inv-ink": p.ink,
     "--inv-action": p.action,
     "--inv-on-action": p.onAction,
+    ...(p.dark ? { "--inv-dark": p.dark } : {}),
+    ...(p.darkDeep ? { "--inv-dark-deep": p.darkDeep } : {}),
+    ...(p.envelope ? { "--inv-env": p.envelope } : {}),
+    ...(p.flap ? { "--inv-flap": p.flap } : {}),
+    ...(p.lace ? { "--inv-lace": p.lace } : {}),
+    ...(p.onEnvelope ? { "--inv-on-env": p.onEnvelope } : {}),
+    ...(p.onDark ? { "--inv-on-dark": p.onDark } : {}),
+    ...(p.gold ? { "--inv-gold": p.gold } : {}),
+    ...(p.goldSoft ? { "--inv-gold-soft": p.goldSoft } : {}),
   };
 }
 

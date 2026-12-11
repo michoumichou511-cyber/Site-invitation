@@ -10,6 +10,16 @@ import { casbahTheme } from "./casbah/theme";
 import { schema as cielSchema } from "./ciel/schema";
 import { cielTheme } from "./ciel/theme";
 import { karakouSchema } from "./karakou/schema";
+import { schema as tulipesBeurreSchema } from "./tulipes-beurre/schema";
+import { tulipesBeurreTheme } from "./tulipes-beurre/theme";
+import { schema as saugeOrchideeSchema } from "./sauge-orchidee/schema";
+import { saugeOrchideeTheme } from "./sauge-orchidee/theme";
+import { schema as cielHortensiaSchema } from "./ciel-hortensia/schema";
+import { cielHortensiaTheme } from "./ciel-hortensia/theme";
+import { schema as rosePivoinesSchema } from "./rose-pivoines/schema";
+import { rosePivoinesTheme } from "./rose-pivoines/theme";
+import { schema as noirIvoireSchema } from "./noir-ivoire/schema";
+import { noirIvoireTheme } from "./noir-ivoire/theme";
 import { schema as arumsSchema } from "./lettre-arums/schema";
 import { lettreArumsTheme } from "./lettre-arums/theme";
 import { karakouTheme } from "./karakou/theme";
@@ -22,6 +32,11 @@ type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknow
 export const THEMES: Record<string, ThemeEntry> = {
   karakou: { theme: karakouTheme, schema: karakouSchema },
   "lettre-arums": { theme: lettreArumsTheme, schema: arumsSchema },
+  "tulipes-beurre": { theme: tulipesBeurreTheme, schema: tulipesBeurreSchema },
+  "sauge-orchidee": { theme: saugeOrchideeTheme, schema: saugeOrchideeSchema },
+  "ciel-hortensia": { theme: cielHortensiaTheme, schema: cielHortensiaSchema },
+  "rose-pivoines": { theme: rosePivoinesTheme, schema: rosePivoinesSchema },
+  "noir-ivoire": { theme: noirIvoireTheme, schema: noirIvoireSchema },
   "zellige-tlemcen": { theme: zelligeTheme, schema: zelligeSchema },
   casbah: { theme: casbahTheme, schema: casbahSchema },
   "bijoux-kabyles": { theme: kabyleTheme, schema: kabyleSchema },

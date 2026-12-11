@@ -12,6 +12,9 @@ export type OpenerProps = {
   onGone: () => void;
   /** Mode démo : l'ouverture s'y enregistre pour être déclenchée par le site. */
   demoRef?: DemoRef;
+  /** Dossier des décors du thème et ton de l'ouverture (ouverture « lettre »). */
+  art?: string;
+  tone?: "love" | "party";
 };
 
 /** Logique commune des ouvertures : un seul déclenchement, vibration, durée, geste vers le haut. */

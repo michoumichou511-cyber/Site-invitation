@@ -1087,12 +1087,12 @@
 
 /* ---------- Ouverture : lettre en dentelle (lettre-arums) ---------- */
 .letter-intro {
-  background: #2b1a10 url("/themes/lettre-arums/soie-chocolat.webp") center / cover;
+  background: var(--inv-dark-deep, #2b1a10) var(--art-dark) center / cover;
   gap: 22px;
 }
 .letter-head {
   text-align: center;
-  color: #fff8ee;
+  color: var(--inv-on-dark, #fff8ee);
 }
 .letter-greet {
   font-size: 18px;
@@ -1117,30 +1117,30 @@
   font-size: 18px;
 }
 .letter-intro .env-hint {
-  color: #ecd9b8;
+  color: var(--inv-gold-soft, #ecd9b8);
   margin-top: 66px;
 }
 .letter-intro .env-back,
 .letter-intro .env-pocket {
-  background-color: #4a2d1d;
+  background-color: var(--inv-env, #4a2d1d);
 }
 .letter-intro .env-flap::before,
 .letter-intro .env-flap::after {
-  background: #563521;
+  background: var(--inv-flap, #563521);
 }
 .letter-intro .env-card {
-  background-color: #fffbf4;
+  background-color: var(--inv-paper);
 }
 .letter-intro .env-card span {
-  color: #3a2418;
+  color: var(--inv-ink);
 }
 .letter-lace {
   position: absolute;
   inset-inline: 0;
   top: 0;
   width: 100%;
-  fill: #efe3d0;
-  stroke: #efe3d0;
+  fill: var(--inv-lace, #efe3d0);
+  stroke: var(--inv-lace, #efe3d0);
   stroke-width: 0.8;
   overflow: visible;
 }
@@ -1218,12 +1218,12 @@
   box-shadow: 0 18px 30px -18px rgba(58, 36, 24, 0.55);
 }
 .scrap-names {
-  background: #3f2618;
-  color: #f7efe4;
-  border: 6px double #d8bc94;
+  background: var(--inv-dark, #3f2618);
+  color: var(--inv-on-dark, #f7efe4);
+  border: 6px double var(--inv-gold, #d8bc94);
   rotate: -1.5deg;
-  --inv-bright: #f7efe4;
-  --inv-accent: #e3c9a1;
+  --inv-bright: var(--inv-on-dark, #f7efe4);
+  --inv-accent: var(--inv-gold-soft, #e3c9a1);
 }
 .scrap-frame {
   position: relative;
@@ -1245,7 +1245,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: #fffbf4;
+  background: var(--inv-paper);
 }
 .scrap-oval img {
   width: 100%;
@@ -1319,18 +1319,23 @@
   justify-content: flex-end;
   padding: 0 12px 18px;
   border-radius: 6px;
-  color: #f7efe4;
+  color: var(--inv-on-env, var(--inv-on-dark, #f7efe4));
   background:
     linear-gradient(
         to top right,
         transparent 49.6%,
-        rgba(239, 227, 208, 0.9) 50%,
+        var(--inv-lace, var(--inv-lace, #efe3d0)) 50%,
         transparent 50.8%
       )
       left top / 50% 54% no-repeat,
-    linear-gradient(to top left, transparent 49.6%, rgba(239, 227, 208, 0.9) 50%, transparent 50.8%)
+    linear-gradient(
+        to top left,
+        transparent 49.6%,
+        var(--inv-lace, var(--inv-lace, #efe3d0)) 50%,
+        transparent 50.8%
+      )
       right top / 50% 54% no-repeat,
-    #4a2d1d;
+    var(--inv-env, #4a2d1d);
   box-shadow: 0 20px 30px -16px rgba(58, 36, 24, 0.6);
   rotate: -2deg;
 }
@@ -1387,7 +1392,12 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #f3ece2 0 4%, #d8bc94 5% 17%, transparent 18%),
+    radial-gradient(
+      circle,
+      var(--inv-ground) 0 4%,
+      var(--inv-gold, #d8bc94) 5% 17%,
+      transparent 18%
+    ),
     repeating-radial-gradient(circle, #14100e 0 2px, #2a211c 3px 4px);
 }
 .scrap-sleeve {
@@ -1399,8 +1409,8 @@
   display: grid;
   align-content: center;
   padding: 8px;
-  background: #3f2618;
-  color: #f7efe4;
+  background: var(--inv-dark, #3f2618);
+  color: var(--inv-on-dark, #f7efe4);
   box-shadow: 0 14px 22px -12px rgba(58, 36, 24, 0.7);
 }
 .scrap-night {
@@ -1411,11 +1421,11 @@
   display: flex;
   flex-direction: column;
   gap: 36px;
-  background: #2b1a10 url("/themes/lettre-arums/soie-chocolat.webp") center / cover;
-  color: #eadfce;
-  --inv-bright: #fff8ee;
-  --inv-accent: #e3c9a1;
-  --inv-soft: #eadfce;
+  background: var(--inv-dark-deep, #2b1a10) var(--art-dark) center / cover;
+  color: var(--inv-on-dark, #eadfce);
+  --inv-bright: var(--inv-on-dark, #fff8ee);
+  --inv-accent: var(--inv-gold-soft, #e3c9a1);
+  --inv-soft: var(--inv-on-dark, #eadfce);
 }
 .scrap .scrap-back {
   align-self: flex-start;
@@ -1441,4 +1451,8 @@
 }
 [dir="rtl"] .scrap-heart .scrap-hint {
   font-size: 13px;
+}
+.scrap-basmala {
+  color: var(--inv-bright);
+  text-shadow: 0 1px 8px var(--inv-ground);
 }

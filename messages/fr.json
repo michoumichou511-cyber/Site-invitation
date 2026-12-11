@@ -98,6 +98,7 @@
     "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP."
   },
   "invitation": {
+    "letterFromParty": "Une invitation de",
     "letterFrom": "Une lettre d'amour de",
     "scrapStory": "Notre histoire",
     "scrapDetails": "Les détails",

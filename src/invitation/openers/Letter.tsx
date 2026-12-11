@@ -3,8 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useOpener, type OpenerProps } from "./useOpener";
 
-const ART = "/themes/lettre-arums";
-
 /** Pointe de dentelle le long du rabat : une perle tous les 1/14 de chaque côté du V. */
 const LACE = Array.from({ length: 15 }, (_, i) => i / 14).flatMap((p) => [
   { x: p * 50, y: p * 42.76 },
@@ -15,7 +13,17 @@ const LACE = Array.from({ length: 15 }, (_, i) => i / 14).flatMap((p) => [
  * Ouverture « Lettre » : soie chocolat, enveloppe à rabat de dentelle, sceau de cire et
  * bouquet d'arums. S'ouvre au toucher ou en tirant vers le haut.
  */
-export function Letter({ t, cardText, greeting, onOpen, onGone, demoRef }: OpenerProps) {
+export function Letter({
+  t,
+  cardText,
+  greeting,
+  onOpen,
+  onGone,
+  demoRef,
+  art = "lettre-arums",
+  tone = "love",
+}: OpenerProps) {
+  const base = `/themes/${art}`;
   const { open, gone, trigger, swipe } = useOpener({ onOpen, onGone, demoRef });
   const seal = useRef<HTMLButtonElement>(null);
 
@@ -32,7 +40,7 @@ export function Letter({ t, cardText, greeting, onOpen, onGone, demoRef }: Opene
     >
       <div className="letter-head">
         {greeting && <p className="letter-greet">{greeting}</p>}
-        <p className="letter-from">{t("letterFrom")}</p>
+        <p className="letter-from">{t(tone === "party" ? "letterFromParty" : "letterFrom")}</p>
         <p className="letter-names">{cardText}</p>
       </div>
       <div className="env-stage">
@@ -61,12 +69,12 @@ export function Letter({ t, cardText, greeting, onOpen, onGone, demoRef }: Opene
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
-            <img src={`${ART}/sceau.webp`} alt="" width={96} height={96} />
+            <img src={`${base}/sceau.webp`} alt="" width={96} height={96} />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
           <img
             className="letter-flowers"
-            src={`${ART}/arums.webp`}
+            src={`${base}/fleurs.webp`}
             alt=""
             width={160}
             height={212}

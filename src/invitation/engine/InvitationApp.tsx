@@ -146,6 +146,7 @@ export function InvitationApp({
 
   const props = { vm, lang, t };
   const Opener = OPENERS[theme.opener];
+  const openerExtra = { art: theme.art, tone: theme.tone };
   const otherLang: Lang = lang === "fr" ? "ar" : "fr";
   const showLang = vm.languages.includes(otherLang);
   const cardText = [vm.config.names.first[lang], vm.config.names.second?.[lang]]
@@ -158,7 +159,12 @@ export function InvitationApp({
       className="inv"
       dir={lang === "ar" ? "rtl" : "ltr"}
       lang={lang}
-      style={paletteVars(palette) as React.CSSProperties}
+      style={
+        {
+          ...paletteVars(palette),
+          ...(theme.art ? { "--art-dark": `url(/themes/${theme.art}/soie-fonce.webp)` } : {}),
+        } as React.CSSProperties
+      }
     >
       <div className="inv-pattern" style={{ backgroundImage: theme.pattern }} aria-hidden="true" />
       <canvas ref={canvas} className="inv-confetti" aria-hidden="true" />
@@ -205,12 +211,14 @@ export function InvitationApp({
         onOpen={onOpen}
         onGone={() => setOpened(true)}
         demoRef={demo}
+        {...openerExtra}
       />
 
       <main ref={main} className="inv-main">
         {scrapbook ? (
           <Scrapbook
             {...props}
+            art={theme.art ?? "lettre-arums"}
             view={view}
             onView={goTo}
             rsvp={<Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />}

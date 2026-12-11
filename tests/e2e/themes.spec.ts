@@ -8,6 +8,11 @@ const THEMES = [
   "ciel",
   "baie-alger",
   "lettre-arums",
+  "tulipes-beurre",
+  "sauge-orchidee",
+  "ciel-hortensia",
+  "rose-pivoines",
+  "noir-ivoire",
 ];
 const OPEN = /Ouvrir l'invitation|افتح الدعوة/;
 
