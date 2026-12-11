@@ -629,7 +629,7 @@ html[data-lite] .shapes {
 /* La piste fait ~4,4 écrans de haut ; la scène y reste collée (sticky) pendant qu'on défile. */
 .story[data-live] .story-track {
   display: block;
-  height: calc(440svh - 65px);
+  height: calc(800svh - 65px);
 }
 .story[data-live] .story-pin {
   position: sticky;
@@ -1228,7 +1228,7 @@ html[data-lite] .shapes {
 }
 .bld[data-live] .bld-track {
   display: block;
-  height: calc(620svh - 65px);
+  height: calc(1150svh - 65px);
 }
 .bld[data-live] .bld-pin {
   position: sticky;
@@ -2198,7 +2198,7 @@ html[data-lite] .shapes {
   display: none;
 }
 .orail[data-live] .orail-wrap {
-  height: calc(var(--travel, 0px) + 100svh - 65px);
+  height: calc(var(--travel, 0px) * 1.7 + 100svh - 65px);
 }
 .orail[data-live] .orail-pin {
   position: sticky;

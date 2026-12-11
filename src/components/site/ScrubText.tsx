@@ -49,7 +49,7 @@ export function ScrubText({
             opacity: 1,
             ease: "none",
             stagger: 0.12,
-            scrollTrigger: { trigger: el, start: "top 88%", end: "bottom 50%", scrub: 0.4 },
+            scrollTrigger: { trigger: el, start: "top 88%", end: "bottom 50%", scrub: 1.2 },
           },
         );
       }, el);

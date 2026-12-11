@@ -40,14 +40,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const [catalog, reviews] = await Promise.all([getCatalog(), getPublishedReviews(3)]);
   const occ = await getTranslations("occ");
   const ev = await getTranslations("events");
+  // Chaque fête montre d'abord des modèles qu'aucune autre fête n'a encore montrés.
+  const shown = new Set<string>();
   const rail: RailItem[] = EVENT_TYPES.map((key) => {
-    const items = catalog.filter((m) => m.eventTypes.includes(key));
+    const all = catalog.filter((m) => m.eventTypes.includes(key));
+    const items = [
+      ...all.filter((m) => !shown.has(m.slug)),
+      ...all.filter((m) => shown.has(m.slug)),
+    ];
+    items.slice(0, 3).forEach((m) => shown.add(m.slug));
     return {
       key,
       href: `/${locale}/modeles/c/${key}`,
       name: ev(key),
       desc: occ(`d_${key}`),
-      meta: occ("models", { count: items.length }),
+      meta: occ("models", { count: all.length }),
       previews: items.slice(0, 3).map((m) => m.previewImage),
     };
   }).filter((r) => r.previews.length > 0);

@@ -32,7 +32,9 @@ for (const locale of ["fr", "ar"] as const) {
     // Défile jusqu'au dernier chapitre : le texte du chapitre 4 devient visible.
     const y = await page.evaluate(() => {
       const s = document.querySelector(".story") as HTMLElement;
-      return s.getBoundingClientRect().top + scrollY - 65 + Math.round(innerHeight * 3.4) * 0.95;
+      return (
+        s.getBoundingClientRect().top + scrollY - 65 + (s.offsetHeight - innerHeight + 65) * 0.97
+      );
     });
     await page.evaluate((top) => window.scrollTo(0, top), y);
     await expect(story.locator("[data-ch]").nth(3)).toBeVisible({ timeout: 10_000 });

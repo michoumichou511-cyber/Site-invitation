@@ -77,7 +77,7 @@ export function OccasionsRail({
             trigger: wrap,
             start: "top 65px",
             end: "bottom bottom",
-            scrub: 0.4,
+            scrub: 1.2,
             invalidateOnRefresh: true,
             onRefreshInit: size,
             onUpdate: (self) => {

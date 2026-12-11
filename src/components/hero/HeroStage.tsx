@@ -264,7 +264,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
           trigger: stage.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.6,
+          scrub: 1.2,
           onUpdate: (self) => {
             const p = self.progress;
             state.current.ry = dir * (-0.42 + p * Math.PI * 2);

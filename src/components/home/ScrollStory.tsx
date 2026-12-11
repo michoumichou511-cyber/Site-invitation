@@ -157,7 +157,7 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
           trigger: track,
           start: "top 65px",
           end: "bottom bottom",
-          scrub: 0.35,
+          scrub: 1.4,
           invalidateOnRefresh: true,
           animation: tl,
           onUpdate: (self) => {

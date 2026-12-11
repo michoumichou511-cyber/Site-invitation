@@ -25,6 +25,7 @@ export default async function OccasionsPage({ params }: PageProps<"/[locale]/occ
   const ev = await getTranslations("events");
   const c = await getTranslations("common");
   const catalog = await getCatalog();
+  const shown = new Set<string>();
   return (
     <main className="aurora-page" data-hue="40">
       <PageHero
@@ -41,14 +42,20 @@ export default async function OccasionsPage({ params }: PageProps<"/[locale]/occ
       <section className="mx-auto max-w-site px-4 py-16 md:py-24">
         <ul className="occ-grid">
           {EVENT_TYPES.map((key, i) => {
-            const items = catalog.filter((m) => m.eventTypes.includes(key));
+            const all = catalog.filter((m) => m.eventTypes.includes(key));
+            // Modèles encore jamais montrés par une autre fête d'abord : pas de doublons à l'écran.
+            const items = [
+              ...all.filter((m) => !shown.has(m.slug)),
+              ...all.filter((m) => shown.has(m.slug)),
+            ];
+            items.slice(0, 3).forEach((m) => shown.add(m.slug));
             return (
               <li key={key}>
                 <Link
                   href={`/modeles/c/${key}`}
                   style={rank(i)}
                   className="occ-card reveal"
-                  aria-label={`${ev(key)} : ${t("models", { count: items.length })}`}
+                  aria-label={`${ev(key)} : ${t("models", { count: all.length })}`}
                 >
                   <span className="occ-fan" aria-hidden="true">
                     {items.slice(0, 3).map((m, k) => (
@@ -68,7 +75,7 @@ export default async function OccasionsPage({ params }: PageProps<"/[locale]/occ
                   <span className="occ-name">{ev(key)}</span>
                   <span className="occ-desc">{t(`d_${key}`)}</span>
                   <span className="occ-meta">
-                    {t("models", { count: items.length })}
+                    {t("models", { count: all.length })}
                     <i aria-hidden="true">{locale === "ar" ? "←" : "→"}</i>
                   </span>
                 </Link>
