@@ -61,6 +61,10 @@ const ICONS = {
 /** Téléphone 3D seulement sur un appareil qui peut le faire tourner à 60 i/s. */
 function canRun3D() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  // Téléphones et tablettes : version plate. Un rendu WebGL continu avec une vidéo en texture
+  // fait chuter le défilement sur un téléphone milieu de gamme, même s'il annonce 4 Go.
+  if (!matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches)
+    return false;
   const nav = navigator as Navigator & {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
@@ -138,6 +142,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [inView, setInView] = useState(true);
   const [version, setVersion] = useState(0);
   const [eventDate] = useState(() => {
     const d = new Date(Date.now() + 60 * DAY);
@@ -154,7 +159,11 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
     setScreen(c);
     // La 3D attend le premier geste (défilement, toucher, clavier) : la page reste
     // légère au chargement. Sans geste, l'aperçu statique suffit.
-    return onFirstInteraction(() => setMode(canRun3D() ? "3d" : "canvas"));
+    return onFirstInteraction(() => {
+      // Téléphone et tablette : l'aperçu statique suffit (pas de canvas ni de WebGL).
+      if (!matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) return;
+      setMode(canRun3D() ? "3d" : "canvas");
+    });
   }, []);
 
   useEffect(() => {
@@ -199,11 +208,13 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
     video.play().catch(() => {});
   }, [video, slide, copy.videos]);
 
-  // Vidéo en pause quand le héro n'est plus à l'écran.
+  // Héro hors écran : vidéo en pause et rendu 3D arrêté.
   useEffect(() => {
     const el = stage.current;
-    if (!video || !el || !("IntersectionObserver" in window)) return;
+    if (!el || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(([e]) => {
+      setInView(e.isIntersecting);
+      if (!video) return;
       if (e.isIntersecting) video.play().catch(() => {});
       else video.pause();
     });
@@ -236,6 +247,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   // Chorégraphie au scroll (GSAP ScrollTrigger, chargé à la demande).
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) return;
     let kill: (() => void) | undefined;
     let cancelled = false;
     // Chargé au premier geste : le téléphone ne bouge qu'au défilement de toute façon.
@@ -286,10 +298,10 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   }, [copy.lang]);
 
   return (
-    <section ref={stage} data-hue="212" className="relative h-[300vh] motion-reduce:h-auto">
+    <section ref={stage} data-hue="212" className="relative motion-reduce:h-auto lg:h-[300vh]">
       {/* Collé sous l'en-tête (h-16 + bordure = 65 px) : le téléphone tient en entier dans
           l'écran dès le chargement, pas seulement une fois la page défilée. */}
-      <div className="sticky top-[65px] mx-auto grid h-[calc(100svh-65px)] max-w-site grid-rows-[auto_minmax(0,1fr)] gap-2 px-4 pt-4 pb-4 motion-reduce:relative md:grid-cols-2 md:grid-rows-1 md:items-center md:gap-6 md:pt-0">
+      <div className="relative mx-auto grid max-w-site gap-6 px-4 pt-5 pb-10 md:grid-cols-2 md:items-center md:gap-6 md:pt-0 lg:sticky lg:top-[65px] lg:h-[calc(100svh-65px)] lg:grid-rows-1 lg:pb-4 lg:motion-reduce:relative">
         <Motifs className="opacity-60" />
         <FloatingShapes />
         <div className="z-10 flex flex-col gap-3 md:gap-5">
@@ -313,7 +325,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
               {copy.how}
             </a>
           </div>
-          <div className="mt-1 flex gap-2" aria-hidden="true">
+          <div className="mt-1 hidden gap-2 lg:flex" aria-hidden="true">
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
@@ -327,7 +339,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
         </div>
 
         <div
-          className="rise relative h-full min-h-0 w-full md:h-[min(78svh,720px)]"
+          className="rise relative h-[min(440px,62svh)] min-h-[300px] w-full md:h-[min(78svh,720px)]"
           style={order(2)}
           role="img"
           aria-label={copy.phoneLabel}
@@ -340,6 +352,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
                 video={videoReady ? video : null}
                 state={state}
                 version={version}
+                active={inView}
                 onReady={() => setReady3D(true)}
                 onLost={() => setMode("canvas")}
               />
@@ -364,7 +377,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
               <div
                 key={chip.k}
                 style={order(i)}
-                className={`chip-in absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]}`}
+                className={`chip-in absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]} ${i > 1 ? "max-sm:hidden" : ""}`}
               >
                 <span className="grid size-7 flex-none place-items-center rounded-[10px] bg-sea-light/40 text-sea md:size-8">
                   <svg

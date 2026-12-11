@@ -81,6 +81,10 @@ Turnstile, Cron Triggers, zod.
   sauf ouverture 3D Prestige chargée à la demande.
 - Site : LCP < 2,5 s, INP < 200 ms, CLS < 0,1, Lighthouse mobile >= 85.
 - Images compressées en WebP dans le navigateur avant envoi (max 1600 px).
+- Téléphone et tablette (< 1024 px ou écran tactile) : version légère PAR DÉFAUT, sans détecter
+  « téléphone faible » (un milieu de gamme annonce 4 Go et passe le test) : pas de WebGL, pas
+  d'animation qui tourne en permanence (fond, étoiles, reflets), héro non épinglé, pas de Lenis.
+  Un rendu 3D continu avait fait tomber le défilement à 8 i/s. Mesurer avec CPU ×4 avant de livrer.
 - Animations : 60 i/s, version allégée sur téléphone faible, prefers-reduced-motion,
   sens inversé en arabe, contenu lisible si l'animation ne se lance pas.
 - Musique uniquement après le geste "Ouvrir", bouton son toujours visible.

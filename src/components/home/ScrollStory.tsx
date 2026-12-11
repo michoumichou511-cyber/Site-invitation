@@ -69,7 +69,7 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
       // Passe en mode scène (CSS), la liste simple devient inerte pour les lecteurs d'écran.
       el.dataset.live = "1";
       if (fallback.current) fallback.current.inert = true;
-      const rootStyle = document.documentElement.style;
+      const root = document.documentElement;
       const dir = document.documentElement.dir === "rtl" ? -1 : 1;
       const q = <T extends Element>(s: string) => [...el.querySelectorAll<T>(s)];
 
@@ -157,7 +157,7 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
           trigger: track,
           start: "top 65px",
           end: "bottom bottom",
-          scrub: 0.7,
+          scrub: 0.35,
           invalidateOnRefresh: true,
           animation: tl,
           onUpdate: (self) => {
@@ -165,7 +165,7 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
             if (i !== current) {
               current = i;
               idx.forEach((d, k) => d.toggleAttribute("data-active", k === i));
-              rootStyle.setProperty("--h", String(HUES[i]));
+              root.dataset.hue = String(HUES[i]);
             }
             if (clip) {
               if (self.progress > 0.77) {
@@ -183,7 +183,7 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
         ctx.revert();
         delete el.dataset.live;
         if (fallback.current) fallback.current.inert = false;
-        rootStyle.removeProperty("--h");
+        delete root.dataset.hue;
       };
     };
 
@@ -249,7 +249,11 @@ export function ScrollStory({ title, steps, chips, cards, video, cta, children }
             />
 
             {chips.slice(0, 4).map((c, i) => (
-              <div key={c.k} data-chip className={`story-chip ${CHIP_POS[i]}`}>
+              <div
+                key={c.k}
+                data-chip
+                className={`story-chip ${CHIP_POS[i]} ${i > 1 ? "story-chip-x" : ""}`}
+              >
                 <b>{c.k}</b>
                 <span>{c.v}</span>
               </div>

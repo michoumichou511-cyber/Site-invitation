@@ -127,7 +127,7 @@ export async function FeaturedModels({
   if (items.length === 0) return null;
   return (
     <section data-hue="330" className="mx-auto max-w-site px-4 py-20 md:py-28">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <SplitTitle className="h-section max-w-[16ch]">{t("featuredTitle")}</SplitTitle>
         <Link href="/modeles" className="btn btn-ghost flex-none px-5">
           {t("featuredAll")}

@@ -21,7 +21,8 @@ export function CardVideo({ src, poster }: { src: string; poster: string }) {
           video.play().catch(() => {});
         } else video.pause();
       },
-      { threshold: 0.6 },
+      // Sur téléphone, une carte doit être presque entière à l'écran pour lancer sa vidéo.
+      { threshold: matchMedia("(max-width: 767px)").matches ? 0.85 : 0.6 },
     );
     io.observe(video);
     return () => io.disconnect();

@@ -15,7 +15,7 @@ export function SiteHeader() {
   const t = useTranslations("nav");
   const c = useTranslations("common");
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-bg/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-bg/95 md:bg-bg/85 md:backdrop-blur-md">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
@@ -44,10 +44,7 @@ export function SiteHeader() {
               {t(key)}
             </Link>
           ))}
-          <Link
-            href="/commander"
-            className="btn btn-primary px-5"
-          >
+          <Link href="/commander" className="btn btn-primary px-5">
             {t("order")}
           </Link>
         </nav>
@@ -87,10 +84,7 @@ export function SiteHeader() {
               >
                 {t("track")}
               </Link>
-              <Link
-                href="/commander"
-                className="btn btn-primary mt-2 w-full px-4"
-              >
+              <Link href="/commander" className="btn btn-primary mt-2 w-full px-4">
                 {t("order")}
               </Link>
             </nav>

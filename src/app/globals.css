@@ -84,16 +84,6 @@ body {
   --font-script-family: var(--font-aref-ruqaa);
 }
 
-/* Teinte du fond animé : change d'une section à l'autre (AuroraHue) et glisse en douceur. */
-@property --h {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 212;
-}
-:root {
-  transition: --h 1.6s ease;
-}
-
 /* Sens de lecture pour les déplacements horizontaux (1 = gauche → droite). */
 :root {
   --dir: 1;
@@ -371,11 +361,6 @@ body {
   background-color: rgb(255 255 255 / 0.18);
 }
 
-/* Appareil modeste ou économie de données : un fond plus simple (réglé par AuroraHue). */
-html[data-lite] {
-  transition: none;
-}
-
 .aurora {
   display: none;
 }
@@ -399,25 +384,37 @@ html[data-lite] {
   position: absolute;
   inset: -20% -10%;
 }
+/* Un calque par teinte, tous déjà dessinés ; un seul est visible, le changement est un fondu. */
+.aurora-l {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+html:not([data-hue]) .aurora-l[data-h="212"],
+html[data-hue="212"] .aurora-l[data-h="212"],
+html[data-hue="285"] .aurora-l[data-h="285"],
+html[data-hue="40"] .aurora-l[data-h="40"],
+html[data-hue="330"] .aurora-l[data-h="330"],
+html[data-hue="190"] .aurora-l[data-h="190"] {
+  opacity: 1;
+}
 .aurora i {
   position: absolute;
   width: 70vmax;
   height: 70vmax;
   border-radius: 50%;
   opacity: 0.5;
-  will-change: transform;
 }
 .aurora i:nth-child(1) {
   top: -18vmax;
   inset-inline-start: -18vmax;
   background: radial-gradient(closest-side, hsl(var(--h) 90% 55% / 0.75), transparent);
-  animation: aurora-a 19s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(2) {
   bottom: -22vmax;
   inset-inline-end: -16vmax;
   background: radial-gradient(closest-side, hsl(calc(var(--h) + 55) 85% 58% / 0.7), transparent);
-  animation: aurora-b 23s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(3) {
   top: 30%;
@@ -426,10 +423,25 @@ html[data-lite] {
   height: 55vmax;
   opacity: 0.38;
   background: radial-gradient(closest-side, hsl(calc(var(--h) - 50) 95% 62% / 0.6), transparent);
-  animation: aurora-c 16s ease-in-out infinite alternate;
 }
 html[data-lite] .aurora i:nth-child(3) {
   display: none;
+}
+/* Les taches ne bougent que sur ordinateur : sur téléphone, un fond animé en permanence
+   coûte plus de fluidité qu'il n'apporte de beauté. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .aurora-l i {
+    will-change: transform;
+  }
+  .aurora-l i:nth-child(1) {
+    animation: aurora-a 19s ease-in-out infinite alternate;
+  }
+  .aurora-l i:nth-child(2) {
+    animation: aurora-b 23s ease-in-out infinite alternate;
+  }
+  .aurora-l i:nth-child(3) {
+    animation: aurora-c 16s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes aurora-a {
@@ -638,6 +650,8 @@ html[data-lite] .shapes {
 .story-stage {
   position: relative;
   min-height: 0;
+  /* Unités de conteneur : le téléphone ne dépasse jamais l'espace réservé à la scène. */
+  container-type: size;
   --cw: clamp(140px, 42vw, 200px);
 }
 .story-card {
@@ -645,7 +659,8 @@ html[data-lite] .shapes {
   inset-inline-start: auto;
   left: 50%;
   top: 50%;
-  width: var(--cw);
+  /* hauteur du téléphone <= 78 % de la scène (le sélectionné grossit de 12 %) */
+  width: min(var(--cw), 36cqh);
   aspect-ratio: 360 / 780;
   object-fit: cover;
   border-radius: 26px;
@@ -672,6 +687,28 @@ html[data-lite] .shapes {
   background: rgb(15 22 54 / 0.82);
   border: 1px solid rgb(255 255 255 / 0.18);
   box-shadow: var(--shadow-float);
+}
+/* Petit écran : 2 bulles au lieu de 4 ; écran très court : aucune (elles couvriraient le téléphone). */
+@media (max-width: 639px) {
+  .story-chip-x {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+  .story-chip {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .story-title {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    gap: 0.5rem;
+  }
+  .story-title::before,
+  .story-title::after {
+    width: 14px;
+  }
 }
 .story-chip b {
   font-size: 11px;
@@ -755,7 +792,7 @@ html[data-lite] .shapes {
 }
 .story-text {
   position: relative;
-  min-height: 15.5rem;
+  min-height: clamp(11.5rem, 31svh, 15.5rem);
 }
 .story-ch {
   position: absolute;
@@ -765,14 +802,14 @@ html[data-lite] .shapes {
 .story-num {
   display: block;
   font-family: var(--font-display-family), serif;
-  font-size: clamp(60px, 17vw, 108px);
+  font-size: clamp(48px, min(17vw, 11svh), 108px);
   line-height: 0.9;
   color: transparent;
   -webkit-text-stroke: 1px var(--brass);
 }
 .story-h {
   margin-top: 6px;
-  font-size: clamp(30px, 8.4vw, 54px);
+  font-size: clamp(26px, min(8.4vw, 5.6svh), 54px);
   line-height: 1.02;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -1094,9 +1131,11 @@ html[data-lite] .shapes {
       animation-timeline: view();
     }
 
-    .aurora-field {
-      animation: aurora-scroll linear both;
-      animation-timeline: scroll(root block);
+    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+      .aurora-field {
+        animation: aurora-scroll linear both;
+        animation-timeline: scroll(root block);
+      }
     }
 
     .scroll-progress {
@@ -1147,5 +1186,27 @@ html[data-lite] .shapes {
   }
   #contenu :is(a, button):is(.rounded-full, .btn):active {
     scale: 0.96;
+  }
+}
+
+/* Téléphones et tablettes : pas d'animation qui tourne en permanence (reflets, flottements,
+   motifs, étoiles 3D). Les apparitions et le défilement restent animés. */
+@media (max-width: 1023px) {
+  .shapes {
+    display: none;
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .sheen {
+    animation: none;
+    background-position: 160% 0;
+  }
+  .motif,
+  .bob {
+    animation: none;
+  }
+  .chip-in {
+    animation: pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 150ms + 600ms);
   }
 }

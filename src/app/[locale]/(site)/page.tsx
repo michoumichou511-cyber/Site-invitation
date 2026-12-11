@@ -85,7 +85,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
       <section data-hue="212" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <SplitTitle className="h-section max-w-[14ch]">{t("faqTitle")}</SplitTitle>
           <Link href="/faq" className="btn btn-ghost flex-none px-5">
             {t("faqAll")}

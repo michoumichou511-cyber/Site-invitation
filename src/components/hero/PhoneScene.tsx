@@ -150,7 +150,10 @@ export default function PhoneScene({
   version,
   onReady,
   onLost,
+  active = true,
 }: {
+  /** false : le héro n'est plus à l'écran, on arrête de dessiner (économise le processeur). */
+  active?: boolean;
   screen: HTMLCanvasElement;
   /** Vidéo de la démo prête à jouer (null : écran dessiné). */
   video: HTMLVideoElement | null;
@@ -164,7 +167,8 @@ export default function PhoneScene({
   return (
     <Canvas
       camera={{ fov: 32, position: [0, 0, 7.2] }}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
+      frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       aria-hidden="true"
       onCreated={({ gl }) => {

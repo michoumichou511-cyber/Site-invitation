@@ -10,6 +10,8 @@ import { onFirstInteraction } from "@/lib/idle";
 export function SmoothScroll() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Écran tactile : le défilement natif est plus fluide qu'un défilement simulé.
+    if (matchMedia("(pointer: coarse)").matches) return;
     let destroy: (() => void) | undefined;
     let cancelled = false;
     const start = async () => {

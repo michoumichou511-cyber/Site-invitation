@@ -2,10 +2,20 @@
 
 import { useEffect } from "react";
 import { usePathname } from "@/i18n/navigation";
+import { AURORA_HUES } from "./Aurora";
+
+/** Teinte disponible la plus proche (écart circulaire sur 360°). */
+const nearest = (h: number) =>
+  AURORA_HUES.reduce((best, c) =>
+    Math.min(Math.abs(c - h), 360 - Math.abs(c - h)) <
+    Math.min(Math.abs(best - h), 360 - Math.abs(best - h))
+      ? c
+      : best,
+  );
 
 /**
  * Couleur du fond animé : chaque section qui porte data-hue donne sa teinte quand elle passe
- * au milieu de l'écran, et le fond glisse vers elle (transition de --h dans globals.css).
+ * au milieu de l'écran, et le fond glisse vers elle (fondu d'opacité entre calques, voir Aurora).
  * Sur un appareil modeste ou en économie de données, on garde un fond plus simple (data-lite).
  */
 export function AuroraHue() {
@@ -31,7 +41,7 @@ export function AuroraHue() {
         (entries) => {
           for (const e of entries) {
             const hue = (e.target as HTMLElement).dataset.hue;
-            if (e.isIntersecting && hue) root.style.setProperty("--h", hue);
+            if (e.isIntersecting && hue) root.dataset.hue = String(nearest(Number(hue)));
           }
         },
         { rootMargin: "-45% 0px -45% 0px" },
@@ -40,7 +50,7 @@ export function AuroraHue() {
     }
     return () => {
       io?.disconnect();
-      root.style.removeProperty("--h");
+      delete root.dataset.hue;
       delete root.dataset.lite;
     };
   }, [pathname]);
