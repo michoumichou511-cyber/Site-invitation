@@ -25,7 +25,7 @@ export function FeatureIcon({ name }: { name: keyof typeof PATHS | string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={PATHS[name] ?? PATHS.open} />
+      <path d={PATHS[name] ?? PATHS.open} pathLength={1} />
     </svg>
   );
 }

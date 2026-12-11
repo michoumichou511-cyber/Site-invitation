@@ -2167,3 +2167,135 @@ html[data-lite] .shapes {
     padding-inline-end: 12px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Rail horizontal des occasions (accueil) : liste qu'on fait défiler du doigt tant que le script
+   n'a pas pris la main ; ensuite, le défilement vertical la fait glisser (sticky, sans épinglage JS).
+   --------------------------------------------------------------------------- */
+.orail-pin {
+  padding-block: 28px 36px;
+}
+.orail-row {
+  display: flex;
+  gap: 18px;
+  padding-inline: max(16px, calc((100vw - var(--max-width)) / 2 + 16px));
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.orail-row::-webkit-scrollbar {
+  display: none;
+}
+.orail-item {
+  flex: 0 0 min(78vw, 300px);
+  scroll-snap-align: start;
+}
+.orail-item .occ-card {
+  height: 100%;
+}
+.orail-bar {
+  display: none;
+}
+.orail[data-live] .orail-wrap {
+  height: calc(var(--travel, 0px) + 100svh - 65px);
+}
+.orail[data-live] .orail-pin {
+  position: sticky;
+  top: 65px;
+  display: grid;
+  align-content: center;
+  gap: 28px;
+  height: calc(100svh - 65px);
+  overflow: hidden;
+}
+.orail[data-live] .orail-row {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
+.orail[data-live] .orail-bar {
+  display: block;
+  width: min(280px, 60vw);
+  height: 3px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.14);
+}
+.orail-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass), #f4a3b4);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+[dir="rtl"] .orail-bar i {
+  transform-origin: right center;
+}
+
+/* « Comment ça marche » : la ligne de progression se trace et le numéro s'allume au défilement */
+@supports (animation-timeline: view()) {
+  .how-list {
+    position: relative;
+  }
+  .how-list::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    background: linear-gradient(var(--brass), #f4a3b4);
+    transform: scaleY(0);
+    transform-origin: top;
+    animation: how-line linear both;
+    animation-timeline: view();
+    animation-range: entry 5% exit 55%;
+  }
+  .how-num {
+    animation: how-lit linear both;
+    animation-timeline: view();
+    animation-range: entry 25% entry 75%;
+  }
+  @media (max-width: 767px) {
+    .how-list::before {
+      display: none;
+    }
+  }
+  /* icônes de la page « Fonctionnalités » : le trait se dessine quand la carte apparaît */
+  .feat-ico path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: feat-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 80%;
+  }
+}
+@keyframes how-line {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes how-lit {
+  to {
+    color: var(--brass);
+    -webkit-text-stroke-color: var(--brass);
+  }
+}
+@keyframes feat-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-list::before {
+    display: none;
+  }
+  .how-num,
+  .feat-ico path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

@@ -20,6 +20,7 @@ const PAGES = [
 
 for (const locale of ["fr", "ar"] as const) {
   test(`toutes les pages publiques existent en ${locale}`, async ({ page }) => {
+    test.setTimeout(240_000); // 17 pages compilées à la volée par le serveur de développement
     for (const path of PAGES) {
       const res = await page.goto(`/${locale}${path}`);
       expect(res?.status(), path).toBe(200);

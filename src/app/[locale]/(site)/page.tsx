@@ -4,6 +4,7 @@ import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { InviteBuilder } from "@/components/home/InviteBuilder";
+import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import {
   BuildSteps,
@@ -18,6 +19,7 @@ import {
 } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
 import { Link } from "@/i18n/navigation";
+import { EVENT_TYPES } from "@/db/schema";
 import { getCatalog, getPublishedReviews } from "@/lib/catalog";
 import { demoMedia } from "@/lib/demoMedia";
 
@@ -36,6 +38,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = await getTranslations("home");
   const c = await getTranslations("common");
   const [catalog, reviews] = await Promise.all([getCatalog(), getPublishedReviews(3)]);
+  const occ = await getTranslations("occ");
+  const ev = await getTranslations("events");
+  const rail: RailItem[] = EVENT_TYPES.map((key) => {
+    const items = catalog.filter((m) => m.eventTypes.includes(key));
+    return {
+      key,
+      href: `/${locale}/modeles/c/${key}`,
+      name: ev(key),
+      desc: occ(`d_${key}`),
+      meta: occ("models", { count: items.length }),
+      previews: items.slice(0, 3).map((m) => m.previewImage),
+    };
+  }).filter((r) => r.previews.length > 0);
 
   const copy: HeroCopy = {
     lang: locale,
@@ -65,6 +80,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />
       <SealShowcase />
+      <OccasionsRail
+        items={rail}
+        title={t("railTitle")}
+        lead={t("railLead")}
+        arrow={locale === "ar" ? "←" : "→"}
+      />
       <InviteBuilder
         title={t("buildTitle")}
         steps={[1, 2, 3, 4, 5, 6].map((n) => ({

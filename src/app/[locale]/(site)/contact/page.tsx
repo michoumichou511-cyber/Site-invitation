@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
+import { PageHero } from "@/components/site/PageHero";
 import { SITE, waLink } from "@/config/site";
 
 export async function generateMetadata({
@@ -27,25 +28,26 @@ async function ContactContent() {
     [t("tiktok"), SITE.tiktok, "TikTok"],
   ];
   return (
-    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="190">
-      <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
-      <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
-      <ul className="mt-8 grid gap-4 md:grid-cols-2">
-        {links.map(([label, href, value]) => (
-          <li key={label}>
-            <a
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel="noopener"
-              className="reveal flex min-h-16 flex-col justify-center rounded-card border border-wall bg-surface p-5"
-            >
-              <span className="text-sm text-ink-soft">{label}</span>
-              <bdi className="text-link font-bold">{value}</bdi>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 text-ink-soft">{t("hours")}</p>
+    <main className="aurora-page" data-hue="190">
+      <PageHero title={t("title")} lead={t("lead")} image="/pages/contact.webp" />
+      <div className="mx-auto max-w-site px-4 pb-20">
+        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          {links.map(([label, href, value]) => (
+            <li key={label}>
+              <a
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener"
+                className="reveal flex min-h-16 flex-col justify-center rounded-card border border-wall bg-surface p-5"
+              >
+                <span className="text-sm text-ink-soft">{label}</span>
+                <bdi className="text-link font-bold">{value}</bdi>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-ink-soft">{t("hours")}</p>
+      </div>
     </main>
   );
 }

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/site/PageHero";
+import { ScrubText } from "@/components/site/ScrubText";
 import { SITE, waLink } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 
@@ -37,10 +38,10 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/a-propo
 
       <section className="mx-auto grid max-w-site gap-10 px-4 py-16 md:grid-cols-[1fr_1.2fr] md:py-24">
         <h2 className="h-section reveal max-w-[14ch]">{t("storyTitle")}</h2>
-        <div className="reveal space-y-5 text-lg text-ink-soft">
-          <p>{t("story1")}</p>
-          <p>{t("story2")}</p>
-          <p>{t("story3")}</p>
+        <div className="space-y-6 text-lg text-ink md:text-xl">
+          <ScrubText>{t("story1")}</ScrubText>
+          <ScrubText>{t("story2")}</ScrubText>
+          <ScrubText>{t("story3")}</ScrubText>
         </div>
       </section>
 

@@ -11,9 +11,9 @@ export function PageHero({
   image,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  lead: string;
+  lead?: string;
   image: string;
   children?: ReactNode;
 }) {
@@ -31,9 +31,9 @@ export function PageHero({
       />
       <div className="phero-veil" aria-hidden="true" />
       <div className="phero-in mx-auto max-w-site px-4">
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="phero-title">{title}</h1>
-        <p className="phero-lead">{lead}</p>
+        {lead && <p className="phero-lead">{lead}</p>}
         {children && <div className="phero-cta">{children}</div>}
       </div>
     </section>

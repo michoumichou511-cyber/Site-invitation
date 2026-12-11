@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
+import { PageHero } from "@/components/site/PageHero";
 import { FaqList } from "@/components/home/Sections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/faq">): Promise<Metadata> {
@@ -28,9 +29,11 @@ async function FaqContent() {
     })),
   };
   return (
-    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="212">
-      <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
-      <FaqList />
+    <main className="aurora-page" data-hue="212">
+      <PageHero title={t("title")} image="/pages/faq.webp" />
+      <div className="mx-auto max-w-site px-4 pb-20">
+        <FaqList />
+      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

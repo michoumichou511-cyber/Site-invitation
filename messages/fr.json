@@ -119,7 +119,9 @@
     "faqTitle": "Questions fréquentes",
     "faqAll": "Toutes les questions",
     "ctaTitle": "Votre invitation, prête demain",
-    "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP."
+    "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP.",
+    "railTitle": "Une fête, un univers",
+    "railLead": "Faites défiler : chaque occasion a ses modèles"
   },
   "invitation": {
     "letterFromParty": "Une invitation de",

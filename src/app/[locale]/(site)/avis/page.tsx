@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ReviewsList } from "@/components/home/Sections";
+import { PageHero } from "@/components/site/PageHero";
 import { getPublishedReviews } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +18,11 @@ export default async function ReviewsPage({ params }: PageProps<"/[locale]/avis"
   const t = await getTranslations("reviews");
   const reviews = await getPublishedReviews(60);
   return (
-    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="40">
-      <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
-      <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
-      <ReviewsList reviews={reviews} />
+    <main className="aurora-page" data-hue="40">
+      <PageHero title={t("title")} lead={t("lead")} image="/pages/avis.webp" />
+      <div className="mx-auto max-w-site px-4 pb-20">
+        <ReviewsList reviews={reviews} />
+      </div>
     </main>
   );
 }
