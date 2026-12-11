@@ -11,7 +11,7 @@ import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
 
-export type ScrapView = "table" | "details" | "rsvp" | "story";
+export type ScrapView = "table" | "details" | "venue" | "rsvp" | "story";
 
 /**
  * Mise en page « table de scrapbook » : après l'ouverture, des objets posés sur la soie.

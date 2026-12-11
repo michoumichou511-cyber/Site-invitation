@@ -14,7 +14,11 @@ import { Doors } from "../openers/Doors";
 import { Envelope } from "../openers/Envelope";
 import { Gift } from "../openers/Gift";
 import { Letter } from "../openers/Letter";
+import { BookPages } from "../layouts/BookPages";
+import { Folders } from "../layouts/Folders";
 import { Scrapbook, type ScrapView } from "../layouts/Scrapbook";
+import { BookCover } from "../openers/BookCover";
+import { Disc } from "../openers/Disc";
 import { Candle } from "../sections/Candle";
 import { Closing } from "../sections/Closing";
 import { Countdown } from "../sections/Countdown";
@@ -25,7 +29,14 @@ import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
 
-const OPENERS = { envelope: Envelope, doors: Doors, gift: Gift, letter: Letter };
+const OPENERS = {
+  envelope: Envelope,
+  doors: Doors,
+  gift: Gift,
+  letter: Letter,
+  book: BookCover,
+  disc: Disc,
+};
 
 /** Moteur d'invitation : ouverture, outils (son, langue), sections du thème. */
 export function InvitationApp({
@@ -44,7 +55,11 @@ export function InvitationApp({
   const [opened, setOpened] = useState(false);
   const [ctaHidden, setCtaHidden] = useState(Boolean(vm.existingRsvp));
   const demo = useRef<DemoControls>({});
-  const scrapbook = theme.layout === "scrapbook";
+  // Mises en page « à vues » : table (scrapbook), dossiers (pages ouvertes l'une après l'autre,
+  // bouton retour) ou livre (pages qu'on feuillette, sans historique).
+  const paged = theme.layout === "scrapbook" || theme.layout === "folders";
+  const booked = theme.layout === "book";
+  const scrapbook = paged || booked;
   const [view, setView] = useState<ScrapView>("table");
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
   const musicConfig = vm.config.music;
@@ -113,11 +128,13 @@ export function InvitationApp({
     [embedded],
   );
   useEffect(() => {
-    if (embedded || !scrapbook) return;
+    if (embedded || !paged) return;
     const onPop = () => setView((history.state?.invView as ScrapView | undefined) ?? "table");
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
-  }, [embedded, scrapbook]);
+  }, [embedded, paged]);
+
+  const go = booked ? setView : goTo;
 
   const onOpen = useCallback(() => {
     void music.start();
@@ -128,7 +145,7 @@ export function InvitationApp({
   useDemoPlayback(Boolean(vm.demoPlay), {
     open: () => demo.current.open?.(),
     rsvp: (seats) => {
-      if (scrapbook) goTo("rsvp");
+      if (scrapbook) go("rsvp");
       demo.current.rsvp?.(seats);
     },
   });
@@ -146,6 +163,7 @@ export function InvitationApp({
 
   const props = { vm, lang, t };
   const Opener = OPENERS[theme.opener];
+  const ViewLayout = booked ? BookPages : theme.layout === "folders" ? Folders : Scrapbook;
   const openerExtra = { art: theme.art, tone: theme.tone };
   const otherLang: Lang = lang === "fr" ? "ar" : "fr";
   const showLang = vm.languages.includes(otherLang);
@@ -216,11 +234,11 @@ export function InvitationApp({
 
       <main ref={main} className="inv-main">
         {scrapbook ? (
-          <Scrapbook
+          <ViewLayout
             {...props}
             art={theme.art ?? "lettre-arums"}
             view={view}
-            onView={goTo}
+            onView={go}
             rsvp={<Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />}
           />
         ) : (
@@ -238,7 +256,7 @@ export function InvitationApp({
         )}
       </main>
 
-      {rsvpVisible && opened && (!scrapbook || view === "table") && (
+      {rsvpVisible && opened && (!scrapbook || (!booked && view === "table")) && (
         <div className={`inv-cta ${ctaHidden ? "is-hidden" : ""}`}>
           <a
             className="inv-btn is-solid"

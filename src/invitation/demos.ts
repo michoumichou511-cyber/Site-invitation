@@ -7,6 +7,120 @@ export const DEMO_BASE_DATE = Date.UTC(2026, 0, 10, 18, 0); // 19:00 à Alger
 
 export const DEMOS = [
   {
+    slug: "demo-livre-emeraude",
+    template: {
+      slug: "livre-emeraude",
+      name: { fr: "Livre d'émeraude", ar: "كتاب الزمرد" },
+      description: {
+        fr: "Une couverture de cuir à cadre doré qui s'ouvre sur un livre : on feuillette les pages une à une.",
+        ar: "غلاف جلدي بإطار ذهبي ينفتح على كتاب: تتصفحون الصفحات واحدة تلو الأخرى.",
+      },
+      eventTypes: ["mariage", "fiancailles", "khotba"],
+      style: "livre",
+      tags: ["classique", "livre", "or"],
+      basePriceDa: 2500,
+      badges: ["nouveau"],
+      sortOrder: 0,
+    },
+    eventType: "mariage",
+    config: {
+      variant: "classique",
+      names: { first: { fr: "Adel", ar: "عادل" }, second: { fr: "Feriel", ar: "فريال" } },
+      initials: "A&F",
+      hosts: {
+        fr: "Les familles Meziane et Ouali ont la joie de vous convier au mariage de leurs enfants",
+        ar: "يسعد عائلتي مزيان وعوالي دعوتكم لحضور حفل زفاف أبنائهما",
+      },
+      basmala: true,
+      verse: "ar-rum-30-21",
+      program: [
+        { time: "18:00", title: { fr: "Accueil des invités", ar: "استقبال الضيوف" } },
+        { time: "20:00", title: { fr: "Entrée des mariés", ar: "دخول العروسين" } },
+        { time: "21:30", title: { fr: "Dîner", ar: "العشاء" } },
+      ],
+      gallery: [],
+      music: null,
+      contactPhone: "+213550000000",
+      genericMaxSeats: 4,
+    },
+    events: [
+      {
+        id: "demo-livre-emeraude-fete",
+        type: "fete_mixte",
+        title: { fr: "La fête", ar: "الحفل" },
+        offsetMinutes: 0,
+        durationMinutes: 300,
+        venueName: "Palais des Cèdres",
+        address: "Constantine",
+        lat: 36365000,
+        lng: 6615000,
+      },
+    ],
+    guests: [
+      {
+        id: "demo-livre-emeraude-g1",
+        name: "Sabrina",
+        code: "sabrinadem",
+        maxSeats: 2,
+        locale: "fr",
+      },
+    ],
+  },
+  {
+    slug: "demo-univers-fete",
+    template: {
+      slug: "univers-fete",
+      name: { fr: "Univers de fête", ar: "عالم الاحتفال" },
+      description: {
+        fr: "Un disque à lancer, puis un écran de dossiers colorés : programme, lieu, réponse, photos et vœux.",
+        ar: "قرص يُشغَّل ثم شاشة مجلدات ملونة: البرنامج والمكان والرد والصور والتهاني.",
+      },
+      eventTypes: ["anniversaire", "reussite", "naissance"],
+      style: "univers",
+      tags: ["anniversaire", "fun", "dossiers"],
+      basePriceDa: 2500,
+      badges: ["nouveau"],
+      sortOrder: 0,
+    },
+    eventType: "anniversaire",
+    config: {
+      variant: "classique",
+      names: { first: { fr: "Maya", ar: "مايا" } },
+      initials: "M",
+      hosts: {
+        fr: "Maya fête ses 12 ans : rejoins-nous pour une journée pleine de surprises !",
+        ar: "مايا تحتفل بعيد ميلادها الثاني عشر: انضموا إلينا ليوم مليء بالمفاجآت!",
+      },
+      basmala: false,
+      verse: null,
+      program: [
+        { time: "14:00", title: { fr: "Accueil et jeux", ar: "الاستقبال والألعاب" } },
+        { time: "16:00", title: { fr: "Atelier créatif", ar: "ورشة إبداعية" } },
+        { time: "17:30", title: { fr: "Le gâteau", ar: "الكعكة" } },
+      ],
+      gallery: [],
+      music: null,
+      contactPhone: "+213550000000",
+      genericMaxSeats: 3,
+    },
+    events: [
+      {
+        id: "demo-univers-fete-fete",
+        type: "autre",
+        title: { fr: "L'anniversaire", ar: "عيد الميلاد" },
+        offsetMinutes: -240,
+        durationMinutes: 240,
+        venueName: "Maison des enfants",
+        address: "Dely Ibrahim, Alger",
+        lat: 36755000,
+        lng: 2985000,
+      },
+    ],
+    guests: [
+      { id: "demo-univers-fete-g1", name: "Rania", code: "raniademou", maxSeats: 2, locale: "fr" },
+    ],
+  },
+  {
     slug: "demo-tulipes-beurre",
     template: {
       slug: "tulipes-beurre",
