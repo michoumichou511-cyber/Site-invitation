@@ -5,6 +5,8 @@ BETTER_AUTH_URL=http://localhost:3000
 PUBLIC_SITE_URL=http://localhost:3000
 RESEND_API_KEY=
 EMAIL_FROM="Lou'lou'a <bonjour@exemple.com>"
+# Clé publique Turnstile de TEST (« toujours OK ») : la vraie clé, dans wrangler.jsonc, refuse localhost.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
 # Vide en local/tests : vérification Turnstile ignorée. En production : wrangler secret put.
 TURNSTILE_SECRET_KEY=
 # Suivi des erreurs (facultatif) : DSN du projet Sentry.

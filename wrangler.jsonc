@@ -29,8 +29,8 @@
   "vars": {
     // Adresse publique (vide = celle de la requête, ex. *.workers.dev). Mettre le domaine ici.
     "PUBLIC_SITE_URL": "",
-    // Clé publique Turnstile (clé de test « toujours OK » en local, à remplacer en production).
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    // Clé publique Turnstile (visible par tout le monde). En local, .dev.vars la remplace par la clé de test « toujours OK ».
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGq2HOchCsX4VbQx",
     // Jeton Cloudflare Web Analytics (vide = désactivé).
     "PUBLIC_CF_BEACON_TOKEN": "",
   },
