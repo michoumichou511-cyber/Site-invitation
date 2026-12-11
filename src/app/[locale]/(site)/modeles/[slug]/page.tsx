@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Packs } from "@/components/home/Sections";
@@ -35,9 +35,9 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
   const demo = `/i/${item.demoSlug}?lang=${lang}`;
 
   return (
-    <main className="pb-24">
-      <div className="mx-auto grid max-w-site gap-10 px-4 py-10 md:grid-cols-2 md:items-start">
-        <div className="space-y-4">
+    <main className="aurora-page pb-28" data-hue="285">
+      <div className="mx-auto grid max-w-site gap-10 px-4 pt-10 pb-12 md:grid-cols-2 md:items-center">
+        <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
             {item.badges.map((b) => (
               <span key={b} className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-ink">
@@ -45,36 +45,55 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
               </span>
             ))}
           </div>
-          <h1 className="text-[36px] text-cedar md:text-[56px]">{item.name[lang]}</h1>
+          <h1 className="tpl-title">{item.name[lang]}</h1>
           {item.description && <p className="text-lg text-ink-soft">{item.description[lang]}</p>}
-          <p className="text-ink-soft">
-            {t("events", { events: item.eventTypes.map((e) => ev(e)).join(", ") })}
-          </p>
-          <h2 className="pt-4 text-2xl text-cedar">{t("included")}</h2>
-          <ul className="space-y-2">
-            {(t.raw("includedItems") as string[]).map((i) => (
-              <li key={i} className="flex gap-2">
-                <span aria-hidden="true" className="text-zellige">
-                  ✓
-                </span>
-                {i}
+          <ul className="flex flex-wrap gap-2" aria-label={t("events", { events: "" })}>
+            {item.eventTypes.map((e) => (
+              <li key={e}>
+                <Link href={`/modeles/c/${e}`} className="tpl-chip">
+                  {ev(e)}
+                </Link>
               </li>
             ))}
           </ul>
+          <p className="text-ink-soft">
+            {c("from", { price: c("da", { amount: item.basePriceDa.toLocaleString("fr-FR") }) })}
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link href={`/commander?modele=${item.slug}`} className="btn btn-primary sheen px-7">
+              {c("customize")}
+            </Link>
+            <Link href="/modeles" className="btn btn-ghost px-6">
+              {c("seeModels")}
+            </Link>
+          </div>
         </div>
-        <div className="space-y-2 md:sticky md:top-24">
-          <p className="text-center text-sm text-ink-soft">{t("demoHint")}</p>
+        <div className="tpl-stage space-y-2 md:sticky md:top-24">
+          <span className="tpl-glow" aria-hidden="true" />
+          <p className="relative text-center text-sm text-ink-soft">{t("demoHint")}</p>
           <PhoneDemo src={demo} title={item.name[lang]} fullscreenLabel={c("fullscreen")} />
         </div>
       </div>
 
-      <h2 className="mx-auto max-w-site px-4 text-[28px] text-cedar">{t("packs")}</h2>
+      <section className="mx-auto max-w-site px-4 pb-14">
+        <h2 className="h-section">{t("included")}</h2>
+        <ul className="tpl-included">
+          {(t.raw("includedItems") as string[]).map((i, k) => (
+            <li key={i} className="reveal" style={{ "--i": k % 4 } as React.CSSProperties}>
+              <span aria-hidden="true">✓</span>
+              {i}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className="h-section mx-auto max-w-site px-4">{t("packs")}</h2>
       <Packs showTitle={false} />
 
       {others.length > 0 && (
-        <section className="mx-auto max-w-site px-4 py-10">
-          <h2 className="text-[28px] text-cedar">{t("others")}</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mx-auto max-w-site px-4 py-14">
+          <h2 className="h-section">{t("others")}</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((o) => (
               <TemplateCard key={o.slug} item={o} locale={lang} />
             ))}
@@ -82,11 +101,11 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-wall bg-bg/95 p-3 pe-20 backdrop-blur md:pe-3">
+      <div className="tpl-bar">
         <div className="mx-auto flex max-w-site justify-center">
           <Link
             href={`/commander?modele=${item.slug}`}
-            className="inline-flex min-h-12 w-full max-w-md items-center justify-center rounded-full bg-sea px-6 font-bold text-white"
+            className="btn btn-primary sheen w-full max-w-md px-6"
           >
             {c("customize")}
           </Link>
@@ -95,3 +114,6 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
     </main>
   );
 }
+
+/** Couleur de la barre du navigateur : nuit, comme le fond animé de cette page. */
+export const viewport: Viewport = { themeColor: "#060a1a" };

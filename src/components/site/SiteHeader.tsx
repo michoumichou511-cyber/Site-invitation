@@ -2,12 +2,17 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitch } from "./LocaleSwitch";
 
+/** [clé, lien, affiché dans la barre : toujours (m) ou seulement sur grand écran (l) ou menu seul (-)]. */
 const NAV = [
-  ["models", "/modeles"],
-  ["pricing", "/tarifs"],
-  ["reviews", "/avis"],
-  ["faq", "/faq"],
-  ["contact", "/contact"],
+  ["models", "/modeles", "m"],
+  ["occasions", "/occasions", "l"],
+  ["how", "/comment-ca-marche", "l"],
+  ["features", "/fonctionnalites", "-"],
+  ["pricing", "/tarifs", "m"],
+  ["reviews", "/avis", "-"],
+  ["faq", "/faq", "m"],
+  ["about", "/a-propos", "-"],
+  ["contact", "/contact", "m"],
 ] as const;
 
 /** En-tête : logo, navigation, FR / ع, menu mobile sans JavaScript (<details>). */
@@ -39,8 +44,12 @@ export function SiteHeader() {
           {c("brand")}
         </Link>
         <nav aria-label={c("menu")} className="hidden items-center gap-6 md:flex">
-          {NAV.map(([key, href]) => (
-            <Link key={key} href={href} className="nav-link">
+          {NAV.filter(([, , where]) => where !== "-").map(([key, href, where]) => (
+            <Link
+              key={key}
+              href={href}
+              className={`nav-link ${where === "l" ? "max-lg:hidden" : ""}`}
+            >
               {t(key)}
             </Link>
           ))}

@@ -5,6 +5,10 @@ const PAGES = [
   "/modeles",
   "/modeles/c/mariage",
   "/modeles/karakou",
+  "/occasions",
+  "/comment-ca-marche",
+  "/fonctionnalites",
+  "/a-propos",
   "/tarifs",
   "/avis",
   "/faq",
@@ -37,7 +41,7 @@ test("accueil → catalogue → fiche modèle → démo", async ({ page }) => {
   await expect(page).toHaveURL(/\/fr\/modeles$/);
   await page.locator('main a[href="/fr/modeles/karakou"]').first().click();
   await expect(page).toHaveURL(/\/fr\/modeles\/karakou$/);
-  await expect(page.getByRole("link", { name: "Personnaliser ce modèle" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Personnaliser ce modèle" }).first()).toHaveAttribute(
     "href",
     "/fr/commander?modele=karakou",
   );

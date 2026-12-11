@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 const PAGES = [
   "",
   "/modeles",
+  "/occasions",
+  "/comment-ca-marche",
+  "/fonctionnalites",
+  "/a-propos",
   "/tarifs",
   "/avis",
   "/faq",

@@ -29,9 +29,13 @@ export function SiteFooter() {
           {(
             [
               ["models", "/modeles"],
+              ["occasions", "/occasions"],
+              ["how", "/comment-ca-marche"],
+              ["features", "/fonctionnalites"],
               ["pricing", "/tarifs"],
               ["reviews", "/avis"],
               ["faq", "/faq"],
+              ["about", "/a-propos"],
               ["contact", "/contact"],
               ["track", "/suivi"],
               ["account", "/connexion"],
