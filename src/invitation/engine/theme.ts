@@ -35,11 +35,13 @@ export type ThemePalette = {
 export type ThemeDefinition = {
   slug: string;
   /** Ouverture : enveloppe à sceau, porte de la Casbah, cadeau, lettre en dentelle. */
-  opener: "envelope" | "doors" | "gift" | "letter" | "book" | "disc";
+  opener: "envelope" | "doors" | "gift" | "letter" | "book" | "disc" | "lantern" | "cloud";
   /** Après l'ouverture : sections à la suite (défaut) ou table d'objets cliquables. */
-  layout?: "scrapbook" | "book" | "folders";
+  layout?: "scrapbook" | "book" | "folders" | "deck";
   /** Dossier des décors dans public/themes/ (fleurs, sceau, cadre, soie-claire, soie-fonce). */
   art?: string;
+  /** Fond plein écran (image du thème) au lieu du petit motif répété. */
+  fullBg?: boolean;
   /** Ton de l'ouverture : lettre d'amour (défaut) ou invitation de fête. */
   tone?: "love" | "party";
   /** Galerie : arches (défaut) ou polaroïds. */

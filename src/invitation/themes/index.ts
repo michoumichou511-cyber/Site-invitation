@@ -10,6 +10,10 @@ import { casbahTheme } from "./casbah/theme";
 import { schema as cielSchema } from "./ciel/schema";
 import { cielTheme } from "./ciel/theme";
 import { karakouSchema } from "./karakou/schema";
+import { schema as nuitLanternesSchema } from "./nuit-lanternes/schema";
+import { nuitLanternesTheme } from "./nuit-lanternes/theme";
+import { schema as berceauNuagesSchema } from "./berceau-nuages/schema";
+import { berceauNuagesTheme } from "./berceau-nuages/theme";
 import { schema as livreEmeraudeSchema } from "./livre-emeraude/schema";
 import { livreEmeraudeTheme } from "./livre-emeraude/theme";
 import { schema as universFeteSchema } from "./univers-fete/schema";
@@ -36,6 +40,8 @@ type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknow
 export const THEMES: Record<string, ThemeEntry> = {
   karakou: { theme: karakouTheme, schema: karakouSchema },
   "lettre-arums": { theme: lettreArumsTheme, schema: arumsSchema },
+  "nuit-lanternes": { theme: nuitLanternesTheme, schema: nuitLanternesSchema },
+  "berceau-nuages": { theme: berceauNuagesTheme, schema: berceauNuagesSchema },
   "livre-emeraude": { theme: livreEmeraudeTheme, schema: livreEmeraudeSchema },
   "univers-fete": { theme: universFeteTheme, schema: universFeteSchema },
   "tulipes-beurre": { theme: tulipesBeurreTheme, schema: tulipesBeurreSchema },

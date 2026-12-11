@@ -1978,3 +1978,310 @@
   padding: 24px 16px 30px;
   text-align: center;
 }
+
+/* ---------- Ouverture : lanterne + habillage nocturne (nuit-lanternes) ---------- */
+.lantern-intro {
+  background: var(--inv-dark-deep, #050a18) var(--art-dark) center / cover;
+  gap: 18px;
+}
+.lantern-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(5 10 24 / 0.45);
+}
+.lantern-intro > * {
+  position: relative;
+}
+.lantern-greet {
+  color: var(--inv-on-dark, #fff6dc);
+  font-size: 18px;
+  text-align: center;
+}
+.lantern-stage {
+  position: relative;
+  width: min(58vw, 240px);
+}
+.lantern-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: lantern-swing 2.4s ease-in-out 2 alternate;
+}
+.lantern-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 26px rgb(255 190 80 / 0.55));
+}
+.lantern-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 2;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 226 150 / 0.95),
+    rgb(255 170 60 / 0.4) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 1.7s ease-in,
+    opacity 1.2s ease;
+}
+.lantern-stage.is-open .lantern-glow {
+  opacity: 1;
+  transform: scale(22);
+}
+.lantern-stage.is-open .lantern-btn {
+  animation: none;
+}
+@keyframes lantern-swing {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.lantern-title {
+  font-family: var(--inv-script);
+  font-size: clamp(38px, 12vw, 56px);
+  line-height: 1.15;
+  color: var(--inv-gold-soft, #f3d894);
+  text-align: center;
+}
+[dir="rtl"] .lantern-title {
+  font-family: var(--inv-script-ar);
+}
+.lantern-intro .env-hint {
+  color: var(--inv-gold-soft, #f3d894);
+}
+.inv[data-fullbg] .inv-pattern {
+  opacity: 0.55;
+  background-size: cover;
+  background-position: center top;
+}
+.inv[data-art="nuit-lanternes"] .inv-main::before {
+  content: "";
+  display: block;
+  height: 120px;
+  margin: -44px -16px -34px;
+  background: url("/themes/nuit-lanternes/guirlande.webp") center / contain no-repeat;
+}
+.inv[data-art="nuit-lanternes"] .inv-hero {
+  position: relative;
+  isolation: isolate;
+}
+.inv[data-art="nuit-lanternes"] .inv-hero::before {
+  content: "";
+  position: absolute;
+  inset: -70px -40px;
+  z-index: -1;
+  background: url("/themes/nuit-lanternes/henne.webp") center / contain no-repeat;
+  opacity: 0.22;
+}
+
+/* ---------- Ouverture : nuages + mise en page pile de cartes (berceau-nuages) ---------- */
+.cloud-intro {
+  background: var(--inv-ground) var(--art-dark) center / cover;
+  gap: 14px;
+  overflow: hidden;
+}
+.cloud-greet {
+  color: var(--inv-bright);
+  font-size: 18px;
+  text-align: center;
+}
+.cloud-mobile {
+  width: min(58vw, 250px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: lantern-swing 2.6s ease-in-out 2 alternate;
+}
+.cloud-mobile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 14px rgb(40 80 120 / 0.28));
+}
+.cloud-title {
+  font-family: var(--inv-script);
+  font-size: clamp(40px, 13vw, 60px);
+  line-height: 1.15;
+  color: var(--inv-bright);
+  text-align: center;
+}
+[dir="rtl"] .cloud-title {
+  font-family: var(--inv-script-ar);
+}
+.cloud-intro .env-hint {
+  color: var(--inv-accent);
+}
+.cloud {
+  position: absolute;
+  bottom: -6%;
+  width: 72vw;
+  max-width: 420px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgb(60 110 160 / 0.25));
+  transition:
+    transform 1.5s cubic-bezier(0.5, 0.05, 0.2, 1),
+    opacity 1.3s ease 0.2s;
+}
+.cloud-a {
+  left: -14%;
+}
+.cloud-b {
+  right: -14%;
+  scale: -1 1;
+}
+.cloud-intro.is-open .cloud-a {
+  transform: translateX(-120%);
+  opacity: 0;
+}
+.cloud-intro.is-open .cloud-b {
+  transform: translateX(120%);
+  opacity: 0;
+}
+.inv:has(.deck) .inv-pattern {
+  opacity: 1;
+  background-size: cover;
+}
+.inv .inv-main:has(> .deck) {
+  padding: 0;
+  max-width: none;
+  display: block;
+}
+.deck {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.deck-moon {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  width: 64px;
+  height: auto;
+  pointer-events: none;
+}
+.deck-stack {
+  position: absolute;
+  inset: 76px 14px 100px;
+}
+.deck-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 26px 18px 36px;
+  overflow-y: auto;
+  border-radius: 30px;
+  background: var(--inv-paper);
+  border: 2px solid color-mix(in srgb, var(--inv-accent) 22%, white);
+  box-shadow: 0 24px 40px -22px rgb(40 80 130 / 0.55);
+  text-align: center;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.5s ease;
+}
+.deck-card:not(.is-top) {
+  pointer-events: none;
+}
+.deck-card > section,
+.deck-card > .inv-paper {
+  width: 100%;
+}
+.deck-bear {
+  width: 96px;
+  height: auto;
+  margin: 0 auto -18px;
+}
+.deck-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.deck .deck-arrow {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--inv-action);
+  color: var(--inv-on-action);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 18px -8px rgb(40 80 130 / 0.6);
+}
+.deck .deck-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.deck .deck-reply {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 2px solid var(--inv-action);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--inv-action);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.deck-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 130px;
+}
+.deck-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--inv-accent) 30%, white);
+}
+.deck-dots i.is-on {
+  background: var(--inv-accent);
+  scale: 1.35;
+}
+
+/* Focus des ouvertures « objet » : un halo autour de l'objet plutôt qu'un cadre rectangulaire. */
+.lantern-btn:focus-visible,
+.cloud-mobile:focus-visible {
+  outline: none;
+}
+.lantern-btn:focus-visible .lantern-art {
+  filter: drop-shadow(0 0 30px #fff6dc);
+}
+.cloud-mobile:focus-visible img {
+  filter: drop-shadow(0 0 18px #ffffff);
+}
+.deck-card > :first-child {
+  margin-top: auto;
+}
+.deck-card > :last-child {
+  margin-bottom: auto;
+}

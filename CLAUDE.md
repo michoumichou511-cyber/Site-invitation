@@ -40,8 +40,9 @@ Turnstile, Cron Triggers, zod.
 
 - src/app/[locale]/(site)/ : site public, commande (/commander), suivi, connexion, espace
   client (/compte) · src/app/[locale]/(admin)/admin/ : back-office · src/app/i/ : invitations
-- src/invitation/ : moteur (engine/), ouvertures (openers/), sections/, themes/<slug>/,
-  server/ (chargement D1, rendu) · src/actions/ : Server Actions (public, client/, admin/)
+- src/invitation/ : moteur (engine/), ouvertures (openers/), mises en page à vues (layouts/ : table,
+  livre, dossiers, pile de cartes), sections/, themes/<slug>/, server/ (chargement D1, rendu)
+  · src/actions/ : Server Actions (public, client/, admin/)
 - src/lib/ : auth (garde admin + 2FA, accès client), commandes, invités, médias (KV), sécurité
 - worker.ts : entrée Cloudflare (site OpenNext + Cron de purge) ; logique dans src/lib/purge.ts
 
@@ -66,7 +67,8 @@ Turnstile, Cron Triggers, zod.
 - Écritures via Server Actions validées par zod + Turnstile + limite de requêtes.
 - Secrets via wrangler secret, jamais dans le code ni dans le dépôt.
 - Les thèmes vivent dans src/invitation/themes/<slug>/ (theme.ts, schema.ts) + aperçu dans
-  public/themes/<slug>/preview.svg, et ne lisent jamais la base : ils reçoivent une config
+  public/themes/<slug>/preview.svg (+ décors, og.jpg pour l'aperçu WhatsApp, vidéos de démo avec
+  `node scripts/demo-videos.ts`, obligatoires pour chaque démo), et ne lisent jamais la base : ils reçoivent une config
   validée par zod. Nouveau thème : l'ajouter dans themes/index.ts et dans demos.ts, puis
   vérifier les contrastes (≥ 4,5:1) et lancer tests/e2e/themes.spec.ts.
 - WhatsApp : uniquement des liens wa.me pré-remplis ouverts par l'utilisateur.

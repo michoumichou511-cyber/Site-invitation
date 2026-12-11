@@ -14,7 +14,7 @@
  * Demande ffmpeg dans le PATH et Google Chrome (ou PW_CHROMIUM_PATH).
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -54,15 +54,22 @@ for (const demo of DEMOS) {
 
   const context = await browser.newContext({
     viewport: { width: W, height: H },
-    // Échelle 1 : avec 2, Chrome n'enregistre la page que dans un quart de l'image.
+    // Échelle 1 : une image par pixel d'écran, c'est ce que la capture CDP livre.
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
     reducedMotion: "no-preference",
-    recordVideo: { dir: tmp, size: { width: W, height: H } },
   });
-  const t0 = Date.now();
+
   const page = await context.newPage();
+  // Capture de l'écran par le protocole du navigateur (CDP) : aucune dépendance au moteur vidéo
+  // de Playwright. Chaque image porte son horodatage ; ffmpeg reconstitue la durée réelle.
+  const cdp = await context.newCDPSession(page);
+  const frames: { t: number; data: string }[] = [];
+  cdp.on("Page.screencastFrame", (f) => {
+    frames.push({ t: f.metadata.timestamp ?? Date.now() / 1000, data: f.data });
+    void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
   // L'invitation annonce « louloua:ready » quand elle écoute les commandes.
   await page.addInitScript(() => {
     addEventListener("message", (e) => {
@@ -76,42 +83,72 @@ for (const demo of DEMOS) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => (window as { lReady?: boolean }).lReady === true);
   await sleep(900);
-  const start = (Date.now() - t0) / 1000 - 0.6;
+  await cdp.send("Page.startScreencast", {
+    format: "jpeg",
+    quality: 82,
+    maxWidth: W,
+    maxHeight: H,
+    everyNthFrame: 1,
+  });
+  await sleep(300);
 
   const send = (cmd: object) => page.evaluate((c) => window.postMessage(c, location.origin), cmd);
   await send({ type: "louloua:open" });
   await sleep(3200);
 
+  // Livre et pile de cartes : on tourne les pages (3 fois) au lieu de défiler.
+  const pager = page.locator(".book-nav, .deck-nav");
+  if (await pager.count()) {
+    for (let i = 0; i < 3; i++) {
+      await pager.locator("button").last().click();
+      await sleep(1500);
+    }
+  }
   // Défilement régulier jusqu'au RSVP (6 s), comme un invité qui découvre la page.
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        const target = document.getElementById("rsvp");
-        const to = target ? target.getBoundingClientRect().top + scrollY - 40 : 0;
-        const from = scrollY;
-        const t = performance.now();
-        const step = (now: number) => {
-          const p = Math.min(1, (now - t) / 6000);
-          const ease = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
-          scrollTo(0, from + (to - from) * ease);
-          if (p < 1) requestAnimationFrame(step);
-          else done();
-        };
-        requestAnimationFrame(step);
-      }),
-  );
+  if (!(await pager.count()))
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const target = document.getElementById("rsvp");
+          // Table, dossiers : la réponse est dans une page masquée, on parcourt alors la page d'accueil.
+          const visible = target && target.getClientRects().length > 0;
+          const to = visible
+            ? target.getBoundingClientRect().top + scrollY - 40
+            : Math.max(0, document.documentElement.scrollHeight - innerHeight);
+          const from = scrollY;
+          const t = performance.now();
+          const step = (now: number) => {
+            const p = Math.min(1, (now - t) / 6000);
+            const ease = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+            scrollTo(0, from + (to - from) * ease);
+            if (p < 1) requestAnimationFrame(step);
+            else done();
+          };
+          requestAnimationFrame(step);
+        }),
+    );
   await sleep(500);
   await send({ type: "louloua:rsvp", seats: 3 });
   await sleep(2600);
 
-  const video = page.video();
+  await cdp.send("Page.stopScreencast");
   await context.close();
-  const raw = await video!.path();
+  // Images numérotées + liste avec la durée de chacune (la capture n'envoie que ce qui change).
+  const list: string[] = [];
+  frames.forEach((f, i) => {
+    const name = `f${String(i).padStart(5, "0")}.jpg`;
+    writeFileSync(join(tmp, name), Buffer.from(f.data, "base64"));
+    const next = frames[i + 1]?.t ?? f.t + 0.5;
+    list.push(`file '${name}'`, `duration ${Math.max(0.01, next - f.t).toFixed(4)}`);
+  });
+  list.push(`file '${`f${String(frames.length - 1).padStart(5, "0")}.jpg`}'`);
+  writeFileSync(join(tmp, "list.txt"), list.join("\n"));
+  const raw = join(tmp, "list.txt");
 
   const phone = join(out, `phone${suffix}.mp4`);
   // prettier-ignore
   ffmpeg(
-    "-ss", start.toFixed(2), "-t", "14", "-i", raw,
+    "-f", "concat", "-safe", "0", "-i", raw, "-t", "14",
     "-vf", `scale=${W}:-2:flags=lanczos,fps=30`,
     "-c:v", "libx264", "-profile:v", "main", "-preset", "slow", "-crf", "30",
     "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", phone,

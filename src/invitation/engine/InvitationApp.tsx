@@ -15,10 +15,13 @@ import { Envelope } from "../openers/Envelope";
 import { Gift } from "../openers/Gift";
 import { Letter } from "../openers/Letter";
 import { BookPages } from "../layouts/BookPages";
+import { CardDeck } from "../layouts/CardDeck";
 import { Folders } from "../layouts/Folders";
 import { Scrapbook, type ScrapView } from "../layouts/Scrapbook";
 import { BookCover } from "../openers/BookCover";
+import { CloudOpen } from "../openers/CloudOpen";
 import { Disc } from "../openers/Disc";
+import { Lantern } from "../openers/Lantern";
 import { Candle } from "../sections/Candle";
 import { Closing } from "../sections/Closing";
 import { Countdown } from "../sections/Countdown";
@@ -36,6 +39,8 @@ const OPENERS = {
   letter: Letter,
   book: BookCover,
   disc: Disc,
+  lantern: Lantern,
+  cloud: CloudOpen,
 };
 
 /** Moteur d'invitation : ouverture, outils (son, langue), sections du thème. */
@@ -58,7 +63,7 @@ export function InvitationApp({
   // Mises en page « à vues » : table (scrapbook), dossiers (pages ouvertes l'une après l'autre,
   // bouton retour) ou livre (pages qu'on feuillette, sans historique).
   const paged = theme.layout === "scrapbook" || theme.layout === "folders";
-  const booked = theme.layout === "book";
+  const booked = theme.layout === "book" || theme.layout === "deck";
   const scrapbook = paged || booked;
   const [view, setView] = useState<ScrapView>("table");
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
@@ -163,7 +168,14 @@ export function InvitationApp({
 
   const props = { vm, lang, t };
   const Opener = OPENERS[theme.opener];
-  const ViewLayout = booked ? BookPages : theme.layout === "folders" ? Folders : Scrapbook;
+  const ViewLayout =
+    theme.layout === "deck"
+      ? CardDeck
+      : booked
+        ? BookPages
+        : theme.layout === "folders"
+          ? Folders
+          : Scrapbook;
   const openerExtra = { art: theme.art, tone: theme.tone };
   const otherLang: Lang = lang === "fr" ? "ar" : "fr";
   const showLang = vm.languages.includes(otherLang);
@@ -175,6 +187,8 @@ export function InvitationApp({
   return (
     <div
       className="inv"
+      data-fullbg={theme.fullBg ? "1" : undefined}
+      data-art={theme.art}
       dir={lang === "ar" ? "rtl" : "ltr"}
       lang={lang}
       style={

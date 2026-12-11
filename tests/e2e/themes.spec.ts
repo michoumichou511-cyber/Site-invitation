@@ -15,6 +15,8 @@ const THEMES = [
   "noir-ivoire",
   "livre-emeraude",
   "univers-fete",
+  "nuit-lanternes",
+  "berceau-nuages",
 ];
 const OPEN = /Ouvrir l'invitation|افتح الدعوة/;
 

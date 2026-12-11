@@ -7,6 +7,128 @@ export const DEMO_BASE_DATE = Date.UTC(2026, 0, 10, 18, 0); // 19:00 à Alger
 
 export const DEMOS = [
   {
+    slug: "demo-nuit-lanternes",
+    template: {
+      slug: "nuit-lanternes",
+      name: { fr: "Nuit et lanternes", ar: "ليل وفوانيس" },
+      description: {
+        fr: "Une lanterne dorée qui s'allume dans la nuit étoilée : henné, tasdira, soirée de l'Aïd.",
+        ar: "فانوس ذهبي يُضاء في ليل مرصّع بالنجوم: حنّة وتصديرة وسهرة العيد.",
+      },
+      eventTypes: ["henne", "tasdira", "aid_ramadan"],
+      style: "nuit",
+      tags: ["henné", "soirée", "lanternes"],
+      basePriceDa: 2500,
+      badges: ["nouveau"],
+      sortOrder: 0,
+    },
+    eventType: "henne",
+    config: {
+      variant: "classique",
+      names: { first: { fr: "Sarah", ar: "سارة" } },
+      initials: "S",
+      hosts: {
+        fr: "La famille Belhadj vous invite à la soirée du henné de Sarah, sous les lanternes",
+        ar: "تدعوكم عائلة بلحاج إلى سهرة حنّة سارة تحت الفوانيس",
+      },
+      basmala: true,
+      verse: null,
+      program: [
+        {
+          time: "19:00",
+          title: { fr: "Accueil et thé à la menthe", ar: "الاستقبال والشاي بالنعناع" },
+        },
+        { time: "20:30", title: { fr: "Cérémonie du henné", ar: "مراسم الحنّة" } },
+        { time: "22:00", title: { fr: "Chants et danses", ar: "غناء ورقص" } },
+      ],
+      gallery: [],
+      music: null,
+      contactPhone: "+213550000000",
+      genericMaxSeats: 4,
+    },
+    events: [
+      {
+        id: "demo-nuit-lanternes-fete",
+        type: "fete_mixte",
+        title: { fr: "La soirée du henné", ar: "سهرة الحنّة" },
+        offsetMinutes: 0,
+        durationMinutes: 240,
+        venueName: "Dar El Yasmine",
+        address: "Tlemcen",
+        lat: 34878000,
+        lng: -1315000,
+      },
+    ],
+    guests: [
+      {
+        id: "demo-nuit-lanternes-g1",
+        name: "Amina",
+        code: "aminademon",
+        maxSeats: 2,
+        locale: "fr",
+      },
+    ],
+  },
+  {
+    slug: "demo-berceau-nuages",
+    template: {
+      slug: "berceau-nuages",
+      name: { fr: "Mobile du berceau", ar: "ميدالية السرير" },
+      description: {
+        fr: "Un mobile de berceau sous les nuages, puis des cartes à faire glisser : naissance, aqiqa, circoncision.",
+        ar: "ميدالية سرير تحت السحب ثم بطاقات تنزلق: مولود جديد وعقيقة وطهارة.",
+      },
+      eventTypes: ["naissance", "aqiqa", "circoncision"],
+      style: "berceau",
+      tags: ["naissance", "doux", "cartes"],
+      basePriceDa: 2500,
+      badges: ["nouveau"],
+      sortOrder: 0,
+    },
+    eventType: "naissance",
+    config: {
+      variant: "classique",
+      names: { first: { fr: "Adam", ar: "آدم" } },
+      initials: "A",
+      hosts: {
+        fr: "Avec une immense joie, Nabil et Sofia vous annoncent la naissance d'Adam et vous invitent à son aqiqa",
+        ar: "بكل فرح يعلن نبيل وصوفيا عن ولادة آدم ويدعوانكم إلى عقيقته",
+      },
+      basmala: true,
+      verse: null,
+      program: [
+        { time: "12:30", title: { fr: "Accueil des invités", ar: "استقبال الضيوف" } },
+        { time: "13:30", title: { fr: "Déjeuner", ar: "الغداء" } },
+      ],
+      gallery: [],
+      music: null,
+      contactPhone: "+213550000000",
+      genericMaxSeats: 4,
+    },
+    events: [
+      {
+        id: "demo-berceau-nuages-aqiqa",
+        type: "diner",
+        title: { fr: "L'aqiqa", ar: "العقيقة" },
+        offsetMinutes: -300,
+        durationMinutes: 210,
+        venueName: "Domicile familial",
+        address: "Sétif",
+        lat: 36190000,
+        lng: 5413000,
+      },
+    ],
+    guests: [
+      {
+        id: "demo-berceau-nuages-g1",
+        name: "Tata Fella",
+        code: "fellademob",
+        maxSeats: 3,
+        locale: "fr",
+      },
+    ],
+  },
+  {
     slug: "demo-livre-emeraude",
     template: {
       slug: "livre-emeraude",
