@@ -98,6 +98,12 @@
     "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP."
   },
   "invitation": {
+    "letterFrom": "Une lettre d'amour de",
+    "scrapStory": "Notre histoire",
+    "scrapDetails": "Les détails",
+    "scrapRsvp": "Répondre",
+    "scrapTap": "Touchez ici",
+    "scrapBack": "Retour",
     "openHint": "Touchez le sceau pour ouvrir",
     "openLabel": "Ouvrir l'invitation",
     "closedLabel": "Invitation fermée",

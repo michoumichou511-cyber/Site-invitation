@@ -7,6 +7,58 @@ export const DEMO_BASE_DATE = Date.UTC(2026, 0, 10, 18, 0); // 19:00 à Alger
 
 export const DEMOS = [
   {
+    slug: "demo-lettre-arums",
+    template: {
+      slug: "lettre-arums",
+      name: { fr: "Lettre aux arums", ar: "رسالة الأرُم" },
+      description: {
+        fr: "Enveloppe en dentelle, sceau de cire, arums et soie : touchez les objets pour tout découvrir.",
+        ar: "ظرف بالدانتيل وختم من الشمع وزنبق أبيض وحرير: المسوا القطع لاكتشاف كل شيء.",
+      },
+      eventTypes: ["mariage", "fiancailles", "khotba"],
+      style: "arums",
+      tags: ["romantique", "scrapbook"],
+      basePriceDa: 2500,
+      badges: ["nouveau"],
+      sortOrder: 0,
+    },
+    eventType: "mariage",
+    config: {
+      variant: "chocolat",
+      names: { first: { fr: "Yacine", ar: "ياسين" }, second: { fr: "Meriem", ar: "مريم" } },
+      initials: "Y&M",
+      hosts: {
+        fr: "Les familles Khelifi et Mansouri ont la joie de vous convier au mariage de leurs enfants",
+        ar: "يسعد عائلتي خليفي ومنصوري دعوتكم لحضور حفل زفاف أبنائهما",
+      },
+      basmala: true,
+      verse: "ar-rum-30-21",
+      program: [
+        { time: "18:00", title: { fr: "Accueil des invités", ar: "استقبال الضيوف" } },
+        { time: "20:00", title: { fr: "Entrée des mariés", ar: "دخول العروسين" } },
+        { time: "21:30", title: { fr: "Dîner", ar: "العشاء" } },
+      ],
+      gallery: [],
+      music: null,
+      contactPhone: "+213550000000",
+      genericMaxSeats: 4,
+    },
+    events: [
+      {
+        id: "demo-arums-fete",
+        type: "fete_mixte",
+        title: { fr: "La fête", ar: "الحفل" },
+        offsetMinutes: 0,
+        durationMinutes: 300,
+        venueName: "Salle Les Jardins",
+        address: "Hydra, Alger",
+        lat: 36746000,
+        lng: 3033000,
+      },
+    ],
+    guests: [{ id: "demo-arums-g1", name: "Nadia", code: "nadiademoa", maxSeats: 2, locale: "fr" }],
+  },
+  {
     slug: "demo-karakou",
     template: {
       slug: "karakou",

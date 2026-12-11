@@ -13,6 +13,8 @@ import { useReveal } from "./useReveal";
 import { Doors } from "../openers/Doors";
 import { Envelope } from "../openers/Envelope";
 import { Gift } from "../openers/Gift";
+import { Letter } from "../openers/Letter";
+import { Scrapbook, type ScrapView } from "../layouts/Scrapbook";
 import { Candle } from "../sections/Candle";
 import { Closing } from "../sections/Closing";
 import { Countdown } from "../sections/Countdown";
@@ -23,7 +25,7 @@ import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
 
-const OPENERS = { envelope: Envelope, doors: Doors, gift: Gift };
+const OPENERS = { envelope: Envelope, doors: Doors, gift: Gift, letter: Letter };
 
 /** Moteur d'invitation : ouverture, outils (son, langue), sections du thème. */
 export function InvitationApp({
@@ -42,6 +44,8 @@ export function InvitationApp({
   const [opened, setOpened] = useState(false);
   const [ctaHidden, setCtaHidden] = useState(Boolean(vm.existingRsvp));
   const demo = useRef<DemoControls>({});
+  const scrapbook = theme.layout === "scrapbook";
+  const [view, setView] = useState<ScrapView>("table");
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
   const musicConfig = vm.config.music;
   const music = useMusic(
@@ -98,6 +102,23 @@ export function InvitationApp({
     }
   }, [embedded]);
 
+  // Pages de la table : le bouton « retour » du téléphone revient à la table.
+  const goTo = useCallback(
+    (next: ScrapView) => {
+      setView(next);
+      if (embedded) return;
+      if (next !== "table") history.pushState({ invView: next }, "");
+      else if (history.state?.invView) history.back();
+    },
+    [embedded],
+  );
+  useEffect(() => {
+    if (embedded || !scrapbook) return;
+    const onPop = () => setView((history.state?.invView as ScrapView | undefined) ?? "table");
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, [embedded, scrapbook]);
+
   const onOpen = useCallback(() => {
     void music.start();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,7 +127,10 @@ export function InvitationApp({
 
   useDemoPlayback(Boolean(vm.demoPlay), {
     open: () => demo.current.open?.(),
-    rsvp: (seats) => demo.current.rsvp?.(seats),
+    rsvp: (seats) => {
+      if (scrapbook) goTo("rsvp");
+      demo.current.rsvp?.(seats);
+    },
   });
 
   const onAnswered = useCallback(
@@ -184,20 +208,39 @@ export function InvitationApp({
       />
 
       <main ref={main} className="inv-main">
-        <Hero {...props} />
-        {vm.config.sections.countdown && <Countdown {...props} />}
-        {vm.config.sections.program && <Program {...props} />}
-        {vm.config.sections.venue && <Venue {...props} />}
-        {theme.candle && <Candle {...props} onBlow={() => confetti.current?.burst(0.5)} />}
-        {vm.config.sections.gallery && <Gallery {...props} style={theme.galleryStyle} />}
-        <Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />
-        <Guestbook {...props} />
-        <Closing {...props} />
+        {scrapbook ? (
+          <Scrapbook
+            {...props}
+            view={view}
+            onView={goTo}
+            rsvp={<Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />}
+          />
+        ) : (
+          <>
+            <Hero {...props} />
+            {vm.config.sections.countdown && <Countdown {...props} />}
+            {vm.config.sections.program && <Program {...props} />}
+            {vm.config.sections.venue && <Venue {...props} />}
+            {theme.candle && <Candle {...props} onBlow={() => confetti.current?.burst(0.5)} />}
+            {vm.config.sections.gallery && <Gallery {...props} style={theme.galleryStyle} />}
+            <Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />
+            <Guestbook {...props} />
+            <Closing {...props} />
+          </>
+        )}
       </main>
 
-      {rsvpVisible && opened && (
+      {rsvpVisible && opened && (!scrapbook || view === "table") && (
         <div className={`inv-cta ${ctaHidden ? "is-hidden" : ""}`}>
-          <a className="inv-btn is-solid" href="#rsvp">
+          <a
+            className="inv-btn is-solid"
+            href="#rsvp"
+            onClick={(e) => {
+              if (!scrapbook) return;
+              e.preventDefault();
+              goTo("rsvp");
+            }}
+          >
             {t("rsvpCta")}
           </a>
         </div>

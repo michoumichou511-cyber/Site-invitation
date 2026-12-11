@@ -1084,3 +1084,361 @@
     animation: none;
   }
 }
+
+/* ---------- Ouverture : lettre en dentelle (lettre-arums) ---------- */
+.letter-intro {
+  background: #2b1a10 url("/themes/lettre-arums/soie-chocolat.webp") center / cover;
+  gap: 22px;
+}
+.letter-head {
+  text-align: center;
+  color: #fff8ee;
+}
+.letter-greet {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.letter-from {
+  font-family: var(--inv-display);
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.letter-names {
+  font-family: var(--inv-script);
+  font-size: clamp(34px, 11vw, 52px);
+  line-height: 1.2;
+}
+[dir="rtl"] .letter-names {
+  font-family: var(--inv-script-ar);
+}
+[dir="rtl"] .letter-from {
+  letter-spacing: 0;
+  font-size: 18px;
+}
+.letter-intro .env-hint {
+  color: #ecd9b8;
+  margin-top: 44px;
+}
+.letter-intro .env-back,
+.letter-intro .env-pocket {
+  background-color: #4a2d1d;
+}
+.letter-intro .env-flap::before,
+.letter-intro .env-flap::after {
+  background: #563521;
+}
+.letter-intro .env-card {
+  background-color: #fffbf4;
+}
+.letter-intro .env-card span {
+  color: #3a2418;
+}
+.letter-lace {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  width: 100%;
+  fill: #efe3d0;
+  stroke: #efe3d0;
+  stroke-width: 0.8;
+  overflow: visible;
+}
+.letter-lace path {
+  fill: none;
+}
+.env-seal.letter-seal {
+  width: 96px;
+  height: 96px;
+  background: none;
+  box-shadow: none;
+}
+.letter-seal img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45));
+}
+.letter-flowers {
+  position: absolute;
+  inset-inline-end: -8%;
+  bottom: -38%;
+  z-index: 3;
+  width: 38%;
+  height: auto;
+  rotate: 24deg;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+  transition: opacity 0.4s;
+}
+.env.is-open .letter-flowers {
+  opacity: 0;
+}
+
+/* ---------- Table de scrapbook ---------- */
+/* Soie fixe derrière la table : pas de raccord quand on défile. */
+.inv:has(.scrap) .inv-pattern {
+  opacity: 1;
+  background-size: cover;
+}
+.inv .inv-main:has(> .scrap) {
+  padding: 72px 0 0;
+  display: block;
+}
+.scrap-table,
+.scrap-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  padding-inline: 16px;
+}
+.scrap-page {
+  gap: 40px;
+  padding-bottom: 80px;
+}
+.scrap-page > section,
+.scrap-page > .inv-paper {
+  width: 100%;
+}
+.scrap-title {
+  font-family: var(--inv-script);
+  font-size: 44px;
+  font-weight: 400;
+  color: var(--inv-bright);
+}
+[dir="rtl"] .scrap-title {
+  font-family: var(--inv-script-ar);
+}
+.scrap-basmala {
+  margin-bottom: -12px;
+}
+.scrap-card {
+  width: min(100%, 340px);
+  padding: 22px 18px;
+  box-shadow: 0 18px 30px -18px rgba(58, 36, 24, 0.55);
+}
+.scrap-names {
+  background: #3f2618;
+  color: #f7efe4;
+  border: 6px double #d8bc94;
+  rotate: -1.5deg;
+  --inv-bright: #f7efe4;
+  --inv-accent: #e3c9a1;
+}
+.scrap-frame {
+  position: relative;
+  width: min(68vw, 270px);
+  aspect-ratio: 3 / 4;
+  margin: 0;
+}
+.scrap-frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 10px rgba(58, 36, 24, 0.3));
+}
+.scrap-oval {
+  position: absolute;
+  inset: 17% 20%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #fffbf4;
+}
+.scrap-oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.scrap-oval span {
+  font-family: var(--inv-script);
+  font-size: 44px;
+  color: var(--inv-bright);
+}
+.scrap-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(86%, 290px);
+  background: var(--inv-paper);
+  border: 1px solid var(--inv-accent);
+  outline: 4px solid var(--inv-paper);
+  border-radius: 46px 46px 14px 14px;
+  rotate: 1.5deg;
+}
+.scrap-date .d1 {
+  font-family: var(--inv-display);
+  font-size: 22px;
+  color: var(--inv-bright);
+}
+.scrap-date .d2 {
+  font-size: 18px;
+}
+.scrap button {
+  cursor: pointer;
+  border: 0;
+  min-height: 48px;
+  transition: scale 0.2s;
+}
+.scrap button:active {
+  scale: 0.97;
+}
+.scrap-obj-title,
+.scrap-mail-title {
+  display: block;
+  font-family: var(--inv-script);
+  font-size: 32px;
+  line-height: 1.2;
+}
+[dir="rtl"] .scrap-obj-title,
+[dir="rtl"] .scrap-mail-title {
+  font-family: var(--inv-script-ar);
+  font-size: 25px;
+}
+.scrap-hint {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[dir="rtl"] .scrap-hint {
+  letter-spacing: 0;
+  font-size: 15px;
+}
+.scrap .scrap-mail {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1.6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px 18px;
+  border-radius: 6px;
+  color: #f7efe4;
+  background:
+    linear-gradient(
+        to top right,
+        transparent 49.6%,
+        rgba(239, 227, 208, 0.9) 50%,
+        transparent 50.8%
+      )
+      left top / 50% 54% no-repeat,
+    linear-gradient(to top left, transparent 49.6%, rgba(239, 227, 208, 0.9) 50%, transparent 50.8%)
+      right top / 50% 54% no-repeat,
+    #4a2d1d;
+  box-shadow: 0 20px 30px -16px rgba(58, 36, 24, 0.6);
+  rotate: -2deg;
+}
+.scrap-mail img {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  translate: -50% -50%;
+}
+.scrap-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 380px);
+}
+.scrap .scrap-heart {
+  position: relative;
+  aspect-ratio: 100 / 90;
+  background: none;
+  padding: 0 14px 14px;
+  display: grid;
+  align-content: center;
+  color: var(--inv-bright);
+  rotate: -5deg;
+}
+.scrap-heart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--inv-paper);
+  stroke: var(--inv-accent);
+  stroke-width: 2;
+  stroke-dasharray: 0.5 3.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 10px 8px rgba(58, 36, 24, 0.28));
+}
+.scrap-heart span {
+  position: relative;
+}
+.scrap .scrap-disc {
+  position: relative;
+  background: none;
+  padding: 0;
+  aspect-ratio: 1;
+  rotate: 4deg;
+}
+.scrap-vinyl {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  inset-inline-end: -6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f3ece2 0 4%, #d8bc94 5% 17%, transparent 18%),
+    repeating-radial-gradient(circle, #14100e 0 2px, #2a211c 3px 4px);
+}
+.scrap-sleeve {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 78%;
+  display: grid;
+  align-content: center;
+  padding: 8px;
+  background: #3f2618;
+  color: #f7efe4;
+  box-shadow: 0 14px 22px -12px rgba(58, 36, 24, 0.7);
+}
+.scrap-night {
+  align-self: stretch;
+  margin-inline: -16px;
+  margin-top: 20px;
+  padding: 48px 16px 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  background: #2b1a10 url("/themes/lettre-arums/soie-chocolat.webp") center / cover;
+  color: #eadfce;
+  --inv-bright: #fff8ee;
+  --inv-accent: #e3c9a1;
+  --inv-soft: #eadfce;
+}
+.scrap .scrap-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--inv-accent);
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-weight: 700;
+}
+.scrap-heart .scrap-obj-title {
+  font-size: 26px;
+}
+.scrap-heart .scrap-hint {
+  font-size: 10px;
+  margin-top: 2px;
+}
+[dir="rtl"] .scrap-heart .scrap-obj-title {
+  font-size: 22px;
+}
+[dir="rtl"] .scrap-heart .scrap-hint {
+  font-size: 13px;
+}

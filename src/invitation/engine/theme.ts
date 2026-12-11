@@ -22,8 +22,10 @@ export type ThemePalette = {
 
 export type ThemeDefinition = {
   slug: string;
-  /** Ouverture : enveloppe à sceau, porte de la Casbah, cadeau. */
-  opener: "envelope" | "doors" | "gift";
+  /** Ouverture : enveloppe à sceau, porte de la Casbah, cadeau, lettre en dentelle. */
+  opener: "envelope" | "doors" | "gift" | "letter";
+  /** Après l'ouverture : sections à la suite (défaut) ou table d'objets cliquables. */
+  layout?: "scrapbook";
   /** Galerie : arches (défaut) ou polaroïds. */
   galleryStyle?: "arch" | "polaroid";
   /** Bougie à souffler (anniversaire). */

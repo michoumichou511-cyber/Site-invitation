@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-const THEMES = ["karakou", "zellige-tlemcen", "casbah", "bijoux-kabyles", "ciel", "baie-alger"];
+const THEMES = [
+  "karakou",
+  "zellige-tlemcen",
+  "casbah",
+  "bijoux-kabyles",
+  "ciel",
+  "baie-alger",
+  "lettre-arums",
+];
 const OPEN = /Ouvrir l'invitation|افتح الدعوة/;
 
 for (const slug of THEMES) {

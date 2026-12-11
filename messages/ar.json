@@ -83,6 +83,12 @@
     "ctaText": "اختاروا نموذجاً، شاهدوا المعاينة مجاناً، وادفعوا عبر بريدي موب أو CCP."
   },
   "invitation": {
+    "letterFrom": "رسالة محبة من",
+    "scrapStory": "قصتنا",
+    "scrapDetails": "التفاصيل",
+    "scrapRsvp": "تأكيد الحضور",
+    "scrapTap": "المس هنا",
+    "scrapBack": "رجوع",
     "openHint": "المس الختم لفتح الدعوة",
     "openLabel": "افتح الدعوة",
     "closedLabel": "دعوة مغلقة",
