@@ -354,3 +354,33 @@ export async function FinalCta() {
     </section>
   );
 }
+
+/** Version simple de « Regarde-la naître » : les six étapes en liste (sans JavaScript, « moins de mouvement »). */
+export async function BuildSteps() {
+  const t = await getTranslations("home");
+  const steps = [1, 2, 3, 4, 5, 6].map((n) => [t(`buildStep${n}`), t(`buildStep${n}p`)]);
+  return (
+    <div className="mx-auto max-w-site px-4 py-20 md:py-28">
+      <div className="flex flex-col items-center text-center">
+        <Ornament className="text-brass-ink" />
+        <SplitTitle className="h-section mt-5 max-w-[20ch]">{t("buildTitle")}</SplitTitle>
+      </div>
+      <ol className="mt-12 grid gap-8 md:grid-cols-3">
+        {steps.map(([title, text], i) => (
+          <li key={i} className="reveal flex gap-4">
+            <span
+              aria-hidden="true"
+              className="font-display text-4xl leading-none text-brass-ink/70"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span>
+              <b className="block text-lg">{title}</b>
+              <span className="mt-1 block text-ink-soft">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

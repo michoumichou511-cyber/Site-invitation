@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
+import { InviteBuilder } from "@/components/home/InviteBuilder";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import {
+  BuildSteps,
   Compare,
   FaqList,
   FeaturedModels,
@@ -63,6 +65,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />
       <SealShowcase />
+      <InviteBuilder
+        title={t("buildTitle")}
+        steps={[1, 2, 3, 4, 5, 6].map((n) => ({
+          title: t(`buildStep${n}`),
+          text: t(`buildStep${n}p`),
+        }))}
+        labels={[1, 2, 3, 4, 5, 6].map((n) => t(`buildLab${n}`))}
+        card={{
+          kicker: t("buildCardKicker"),
+          names: t("buildCardNames"),
+          date: t("buildCardDate"),
+          place: t("buildCardPlace"),
+        }}
+        example={t("buildExample")}
+      >
+        <BuildSteps />
+      </InviteBuilder>
       <ScrollStory
         title={t("howTitle")}
         steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
