@@ -42,6 +42,15 @@ import { jardinAndalouTheme } from "./jardin-andalou/theme";
 import { schema as popSchema } from "./pop-diplome/schema";
 import { popDiplomeTheme } from "./pop-diplome/theme";
 
+import { schema as bordeauxSoieSchema } from "./bordeaux-soie/schema";
+import { bordeauxSoieTheme } from "./bordeaux-soie/theme";
+import { schema as emeraudeArcheSchema } from "./emeraude-arche/schema";
+import { emeraudeArcheTheme } from "./emeraude-arche/theme";
+import { schema as linChampetreSchema } from "./lin-champetre/schema";
+import { linChampetreTheme } from "./lin-champetre/theme";
+import { schema as nuitCelesteSchema } from "./nuit-celeste/schema";
+import { nuitCelesteTheme } from "./nuit-celeste/theme";
+
 type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknown> };
 
 /** Registre des thèmes : slug du modèle (templates.slug) → thème + schéma zod. */
@@ -66,6 +75,10 @@ export const THEMES: Record<string, ThemeEntry> = {
   "marbre-or": { theme: marbreOrTheme, schema: marbreSchema },
   "jardin-andalou": { theme: jardinAndalouTheme, schema: jardinSchema },
   "pop-diplome": { theme: popDiplomeTheme, schema: popSchema },
+  "bordeaux-soie": { theme: bordeauxSoieTheme, schema: bordeauxSoieSchema },
+  "emeraude-arche": { theme: emeraudeArcheTheme, schema: emeraudeArcheSchema },
+  "lin-champetre": { theme: linChampetreTheme, schema: linChampetreSchema },
+  "nuit-celeste": { theme: nuitCelesteTheme, schema: nuitCelesteSchema },
 };
 
 export function getThemeEntry(slug: string): ThemeEntry | null {
