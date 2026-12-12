@@ -2299,3 +2299,11 @@ html[data-lite] .shapes {
     stroke-dasharray: none;
   }
 }
+
+/* Bande 3D de l'accueil (étoile dorée) : la scène WebGL n'existe que sur ordinateur. */
+.gem { position: relative; display: grid; justify-items: center; gap: 1rem; padding: 2rem 1rem 4rem; overflow: hidden; }
+.gem-stage { position: relative; width: 100%; height: 22rem; }
+.gem-stage canvas { width: 100% !important; height: 100% !important; }
+.gem-fallback { position: absolute; inset: 0; margin: auto; height: 80%; color: #d7c099; opacity: .55; }
+.gem-text { max-width: 34rem; text-align: center; }
+.gem-text p { margin-top: .75rem; color: rgb(255 255 255 / .8); }

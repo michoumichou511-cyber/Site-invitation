@@ -121,7 +121,9 @@
     "ctaTitle": "Votre invitation, prête demain",
     "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP.",
     "railTitle": "Une fête, un univers",
-    "railLead": "Faites défiler : chaque occasion a ses modèles"
+    "railLead": "Faites défiler : chaque occasion a ses modèles",
+    "gemTitle": "Du relief, pour de vrai",
+    "gemLead": "Une étoile dorée, des anneaux et des perles qui suivent votre souris et tournent quand vous défilez. Sur téléphone, tout reste léger et fluide."
   },
   "invitation": {
     "letterFromParty": "Une invitation de",

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
+import { GemBand } from "@/components/home/GemBand";
 import { InviteBuilder } from "@/components/home/InviteBuilder";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { ScrollStory } from "@/components/home/ScrollStory";
@@ -93,6 +94,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         lead={t("railLead")}
         arrow={locale === "ar" ? "←" : "→"}
       />
+      <GemBand title={t("gemTitle")} lead={t("gemLead")} />
       <InviteBuilder
         title={t("buildTitle")}
         steps={[1, 2, 3, 4, 5, 6].map((n) => ({
