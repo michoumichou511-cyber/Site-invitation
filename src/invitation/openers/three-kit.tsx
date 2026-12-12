@@ -63,7 +63,7 @@ export function useParts(url: string, names: string[]) {
   return parts;
 }
 
-/** Signale « prêt » au premier rendu, puis « perdu » si la moyenne passe sous 40 i/s (après 30 images de chauffe). */
+/** Signale « prêt » au premier rendu, puis « perdu » si la moyenne passe sous 35 i/s (30 images de chauffe, 60 mesurées). */
 export function useGuard(ready: boolean, onReady: () => void, onLost: () => void) {
   const f = useRef({ n: 0, sum: 0, done: false, ready: false });
   useFrame((_, dt) => {
@@ -73,12 +73,14 @@ export function useGuard(ready: boolean, onReady: () => void, onLost: () => void
       onReady();
     }
     if (s.ready && !s.done) {
+      // Une grosse image après une pause (rendu arrêté hors écran, onglet masqué) n'est pas une saccade.
+      if (dt > 0.12) return;
       s.n++;
       if (s.n > 30) {
         s.sum += dt;
-        if (s.n >= 70) {
+        if (s.n >= 90) {
           s.done = true;
-          if (s.sum / 40 > 1 / 40) onLost();
+          if (s.sum / 60 > 1 / 35) onLost();
         }
       }
     }

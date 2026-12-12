@@ -5,6 +5,7 @@ import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
 import { InviteBuilder } from "@/components/home/InviteBuilder";
+import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import {
@@ -85,6 +86,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <main className="home aurora-page">
       <HeroStage copy={copy} />
+      <PhoneShowcase
+        label={t("showLabel")}
+        rtl={locale === "ar"}
+        chapters={[1, 2, 3, 4].map((n) => ({ title: t(`showK${n}`), text: t(`showP${n}`) }))}
+        screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
+          (slug) => demoMedia(slug, locale)?.card ?? "",
+        )}
+      />
       <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />
       <SealShowcase />
