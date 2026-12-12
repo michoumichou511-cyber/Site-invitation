@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/site/PageHero";
 import { EVENT_TYPES } from "@/db/schema";
 import { Link } from "@/i18n/navigation";
+import { demoMedia } from "@/lib/demoMedia";
 import { getCatalog } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export default async function OccasionsPage({ params }: PageProps<"/[locale]/occ
                       // eslint-disable-next-line @next/next/no-img-element -- aperçus SVG légers
                       <img
                         key={m.slug}
-                        src={m.previewImage}
+                        src={demoMedia(m.slug, locale as "fr" | "ar")?.cardS ?? m.previewImage}
                         alt=""
                         width={90}
                         height={120}

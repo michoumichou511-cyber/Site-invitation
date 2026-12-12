@@ -1752,6 +1752,8 @@ html[data-lite] .shapes {
   bottom: 0;
   width: 78px;
   height: auto;
+  object-fit: cover;
+  object-position: center top;
   border: 2px solid rgb(255 255 255 / 0.28);
   border-radius: 12px;
   background: #1b1230;

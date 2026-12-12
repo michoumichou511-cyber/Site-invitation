@@ -56,7 +56,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       name: ev(key),
       desc: occ(`d_${key}`),
       meta: occ("models", { count: all.length }),
-      previews: items.slice(0, 3).map((m) => m.previewImage),
+      previews: items.slice(0, 3).map((m) => demoMedia(m.slug, locale)?.cardS ?? m.previewImage),
     };
   }).filter((r) => r.previews.length > 0);
 
