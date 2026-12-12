@@ -22,6 +22,7 @@ export function useMusic(src: string | null, enabled = true, slug = "defaut") {
     if (src) {
       const el = new Audio(src);
       el.loop = true;
+      el.volume = 0.7;
       el.preload = "auto";
       audio.current = el;
       el.play().catch(() => {});

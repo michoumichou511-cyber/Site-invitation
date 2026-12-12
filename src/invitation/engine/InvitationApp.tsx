@@ -8,6 +8,7 @@ import { useDemoPlayback, type DemoControls } from "./demoPlay";
 import { translator, type Dicts } from "./i18n";
 import { SoundOffIcon, SoundOnIcon } from "./icons";
 import { useMusic } from "./music";
+import { defaultTrack } from "./tracks";
 import { paletteVars, type ThemeDefinition } from "./theme";
 import type { InvitationViewModel } from "./types";
 import { useReveal } from "./useReveal";
@@ -70,7 +71,7 @@ export function InvitationApp({
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
   const musicConfig = vm.config.music;
   const music = useMusic(
-    musicConfig && musicConfig !== "none" ? musicConfig.src : null,
+    musicConfig && musicConfig !== "none" ? musicConfig.src : defaultTrack(vm.theme),
     musicConfig !== "none",
     vm.theme,
   );
