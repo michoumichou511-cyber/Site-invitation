@@ -2463,3 +2463,14 @@
 .inv-ornaments * {
   pointer-events: none !important;
 }
+
+/* Impeccable : chiffres tabulaires (compte à rebours, heures) et lignes de longueur lisible. */
+.inv [role="timer"],
+.inv time,
+.inv .d1,
+.inv .d2 {
+  font-variant-numeric: tabular-nums;
+}
+.inv p {
+  text-wrap: pretty;
+}

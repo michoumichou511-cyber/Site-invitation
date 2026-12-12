@@ -6,3 +6,5 @@ drizzle/meta
 design/references
 docs
 cloudflare-env.d.ts
+.agents
+.claude

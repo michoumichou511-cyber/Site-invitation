@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "cloudflare-env.d.ts",
     "design/**",
+    ".agents/**",
+    ".claude/**",
     "playwright-report/**",
     "test-results/**",
   ]),
