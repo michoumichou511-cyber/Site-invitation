@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "./config";
 import { createConfetti } from "./confetti";
+import { Floaters } from "./Floaters";
 import { useDemoPlayback, type DemoControls } from "./demoPlay";
 import { translator, type Dicts } from "./i18n";
 import { SoundOffIcon, SoundOnIcon } from "./icons";
@@ -71,6 +72,7 @@ export function InvitationApp({
   const music = useMusic(
     musicConfig && musicConfig !== "none" ? musicConfig.src : null,
     musicConfig !== "none",
+    vm.theme,
   );
   const main = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -199,6 +201,7 @@ export function InvitationApp({
       }
     >
       <div className="inv-pattern" style={{ backgroundImage: theme.pattern }} aria-hidden="true" />
+      {opened && !vm.preview && <Floaters slug={vm.theme} colors={theme.confetti} />}
       <canvas ref={canvas} className="inv-confetti" aria-hidden="true" />
       {vm.preview && (
         <div className="inv-watermark" aria-hidden="true">

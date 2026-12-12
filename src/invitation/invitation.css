@@ -2285,3 +2285,76 @@
 .deck-card > :last-child {
   margin-bottom: auto;
 }
+
+/* ---------- Formes 3D qui tombent (Floaters) ----------
+   Transform et opacity seulement. Ordinateur : en boucle ; téléphone/tablette : deux passages. */
+.inv-floaters {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 700px;
+}
+.inv-fl {
+  position: absolute;
+  top: -40px;
+  inset-inline-start: var(--x);
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  transform-style: preserve-3d;
+  animation: inv-fall var(--d) linear var(--w) 2 both;
+  background: radial-gradient(circle at 30% 28%, #fff 0, var(--c) 38%, color-mix(in srgb, var(--c), #000 38%) 100%);
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.25));
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .inv-fl {
+    animation-iteration-count: infinite;
+  }
+}
+.inv-fl[data-k="petal"] {
+  border-radius: 80% 0 80% 0;
+}
+.inv-fl[data-k="leaf"] {
+  height: calc(var(--s) * 1.5);
+  border-radius: 0 100% 0 100%;
+}
+.inv-fl[data-k="orb"] {
+  border-radius: 50%;
+}
+.inv-fl[data-k="star"] {
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: none;
+}
+.inv-fl[data-k="heart"] {
+  clip-path: path("M12 21C5 15 1 11 1 6.5 1 3.5 3.4 1 6.5 1 8.6 1 10.6 2.2 12 4 13.4 2.2 15.4 1 17.5 1 20.6 1 23 3.5 23 6.5 23 11 19 15 12 21Z");
+  width: 24px;
+  height: 22px;
+  scale: calc(var(--s) / 24px);
+  filter: none;
+}
+@keyframes inv-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6vh, 0) rotateX(0) rotateY(0);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(var(--sway), 55vh, 40px) rotateX(calc(var(--rx) / 2)) rotateY(calc(var(--ry) / 2)) rotateZ(90deg);
+  }
+  92% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sway) * -1), 112vh, 0) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(200deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-floaters {
+    display: none;
+  }
+}

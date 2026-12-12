@@ -7,7 +7,7 @@ import type { Synth } from "./synth";
  * Musique de l'invitation : démarre seulement au geste « Ouvrir » (les navigateurs
  * bloquent la lecture automatique). MP3 du client si présent, sinon mélodie générée.
  */
-export function useMusic(src: string | null, enabled = true) {
+export function useMusic(src: string | null, enabled = true, slug = "defaut") {
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -26,9 +26,9 @@ export function useMusic(src: string | null, enabled = true) {
       audio.current = el;
       el.play().catch(() => {});
     } else if (ctx.current) {
-      synth.current = startSynth(ctx.current);
+      synth.current = startSynth(ctx.current, slug);
     }
-  }, [src, started, enabled]);
+  }, [src, started, enabled, slug]);
 
   const toggle = useCallback(() => {
     setMuted((m) => {
