@@ -35,6 +35,9 @@ export type HeroCopy = {
 
 const DAY = 86_400_000;
 
+/** Accessoire 3D en avant (0 enveloppe, 1 itinéraire, 2 RSVP) → pastille qui s'allume. */
+const STEP_ICON = ["clock", "pin", "check"] as const;
+
 const ICONS = {
   check: <path d="M20 6 9 17l-5-5" />,
   pin: (
@@ -142,6 +145,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [step, setStep] = useState(-1);
   const [inView, setInView] = useState(true);
   const [version, setVersion] = useState(0);
   const [eventDate] = useState(() => {
@@ -355,6 +359,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
                 active={inView}
                 onReady={() => setReady3D(true)}
                 onLost={() => setMode("canvas")}
+                onStep={setStep}
               />
             </div>
           ) : (
@@ -377,9 +382,10 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
               <div
                 key={chip.k}
                 style={order(i)}
-                className={`chip-in absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]} ${i > 1 ? "max-sm:hidden" : ""}`}
+                data-on={mode === "3d" && chip.icon === STEP_ICON[step] ? "1" : undefined}
+                className={`chip-in ${mode === "3d" ? "" : "chip-auto"} absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]} ${i > 1 ? "max-sm:hidden" : ""}`}
               >
-                <span className="grid size-7 flex-none place-items-center rounded-[10px] bg-sea-light/40 text-sea md:size-8">
+                <span className="chip-ico grid size-7 flex-none place-items-center rounded-[10px] bg-sea-light/40 text-sea md:size-8">
                   <svg
                     viewBox="0 0 24 24"
                     className="size-4"

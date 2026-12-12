@@ -6,6 +6,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import Props3D from "./Props3D";
 
 export type PhoneState = { ry: number; rx: number; y: number };
 
@@ -150,6 +151,7 @@ export default function PhoneScene({
   version,
   onReady,
   onLost,
+  onStep,
   active = true,
 }: {
   /** false : le héro n'est plus à l'écran, on arrête de dessiner (économise le processeur). */
@@ -163,6 +165,8 @@ export default function PhoneScene({
   onReady: () => void;
   /** Contexte WebGL perdu (fréquent sur Android en arrière-plan) : repli en version plate. */
   onLost: () => void;
+  /** Accessoire mis en avant (0 enveloppe, 1 itinéraire, 2 RSVP) : allume la pastille HTML. */
+  onStep: (i: number) => void;
 }) {
   return (
     <Canvas
@@ -181,6 +185,7 @@ export default function PhoneScene({
       <directionalLight position={[3, 4, 6]} intensity={1.6} />
       <pointLight position={[-3, -1, 2]} intensity={6} color="#D7C099" distance={12} />
       <pointLight position={[3, 2, -2]} intensity={5} color="#A8C7DE" distance={12} />
+      <Props3D onStep={onStep} reduce={false} />
       <Phone screen={screen} video={video} state={state} version={version} />
     </Canvas>
   );

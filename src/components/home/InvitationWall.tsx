@@ -55,15 +55,17 @@ export async function InvitationWall({
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà compressés */}
               <img
-                src={kind === "open" ? media.card : media.poster}
+                src={kind === "open" ? media.cardS : media.posterS}
                 alt=""
-                width={360}
-                height={780}
+                width={200}
+                height={434}
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover"
               />
-              {kind === "open" && copy === 0 && <WallVideo src={media.video} poster={media.card} />}
+              {kind === "open" && copy === 0 && (
+                <WallVideo src={media.video} poster={media.cardS} />
+              )}
               {kind === "closed" && (
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2 pt-6 pb-2 text-center text-sm text-white">
                   {item.name[locale]}

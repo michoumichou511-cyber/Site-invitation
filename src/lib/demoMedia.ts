@@ -6,7 +6,14 @@ import { DEMOS } from "@/invitation/demos";
  */
 const RECORDED = new Set<string>(DEMOS.map((d) => d.template.slug));
 
-export type DemoMedia = { video: string; poster: string; card: string };
+export type DemoMedia = {
+  video: string;
+  poster: string;
+  card: string;
+  /** Miniatures 200 px (mur d'invitations) : 4× moins de pixels à décoder que l'image entière. */
+  posterS: string;
+  cardS: string;
+};
 
 export function demoMedia(slug: string, lang: "fr" | "ar"): DemoMedia | null {
   if (!RECORDED.has(slug)) return null;
@@ -16,5 +23,7 @@ export function demoMedia(slug: string, lang: "fr" | "ar"): DemoMedia | null {
     video: `${dir}/phone${s}.mp4`,
     poster: `${dir}/poster${s}.webp`,
     card: `${dir}/card${s}.webp`,
+    posterS: `${dir}/poster-s${s}.webp`,
+    cardS: `${dir}/card-s${s}.webp`,
   };
 }

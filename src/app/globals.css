@@ -2307,3 +2307,16 @@ html[data-lite] .shapes {
 .gem-fallback { position: absolute; inset: 0; margin: auto; height: 80%; color: #d7c099; opacity: .55; }
 .gem-text { max-width: 34rem; text-align: center; }
 .gem-text p { margin-top: .75rem; color: rgb(255 255 255 / .8); }
+
+/* Pastilles du héro : celle de l'accessoire 3D en avant s'allume ; sans 3D (téléphone), l'icône
+   de chaque pastille pulse à tour de rôle (transform seulement, 9 s). */
+.chip-ico { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background-color .3s; }
+.chip-in[data-on="1"] { box-shadow: 0 0 0 1px var(--coral), 0 10px 30px -8px rgb(255 120 140 / .55); }
+.chip-in[data-on="1"] .chip-ico { transform: scale(1.3); background-color: var(--coral); color: #2b140a; }
+@keyframes chipIco {
+  0%, 12%, 100% { transform: scale(1); }
+  4%, 8% { transform: scale(1.28); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chip-auto .chip-ico { animation: chipIco 9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 2.2s); }
+}
