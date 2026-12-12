@@ -263,8 +263,10 @@
     0 1px 0 rgba(255, 255, 255, 0.35),
     0 -1px 0 rgba(0, 0, 0, 0.35);
 }
+@media (hover: hover) and (pointer: fine) {
 .env-seal:hover {
   scale: 1.05;
+}
 }
 .env-hint {
   font-size: 15px;
@@ -2035,7 +2037,7 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 1.7s ease-in,
+    transform 1.7s cubic-bezier(0.23, 1, 0.32, 1),
     opacity 1.2s ease;
 }
 .lantern-stage.is-open .lantern-glow {
@@ -2410,4 +2412,54 @@
 }
 .doors.d3d .doors-knocker > * {
   opacity: 0;
+}
+
+/* Livre, disque, lanterne et nuages 3D (Stage3D) : le canvas remplace le dessin, le bouton reste. */
+.s3d-canvas {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+.s3d-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.s3d-book {
+  inset: -22% -45% -22% -45%;
+}
+.s3d-disc {
+  inset: -30% -35% -30% -35%;
+}
+.s3d-lantern {
+  inset: -60% -60% -20% -60%;
+}
+.s3d-cloud {
+  inset: 0;
+  z-index: 3;
+}
+.book-stage.s3d,
+.disc-stage.s3d,
+.lantern-stage.s3d {
+  position: relative;
+}
+.book-stage.s3d > :not(.s3d-canvas):not(.book-cover),
+.book-stage.s3d .book-cover > *,
+.lantern-stage.s3d > :not(.s3d-canvas):not(.lantern-btn),
+.lantern-stage.s3d .lantern-btn > *,
+.disc-stage.s3d > :not(.s3d-canvas):not(.disc-play) {
+  opacity: 0;
+  transition: none;
+}
+.cloud-intro.s3d .cloud,
+.cloud-intro.s3d .cloud-mobile img {
+  opacity: 0;
+  transition: none;
+}
+
+/* react-three-fiber remet pointer-events: auto sur son canvas : on le neutralise partout, pour
+   que les touchers traversent les couches 3D et atteignent les boutons de l'invitation. */
+.env3d-canvas *,
+.s3d-canvas *,
+.inv-ornaments * {
+  pointer-events: none !important;
 }

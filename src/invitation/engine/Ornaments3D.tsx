@@ -81,7 +81,7 @@ function Rain({ slug, colors, onLost }: { slug: string; colors: string[]; onLost
     };
   }, [gl, scene]);
 
-  // Trois types d'objets par modèle, choisis d'après son nom ; 7 exemplaires de chacun.
+  // Trois types d'objets par modèle, choisis d'après son nom ; 5 exemplaires de chacun.
   const plan = useMemo(() => {
     const h = hash(slug);
     const kinds: Kind[] = [KINDS[h % 7], KINDS[(h >>> 3) % 7], KINDS[(h >>> 6) % 7]];
@@ -89,14 +89,14 @@ function Rain({ slug, colors, onLost }: { slug: string; colors: string[]; onLost
     if (!uniq.includes("pearl") && !uniq.includes("petal")) uniq.push(h % 2 ? "pearl" : "petal");
     return uniq.map((kind, ki) => ({
       kind,
-      items: Array.from({ length: 7 }, (_, i) => {
+      items: Array.from({ length: 5 }, (_, i) => {
         const r = hash(`${slug}-${kind}-${i}`);
         return {
           x: ((r % 1000) / 1000 - 0.5) * 2,
           y0: ((r >>> 5) % 1000) / 1000,
           z: -1.6 + (((r >>> 9) % 1000) / 1000) * 2.6,
           speed: 0.35 + (((r >>> 13) % 100) / 100) * 0.45,
-          size: 0.4 + (((r >>> 17) % 100) / 100) * 0.4,
+          size: 0.2 + (((r >>> 17) % 100) / 100) * 0.24,
           spin: 0.6 + (((r >>> 21) % 100) / 100) * 1.4,
           phase: ((r >>> 25) % 100) / 15,
           color: new THREE.Color(colors[(i + ki) % colors.length] ?? "#d9b27c"),

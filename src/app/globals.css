@@ -263,39 +263,49 @@ body {
       inset 0 0 0 1px rgb(255 255 255 / 0.16),
       0 10px 22px -10px rgb(4 85 136 / 0.75);
   }
-  .btn-primary:hover {
+  @media (hover: hover) and (pointer: fine) {
+.btn-primary:hover {
     background-color: var(--sea-deep);
   }
+}
   .btn-ghost {
     color: var(--sea);
     box-shadow: inset 0 0 0 1.5px var(--sea);
   }
-  .btn-ghost:hover {
+  @media (hover: hover) and (pointer: fine) {
+.btn-ghost:hover {
     background-color: rgb(4 85 136 / 0.08);
   }
+}
   .btn-gold {
     background-color: var(--brass);
     color: var(--night);
     box-shadow: 0 10px 22px -10px rgb(215 192 153 / 0.55);
   }
-  .btn-gold:hover {
+  @media (hover: hover) and (pointer: fine) {
+.btn-gold:hover {
     background-color: var(--brass-light);
   }
+}
   .btn-light {
     background-color: var(--paper);
     color: var(--sea-deep);
     box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
   }
-  .btn-light:hover {
+  @media (hover: hover) and (pointer: fine) {
+.btn-light:hover {
     background-color: #fff;
   }
+}
   .btn-line-night {
     color: #fff;
     box-shadow: inset 0 0 0 1.5px var(--hairline-night);
   }
-  .btn-line-night:hover {
+  @media (hover: hover) and (pointer: fine) {
+.btn-line-night:hover {
     background-color: rgb(255 255 255 / 0.08);
   }
+}
 
   /* Lien de navigation : filet laiton qui se dessine au survol. */
   .nav-link {
@@ -313,12 +323,16 @@ body {
     scale: 0 1;
     transition: scale 0.25s ease;
   }
-  .nav-link:hover {
+  @media (hover: hover) and (pointer: fine) {
+.nav-link:hover {
     color: var(--cedar);
   }
-  .nav-link:hover::after {
+}
+  @media (hover: hover) and (pointer: fine) {
+.nav-link:hover::after {
     scale: 1 1;
   }
+}
 }
 
 /* ---------------------------------------------------------------------------
@@ -575,25 +589,31 @@ html[data-lite] .shapes {
       inset 0 0 0 1px rgb(255 255 255 / 0.5),
       0 12px 30px -10px rgb(244 163 180 / 0.6);
   }
-  :root:has(.aurora-page) :is(.btn-primary, .btn-gold):hover {
+  @media (hover: hover) and (pointer: fine) {
+:root:has(.aurora-page) :is(.btn-primary, .btn-gold):hover {
     background-color: transparent;
     filter: brightness(1.07) saturate(1.1);
   }
+}
   :root:has(.aurora-page) .btn-ghost {
     color: #fff;
     background-color: rgb(255 255 255 / 0.08);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   }
-  :root:has(.aurora-page) .btn-ghost:hover {
+  @media (hover: hover) and (pointer: fine) {
+:root:has(.aurora-page) .btn-ghost:hover {
     background-color: rgb(255 255 255 / 0.16);
   }
+}
   :root:has(.aurora-page) .btn-light {
     background-color: #fff;
     color: #1b1340;
   }
-  :root:has(.aurora-page) .btn-light:hover {
+  @media (hover: hover) and (pointer: fine) {
+:root:has(.aurora-page) .btn-light:hover {
     background-color: #f1ecff;
   }
+}
 }
 
 /* Boutons dégradés or → rose. Hors couche, car le reflet .sheen (hors couche aussi) définit
@@ -1181,9 +1201,11 @@ html[data-lite] .shapes {
       background-color 0.2s ease,
       color 0.2s ease;
   }
-  #contenu :is(a, button):is(.rounded-full, .btn):hover {
+  @media (hover: hover) and (pointer: fine) {
+#contenu :is(a, button):is(.rounded-full, .btn):hover {
     translate: 0 -2px;
   }
+}
   #contenu :is(a, button):is(.rounded-full, .btn):active {
     scale: 0.96;
   }
@@ -1720,11 +1742,13 @@ html[data-lite] .shapes {
     translate 0.35s ease,
     border-color 0.35s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .occ-card:hover,
 .feat-card:hover,
 .abt-card:hover {
   translate: 0 -6px;
   border-color: rgb(242 207 132 / 0.6);
+}
 }
 
 /* Occasions */
@@ -1773,20 +1797,30 @@ html[data-lite] .shapes {
   inset-inline-start: 100px;
   rotate: 10deg;
 }
+@media (hover: hover) and (pointer: fine) {
 .occ-card:hover .occ-fan-0 {
   transform: translateX(-8px) rotate(-4deg);
 }
+}
+@media (hover: hover) and (pointer: fine) {
 .occ-card:hover .occ-fan-1 {
   transform: translateY(-8px);
 }
+}
+@media (hover: hover) and (pointer: fine) {
 .occ-card:hover .occ-fan-2 {
   transform: translateX(8px) rotate(4deg);
 }
+}
+@media (hover: hover) and (pointer: fine) {
 [dir="rtl"] .occ-card:hover .occ-fan-0 {
   transform: translateX(8px) rotate(-4deg);
 }
+}
+@media (hover: hover) and (pointer: fine) {
 [dir="rtl"] .occ-card:hover .occ-fan-2 {
   transform: translateX(-8px) rotate(4deg);
+}
 }
 .occ-name {
   font-family: var(--font-display-family), serif;
@@ -1811,11 +1845,15 @@ html[data-lite] .shapes {
   font-style: normal;
   transition: translate 0.3s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .occ-card:hover .occ-meta i {
   translate: 6px 0;
 }
+}
+@media (hover: hover) and (pointer: fine) {
 [dir="rtl"] .occ-card:hover .occ-meta i {
   translate: -6px 0;
+}
 }
 
 /* Comment ça marche */
@@ -2103,9 +2141,11 @@ html[data-lite] .shapes {
     border-color 0.25s ease,
     color 0.25s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .tpl-chip:hover {
   border-color: var(--brass);
   color: var(--brass);
+}
 }
 .tpl-stage {
   position: relative;
@@ -2378,3 +2418,31 @@ html[data-lite] .shapes {
 }
 .tpl-input::placeholder { color: rgb(255 255 255 / 0.6); }
 .tpl-input:focus-visible { outline: 2px solid #f9dc8a; outline-offset: 2px; }
+
+/* ---------- Skill « Emil Kowalski » : courbes, tactile, mobile ----------
+   Courbes plus franches que les mots-clés CSS (jamais d'ease-in pour l'interface), retour au
+   toucher sans flash gris ni survol collé, champs à 16 px (pas de zoom d'iOS), pas de
+   rafraîchissement par tirage qui détourne le défilement, texte des boutons non sélectionnable. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+.btn,
+.inv-pill,
+button {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn {
+  transition-timing-function: var(--ease-out);
+}
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
