@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Packs } from "@/components/home/Sections";
-import { PhoneDemo } from "@/components/site/PhoneDemo";
+import { PersonalDemo } from "@/components/site/PersonalDemo";
 import { TemplateCard } from "@/components/site/TemplateCard";
 import { Link } from "@/i18n/navigation";
+import { SITE, waLink } from "@/config/site";
+import { DEMOS } from "@/invitation/demos";
 import { getCatalog } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +73,23 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
         <div className="tpl-stage space-y-2 md:sticky md:top-24">
           <span className="tpl-glow" aria-hidden="true" />
           <p className="relative text-center text-sm text-ink-soft">{t("demoHint")}</p>
-          <PhoneDemo src={demo} title={item.name[lang]} fullscreenLabel={c("fullscreen")} />
+          <PersonalDemo
+            src={demo}
+            title={item.name[lang]}
+            waHref={waLink(SITE.whatsapp)}
+            twoNames={Boolean(
+              DEMOS.find((d) => d.template.slug === item.slug)?.config.names.second,
+            )}
+            labels={{
+              title: t("tryTitle"),
+              first: t("tryFirst"),
+              second: t("trySecond"),
+              hint: t("tryHint"),
+              fullscreen: c("fullscreen"),
+              orderWa: t("orderWa"),
+              waMessage: t("waMessage", { name: item.name[lang], names: "{names}" }),
+            }}
+          />
         </div>
       </div>
 

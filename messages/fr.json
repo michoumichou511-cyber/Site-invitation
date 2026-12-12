@@ -403,6 +403,12 @@
     "packs": "Packs compatibles",
     "others": "Autres modèles",
     "demoHint": "Démo interactive : touchez le sceau.",
+    "tryTitle": "Essayez avec vos prénoms",
+    "tryFirst": "Premier prénom",
+    "trySecond": "Second prénom",
+    "tryHint": "L'aperçu se met à jour tout seul. Rien n'est enregistré.",
+    "orderWa": "Commander sur WhatsApp",
+    "waMessage": "Bonjour ! Je veux commander le modèle « {name} »{names}.",
     "events": "Pour : {events}"
   },
   "pricing": {

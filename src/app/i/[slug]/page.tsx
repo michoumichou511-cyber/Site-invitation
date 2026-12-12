@@ -16,5 +16,9 @@ export default async function InvitationPage({ params, searchParams }: PageProps
     code: null,
     lang: typeof sp.lang === "string" ? sp.lang : undefined,
     play: sp.play === "1",
+    names: [
+      typeof sp.n1 === "string" ? sp.n1 : undefined,
+      typeof sp.n2 === "string" ? sp.n2 : undefined,
+    ],
   });
 }

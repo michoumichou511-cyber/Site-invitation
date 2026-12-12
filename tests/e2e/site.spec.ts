@@ -67,3 +67,25 @@ test("version sans animation (reduced-motion) : tout le contenu reste lisible", 
   await expect(page.getByRole("heading", { name: "Quatre étapes, livré en 24 h" })).toBeVisible();
   await ctx.close();
 });
+
+test("aperçu avec vos prénoms : affichés sur la démo, jamais interprétés comme du HTML", async ({
+  page,
+  request,
+}) => {
+  const ok = await request.get("/i/demo-marbre-or?lang=fr&n1=Karim&n2=Lina");
+  const html = await ok.text();
+  expect(html).toContain("Karim");
+  expect(html).toContain("Lina");
+  const bad = await request.get(
+    "/i/demo-marbre-or?lang=fr&n1=" + encodeURIComponent("<img src=x onerror=alert(1)>"),
+  );
+  expect(await bad.text()).not.toContain("<img src=x");
+  // Pas de prénoms sur une vraie invitation : le paramètre est ignoré hors démos.
+  await page.goto("/fr/modeles/marbre-or");
+  await page.getByPlaceholder("Premier prénom").fill("Karim");
+  await expect(page.locator("iframe")).toHaveAttribute("src", /n1=Karim/, { timeout: 5000 });
+  await expect(page.getByRole("link", { name: "Commander sur WhatsApp" })).toHaveAttribute(
+    "href",
+    /wa\.me\/.*Karim/,
+  );
+});
