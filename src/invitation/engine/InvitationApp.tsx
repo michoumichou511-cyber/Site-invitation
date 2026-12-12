@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "./config";
 import { createConfetti } from "./confetti";
+import dynamic from "next/dynamic";
 import { Floaters } from "./Floaters";
 import { useDemoPlayback, type DemoControls } from "./demoPlay";
 import { translator, type Dicts } from "./i18n";
@@ -33,6 +34,8 @@ import { Hero } from "../sections/Hero";
 import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
+
+const Ornaments3D = dynamic(() => import("./Ornaments3D"), { ssr: false });
 
 const OPENERS = {
   envelope: Envelope,
@@ -75,6 +78,28 @@ export function InvitationApp({
     musicConfig !== "none",
     vm.theme,
   );
+  // Objets 3D Sculta en WebGL ; repli sur les formes CSS si WebGL manque, si « moins de
+  // mouvement » est demandé, ou si la fluidité passe sous 50 i/s (Ornaments3D.onLost).
+  const [glOk, setGlOk] = useState<boolean | null>(null);
+  const [glLost, setGlLost] = useState(false);
+  const markOpened = useCallback(() => {
+    setOpened(true);
+    try {
+      const c = document.createElement("canvas");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const g = (c.getContext("webgl2") ?? c.getContext("webgl")) as WebGLRenderingContext | null;
+      // Rendu logiciel (SwiftShader, llvmpipe, « Software ») : trop lent, on garde les formes CSS.
+      const info = g?.getExtension("WEBGL_debug_renderer_info");
+      const gpu = info && g ? String(g.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      const soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+      const ok = !reduce && Boolean(g) && !soft;
+      // La 3D démarre après l'animation d'ouverture : elle ne la ralentit jamais.
+      if (ok) window.setTimeout(() => setGlOk(true), 1800);
+      else setGlOk(false);
+    } catch {
+      setGlOk(false);
+    }
+  }, []);
   const main = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const confetti = useRef<ReturnType<typeof createConfetti> | null>(null);
@@ -202,7 +227,14 @@ export function InvitationApp({
       }
     >
       <div className="inv-pattern" style={{ backgroundImage: theme.pattern }} aria-hidden="true" />
-      {opened && !vm.preview && <Floaters slug={vm.theme} colors={theme.confetti} />}
+      {opened &&
+        !vm.preview &&
+        glOk !== null &&
+        (glOk && !glLost ? (
+          <Ornaments3D slug={vm.theme} colors={theme.confetti} onLost={() => setGlLost(true)} />
+        ) : (
+          <Floaters slug={vm.theme} colors={theme.confetti} />
+        ))}
       <canvas ref={canvas} className="inv-confetti" aria-hidden="true" />
       {vm.preview && (
         <div className="inv-watermark" aria-hidden="true">
@@ -245,7 +277,7 @@ export function InvitationApp({
         initials={vm.config.initials}
         greeting={vm.guest ? t("greeting", { name: vm.guest.name }) : ""}
         onOpen={onOpen}
-        onGone={() => setOpened(true)}
+        onGone={markOpened}
         demoRef={demo}
         {...openerExtra}
       />

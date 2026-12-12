@@ -2358,3 +2358,15 @@
     display: none;
   }
 }
+
+/* Objets 3D WebGL (Ornaments3D) : calque plein écran, transparent, sans interaction. */
+.inv-ornaments {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.inv-ornaments canvas {
+  width: 100% !important;
+  height: 100% !important;
+}

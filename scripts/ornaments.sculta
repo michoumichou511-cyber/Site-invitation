@@ -1,0 +1,38 @@
+star_pts = [((0.75 + 0.25 * cos(i * pi)) * cos(i * pi / 8), (0.75 + 0.25 * cos(i * pi)) * sin(i * pi / 8)) for i in range(16)]
+khatam = extrude2d(star_pts, 0, 0.22)
+  | bevel(top_rim, 0.04, segs=2)
+  | move(-5.0, 0, 0)
+  | mat("khatam", color=(0.95, 0.78, 0.35), metallic=0.95, roughness=0.22)
+
+crescent = cyl(1.0, 0.24, segs=64)
+  | cut(cyl(0.82, 0.5, segs=64), at=(0.38, 0, 0))
+  | bevel(top_rim, 0.03, segs=2)
+  | move(-2.5, 0, 0)
+  | mat("crescent", color=(0.95, 0.78, 0.35), metallic=0.95, roughness=0.2)
+
+pearl = sphere(0.5, segs=40)
+  | move(0, 0, 0)
+  | mat("pearl", color=(1.0, 0.97, 0.94), metallic=0.15, roughness=0.12)
+
+heart_pts = [((16 * sin(i * pi / 12) * sin(i * pi / 12) * sin(i * pi / 12)) / 17, (13 * cos(i * pi / 12) - 5 * cos(2 * i * pi / 12) - 2 * cos(3 * i * pi / 12) - cos(4 * i * pi / 12)) / 17) for i in range(24)]
+heart = extrude2d(heart_pts, 0, 0.3)
+  | bevel(top_rim, 0.05, segs=2)
+  | move(2.5, 0, 0)
+  | mat("heart", color=(1.0, 0.82, 0.86), metallic=0.25, roughness=0.18)
+
+petal = sphere(0.5, segs=32)
+  | scale(1.0, 0.55, 0.14)
+  | move(5.0, 0, 0)
+  | mat("petal", color=(1.0, 0.92, 0.92), metallic=0.0, roughness=0.45, double_sided=true)
+
+gem = revolve([(0, 0.55), (0.42, 0.12), (0.42, 0.0), (0, -0.55)], segs=8)
+  | move(7.5, 0, 0)
+  | mat("gem", color=(0.9, 0.95, 1.0), metallic=0.4, roughness=0.08)
+
+lantern = cone(0.3, 0.46, 0.85)
+  | add(cone(0.5, 0.3, 0.14), at=(0, 0, 0.5))
+  | add(cone(0.22, 0.04, 0.16), at=(0, 0, 0.62))
+  | add(torus(0.1, 0.02), at=(0, 0, 0.8))
+  | add(cyl(0.34, 0.05, segs=24), at=(0, 0, -0.45))
+  | move(10.0, 0, 0)
+  | mat("lantern", color=(0.98, 0.78, 0.38), metallic=0.8, roughness=0.3, emissive=(0.9, 0.55, 0.15))
