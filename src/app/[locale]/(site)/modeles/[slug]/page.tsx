@@ -77,9 +77,9 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
             src={demo}
             title={item.name[lang]}
             waHref={waLink(SITE.whatsapp)}
-            twoNames={Boolean(
-              DEMOS.find((d) => d.template.slug === item.slug)?.config.names.second,
-            )}
+            twoNames={
+              "second" in (DEMOS.find((d) => d.template.slug === item.slug)?.config.names ?? {})
+            }
             labels={{
               title: t("tryTitle"),
               first: t("tryFirst"),
