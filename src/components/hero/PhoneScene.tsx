@@ -6,7 +6,17 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useParts } from "../../invitation/openers/three-kit";
 import Props3D from "./Props3D";
+
+const PHONE_PARTS = [
+  "phone_frame",
+  "phone_glass",
+  "phone_back",
+  "phone_island",
+  "phone_island_b",
+  "phone_keys",
+];
 
 export type PhoneState = { ry: number; rx: number; y: number };
 
@@ -23,6 +33,7 @@ function Phone({
   version: number;
 }) {
   const group = useRef<THREE.Group>(null);
+  const parts = useParts("/models/phone.glb", PHONE_PARTS);
   const reduce = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const W = 1.25;
   const H = 2.62;
@@ -110,21 +121,68 @@ function Phone({
 
   return (
     <group ref={group}>
-      <mesh geometry={bodyGeo}>
-        <meshStandardMaterial color="#2B140A" metalness={0.7} roughness={0.3} />
-      </mesh>
+      {parts ? (
+        <>
+          {/* Châssis en titane, verre avant et arrière, îlots, boutons : modèle Sculta
+              (scripts/phone.sculta → public/models/phone.glb). */}
+          <mesh geometry={parts.phone_frame}>
+            <meshStandardMaterial
+              color="#b8a98e"
+              metalness={1}
+              roughness={0.24}
+              envMapIntensity={1.4}
+            />
+          </mesh>
+          <mesh geometry={parts.phone_keys}>
+            <meshStandardMaterial
+              color="#a69884"
+              metalness={1}
+              roughness={0.3}
+              envMapIntensity={1.2}
+            />
+          </mesh>
+          <mesh geometry={parts.phone_glass}>
+            <meshStandardMaterial
+              color="#05070c"
+              metalness={0.3}
+              roughness={0.06}
+              envMapIntensity={1.6}
+            />
+          </mesh>
+          <mesh geometry={parts.phone_back}>
+            <meshStandardMaterial
+              color="#05070c"
+              metalness={0.3}
+              roughness={0.06}
+              envMapIntensity={1.6}
+            />
+          </mesh>
+          <mesh geometry={parts.phone_island}>
+            <meshBasicMaterial color="#000" />
+          </mesh>
+          <mesh geometry={parts.phone_island_b}>
+            <meshBasicMaterial color="#000" />
+          </mesh>
+        </>
+      ) : (
+        <mesh geometry={bodyGeo}>
+          <meshStandardMaterial color="#2B140A" metalness={0.7} roughness={0.3} />
+        </mesh>
+      )}
       {/* Écran des deux côtés : pendant le tour complet, le dos montre le modèle suivant
           au lieu d'une plaque noire (sinon le téléphone semble disparaître). */}
       {[1, -1].map((side) => (
         <group key={side} rotation={[0, side === 1 ? 0 : Math.PI, 0]}>
-          <mesh position={[0, 0, D / 2 + 0.032]}>
+          <mesh position={[0, 0, parts ? 0.0675 : D / 2 + 0.032]}>
             <planeGeometry args={[W - 0.1, H - 0.1]} />
             <meshBasicMaterial map={screenMap} alphaMap={alpha} transparent toneMapped={false} />
           </mesh>
-          <mesh position={[0, H / 2 - 0.13, D / 2 + 0.034]}>
-            <planeGeometry args={[0.32, 0.07]} />
-            <meshBasicMaterial color="#0b0f14" />
-          </mesh>
+          {!parts && (
+            <mesh position={[0, H / 2 - 0.13, D / 2 + 0.034]}>
+              <planeGeometry args={[0.32, 0.07]} />
+              <meshBasicMaterial color="#0b0f14" />
+            </mesh>
+          )}
         </group>
       ))}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.62, 0]} scale={[1.1, 0.35, 1]}>

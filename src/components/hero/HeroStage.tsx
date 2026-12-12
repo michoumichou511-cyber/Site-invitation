@@ -383,7 +383,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
                 key={chip.k}
                 style={order(i)}
                 data-on={mode === "3d" && chip.icon === STEP_ICON[step] ? "1" : undefined}
-                className={`chip-in ${mode === "3d" ? "" : "chip-auto"} absolute z-10 flex items-center gap-2.5 rounded-card border border-[var(--hairline)] bg-paper px-3 py-2 text-xs leading-tight shadow-float md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]} ${i > 1 ? "max-sm:hidden" : ""}`}
+                className={`chip-in ${mode === "3d" ? "" : "chip-auto"} glass-chip absolute z-10 flex items-center gap-2.5 rounded-card px-3 py-2 text-xs leading-tight md:px-3.5 md:py-2.5 md:text-sm ${POSITIONS[i]} ${i > 1 ? "max-sm:hidden" : ""}`}
               >
                 <span className="chip-ico grid size-7 flex-none place-items-center rounded-[10px] bg-sea-light/40 text-sea md:size-8">
                   <svg

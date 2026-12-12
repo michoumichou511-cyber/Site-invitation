@@ -264,48 +264,48 @@ body {
       0 10px 22px -10px rgb(4 85 136 / 0.75);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn-primary:hover {
-    background-color: var(--sea-deep);
+    .btn-primary:hover {
+      background-color: var(--sea-deep);
+    }
   }
-}
   .btn-ghost {
     color: var(--sea);
     box-shadow: inset 0 0 0 1.5px var(--sea);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn-ghost:hover {
-    background-color: rgb(4 85 136 / 0.08);
+    .btn-ghost:hover {
+      background-color: rgb(4 85 136 / 0.08);
+    }
   }
-}
   .btn-gold {
     background-color: var(--brass);
     color: var(--night);
     box-shadow: 0 10px 22px -10px rgb(215 192 153 / 0.55);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn-gold:hover {
-    background-color: var(--brass-light);
+    .btn-gold:hover {
+      background-color: var(--brass-light);
+    }
   }
-}
   .btn-light {
     background-color: var(--paper);
     color: var(--sea-deep);
     box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn-light:hover {
-    background-color: #fff;
+    .btn-light:hover {
+      background-color: #fff;
+    }
   }
-}
   .btn-line-night {
     color: #fff;
     box-shadow: inset 0 0 0 1.5px var(--hairline-night);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn-line-night:hover {
-    background-color: rgb(255 255 255 / 0.08);
+    .btn-line-night:hover {
+      background-color: rgb(255 255 255 / 0.08);
+    }
   }
-}
 
   /* Lien de navigation : filet laiton qui se dessine au survol. */
   .nav-link {
@@ -324,15 +324,15 @@ body {
     transition: scale 0.25s ease;
   }
   @media (hover: hover) and (pointer: fine) {
-.nav-link:hover {
-    color: var(--cedar);
+    .nav-link:hover {
+      color: var(--cedar);
+    }
   }
-}
   @media (hover: hover) and (pointer: fine) {
-.nav-link:hover::after {
-    scale: 1 1;
+    .nav-link:hover::after {
+      scale: 1 1;
+    }
   }
-}
 }
 
 /* ---------------------------------------------------------------------------
@@ -590,30 +590,30 @@ html[data-lite] .shapes {
       0 12px 30px -10px rgb(244 163 180 / 0.6);
   }
   @media (hover: hover) and (pointer: fine) {
-:root:has(.aurora-page) :is(.btn-primary, .btn-gold):hover {
-    background-color: transparent;
-    filter: brightness(1.07) saturate(1.1);
+    :root:has(.aurora-page) :is(.btn-primary, .btn-gold):hover {
+      background-color: transparent;
+      filter: brightness(1.07) saturate(1.1);
+    }
   }
-}
   :root:has(.aurora-page) .btn-ghost {
     color: #fff;
     background-color: rgb(255 255 255 / 0.08);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   }
   @media (hover: hover) and (pointer: fine) {
-:root:has(.aurora-page) .btn-ghost:hover {
-    background-color: rgb(255 255 255 / 0.16);
+    :root:has(.aurora-page) .btn-ghost:hover {
+      background-color: rgb(255 255 255 / 0.16);
+    }
   }
-}
   :root:has(.aurora-page) .btn-light {
     background-color: #fff;
     color: #1b1340;
   }
   @media (hover: hover) and (pointer: fine) {
-:root:has(.aurora-page) .btn-light:hover {
-    background-color: #f1ecff;
+    :root:has(.aurora-page) .btn-light:hover {
+      background-color: #f1ecff;
+    }
   }
-}
 }
 
 /* Boutons dégradés or → rose. Hors couche, car le reflet .sheen (hors couche aussi) définit
@@ -1202,10 +1202,10 @@ html[data-lite] .shapes {
       color 0.2s ease;
   }
   @media (hover: hover) and (pointer: fine) {
-#contenu :is(a, button):is(.rounded-full, .btn):hover {
-    translate: 0 -2px;
+    #contenu :is(a, button):is(.rounded-full, .btn):hover {
+      translate: 0 -2px;
+    }
   }
-}
   #contenu :is(a, button):is(.rounded-full, .btn):active {
     scale: 0.96;
   }
@@ -1743,12 +1743,12 @@ html[data-lite] .shapes {
     border-color 0.35s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-.occ-card:hover,
-.feat-card:hover,
-.abt-card:hover {
-  translate: 0 -6px;
-  border-color: rgb(242 207 132 / 0.6);
-}
+  .occ-card:hover,
+  .feat-card:hover,
+  .abt-card:hover {
+    translate: 0 -6px;
+    border-color: rgb(242 207 132 / 0.6);
+  }
 }
 
 /* Occasions */
@@ -1798,29 +1798,29 @@ html[data-lite] .shapes {
   rotate: 10deg;
 }
 @media (hover: hover) and (pointer: fine) {
-.occ-card:hover .occ-fan-0 {
-  transform: translateX(-8px) rotate(-4deg);
-}
-}
-@media (hover: hover) and (pointer: fine) {
-.occ-card:hover .occ-fan-1 {
-  transform: translateY(-8px);
-}
+  .occ-card:hover .occ-fan-0 {
+    transform: translateX(-8px) rotate(-4deg);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
-.occ-card:hover .occ-fan-2 {
-  transform: translateX(8px) rotate(4deg);
-}
-}
-@media (hover: hover) and (pointer: fine) {
-[dir="rtl"] .occ-card:hover .occ-fan-0 {
-  transform: translateX(8px) rotate(-4deg);
-}
+  .occ-card:hover .occ-fan-1 {
+    transform: translateY(-8px);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
-[dir="rtl"] .occ-card:hover .occ-fan-2 {
-  transform: translateX(-8px) rotate(4deg);
+  .occ-card:hover .occ-fan-2 {
+    transform: translateX(8px) rotate(4deg);
+  }
 }
+@media (hover: hover) and (pointer: fine) {
+  [dir="rtl"] .occ-card:hover .occ-fan-0 {
+    transform: translateX(8px) rotate(-4deg);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [dir="rtl"] .occ-card:hover .occ-fan-2 {
+    transform: translateX(-8px) rotate(4deg);
+  }
 }
 .occ-name {
   font-family: var(--font-display-family), serif;
@@ -1846,14 +1846,14 @@ html[data-lite] .shapes {
   transition: translate 0.3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-.occ-card:hover .occ-meta i {
-  translate: 6px 0;
-}
+  .occ-card:hover .occ-meta i {
+    translate: 6px 0;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
-[dir="rtl"] .occ-card:hover .occ-meta i {
-  translate: -6px 0;
-}
+  [dir="rtl"] .occ-card:hover .occ-meta i {
+    translate: -6px 0;
+  }
 }
 
 /* Comment ça marche */
@@ -2142,10 +2142,10 @@ html[data-lite] .shapes {
     color 0.25s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-.tpl-chip:hover {
-  border-color: var(--brass);
-  color: var(--brass);
-}
+  .tpl-chip:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
 }
 .tpl-stage {
   position: relative;
@@ -2343,24 +2343,73 @@ html[data-lite] .shapes {
 }
 
 /* Bande 3D de l'accueil (étoile dorée) : la scène WebGL n'existe que sur ordinateur. */
-.gem { position: relative; display: grid; justify-items: center; gap: 1rem; padding: 2rem 1rem 4rem; overflow: hidden; }
-.gem-stage { position: relative; width: 100%; height: 22rem; }
-.gem-stage canvas { width: 100% !important; height: 100% !important; }
-.gem-fallback { position: absolute; inset: 0; margin: auto; height: 80%; color: #d7c099; opacity: .55; }
-.gem-text { max-width: 34rem; text-align: center; }
-.gem-text p { margin-top: .75rem; color: rgb(255 255 255 / .8); }
+.gem {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 2rem 1rem 4rem;
+  overflow: hidden;
+}
+.gem-stage {
+  position: relative;
+  width: 100%;
+  height: 22rem;
+}
+.gem-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.gem-fallback {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 80%;
+  color: #d7c099;
+  opacity: 0.55;
+}
+.gem-text {
+  max-width: 34rem;
+  text-align: center;
+}
+.gem-text p {
+  margin-top: 0.75rem;
+  color: rgb(255 255 255 / 0.8);
+}
 
 /* Pastilles du héro : celle de l'accessoire 3D en avant s'allume ; sans 3D (téléphone), l'icône
    de chaque pastille pulse à tour de rôle (transform seulement, 9 s). */
-.chip-ico { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background-color .3s; }
-.chip-in[data-on="1"] { box-shadow: 0 0 0 1px var(--coral), 0 10px 30px -8px rgb(255 120 140 / .55); }
-.chip-in[data-on="1"] .chip-ico { transform: scale(1.3); background-color: var(--coral); color: #2b140a; }
+.chip-ico {
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.3s;
+}
+.chip-in[data-on="1"] {
+  box-shadow:
+    0 0 0 1px var(--coral),
+    0 10px 30px -8px rgb(255 120 140 / 0.55);
+}
+.chip-in[data-on="1"] .chip-ico {
+  transform: scale(1.3);
+  background-color: var(--coral);
+  color: #2b140a;
+}
 @keyframes chipIco {
-  0%, 12%, 100% { transform: scale(1); }
-  4%, 8% { transform: scale(1.28); }
+  0%,
+  12%,
+  100% {
+    transform: scale(1);
+  }
+  4%,
+  8% {
+    transform: scale(1.28);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chip-auto .chip-ico { animation: chipIco 9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 2.2s); }
+  .chip-auto .chip-ico {
+    animation: chipIco 9s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 2.2s);
+  }
 }
 
 /* ---------- Boutons en relief (3D, CSS seul) ----------
@@ -2384,11 +2433,24 @@ html[data-lite] .shapes {
     0 var(--btn-depth) 0 var(--edge),
     0 calc(var(--btn-depth) + 8px) 18px -6px rgb(0 0 0 / 0.45);
 }
-.btn-gold { --edge: #a88a52; }
-.btn-light { --edge: #cfc6b4; }
-.btn-wa { --edge: #0e7a4a; background: linear-gradient(#35e08d, #18b86b); color: #06281a; font-weight: 800; }
-:root:has(.aurora-page) :is(.btn-primary, .btn-gold) { --edge: #c4788b; }
-:root:has(.aurora-page) .btn-light { --edge: #b9b0d4; }
+.btn-gold {
+  --edge: #a88a52;
+}
+.btn-light {
+  --edge: #cfc6b4;
+}
+.btn-wa {
+  --edge: #0e7a4a;
+  background: linear-gradient(#35e08d, #18b86b);
+  color: #06281a;
+  font-weight: 800;
+}
+:root:has(.aurora-page) :is(.btn-primary, .btn-gold) {
+  --edge: #c4788b;
+}
+:root:has(.aurora-page) .btn-light {
+  --edge: #b9b0d4;
+}
 :root:has(.aurora-page) .btn-ghost {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
@@ -2406,18 +2468,38 @@ html[data-lite] .shapes {
     0 2px 6px -2px rgb(0 0 0 / 0.4);
 }
 @media (hover: hover) {
-  #contenu .btn:hover { translate: 0 -2px; }
+  #contenu .btn:hover {
+    translate: 0 -2px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn:active { translate: 0 var(--btn-depth); }
+  .btn:active {
+    translate: 0 var(--btn-depth);
+  }
 }
-.tpl-try { display: grid; gap: .6rem; border: 0; padding: 0; }
+.tpl-try {
+  display: grid;
+  gap: 0.6rem;
+  border: 0;
+  padding: 0;
+}
 .tpl-input {
-  width: 100%; min-height: 48px; border-radius: 14px; padding-inline: 1rem; font-size: 1rem;
-  color: #fff; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  padding-inline: 1rem;
+  font-size: 1rem;
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
 }
-.tpl-input::placeholder { color: rgb(255 255 255 / 0.6); }
-.tpl-input:focus-visible { outline: 2px solid #f9dc8a; outline-offset: 2px; }
+.tpl-input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+.tpl-input:focus-visible {
+  outline: 2px solid #f9dc8a;
+  outline-offset: 2px;
+}
 
 /* ---------- Skill « Emil Kowalski » : courbes, tactile, mobile ----------
    Courbes plus franches que les mots-clés CSS (jamais d'ease-in pour l'interface), retour au
@@ -2489,4 +2571,62 @@ time,
 table,
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Verre (glassmorphism) : pastilles du héro, cartes et blocs de la vitrine ----------
+   Fond translucide flouté, filet clair en haut (reflet), ombre portée douce ; un reflet balaie
+   la carte quand elle traverse l'écran au défilement (animation-timeline : view(), sans
+   JavaScript ; ignoré par les navigateurs qui ne le gèrent pas). Flou limité à 14 px. */
+.glass-chip,
+:root:has(.aurora-page) .occ-card {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.04) 60%);
+  background-color: rgb(14 20 48 / 0.42);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 18px 40px -18px rgb(0 0 0 / 0.65);
+}
+:root:has(.aurora-page) .occ-card {
+  position: relative;
+}
+.glass-chip {
+  color: #fff;
+}
+.glass-chip[data-on="1"] {
+  background-color: rgb(255 130 150 / 0.2);
+  border-color: rgb(255 170 185 / 0.6);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-chip::after,
+    :root:has(.aurora-page) .occ-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        transparent 32%,
+        rgb(255 255 255 / 0.26) 48%,
+        transparent 64%
+      );
+      background-size: 260% 100%;
+      background-position: 140% 0;
+      animation: glass-sweep linear both;
+      animation-timeline: view();
+      animation-range: entry 10% exit 70%;
+    }
+  }
+}
+@keyframes glass-sweep {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
 }
