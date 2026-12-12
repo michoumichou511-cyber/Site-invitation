@@ -39,6 +39,14 @@ import { schema as marbreSchema } from "./marbre-or/schema";
 import { marbreOrTheme } from "./marbre-or/theme";
 import { schema as jardinSchema } from "./jardin-andalou/schema";
 import { jardinAndalouTheme } from "./jardin-andalou/theme";
+import { schema as rosePoudreeSchema } from "./rose-poudree/schema";
+import { rosePoudreeTheme } from "./rose-poudree/theme";
+import { schema as noirGalaSchema } from "./noir-gala/schema";
+import { noirGalaTheme } from "./noir-gala/theme";
+import { schema as mentheEucalyptusSchema } from "./menthe-eucalyptus/schema";
+import { mentheEucalyptusTheme } from "./menthe-eucalyptus/theme";
+import { schema as safranMarigoldSchema } from "./safran-marigold/schema";
+import { safranMarigoldTheme } from "./safran-marigold/theme";
 import { schema as popSchema } from "./pop-diplome/schema";
 import { popDiplomeTheme } from "./pop-diplome/theme";
 
@@ -79,6 +87,10 @@ export const THEMES: Record<string, ThemeEntry> = {
   "emeraude-arche": { theme: emeraudeArcheTheme, schema: emeraudeArcheSchema },
   "lin-champetre": { theme: linChampetreTheme, schema: linChampetreSchema },
   "nuit-celeste": { theme: nuitCelesteTheme, schema: nuitCelesteSchema },
+  "rose-poudree": { theme: rosePoudreeTheme, schema: rosePoudreeSchema },
+  "noir-gala": { theme: noirGalaTheme, schema: noirGalaSchema },
+  "menthe-eucalyptus": { theme: mentheEucalyptusTheme, schema: mentheEucalyptusSchema },
+  "safran-marigold": { theme: safranMarigoldTheme, schema: safranMarigoldSchema },
 };
 
 export function getThemeEntry(slug: string): ThemeEntry | null {
