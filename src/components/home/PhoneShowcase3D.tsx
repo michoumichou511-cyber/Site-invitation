@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { bake, useGuard } from "../../invitation/openers/three-kit";
 
 /**
@@ -50,9 +51,14 @@ function sample(p: number): Key {
 }
 
 /** Environnement de studio : bandes lumineuses (blanche, violette, chaude) sur fond sombre. */
-function studio(gl: THREE.WebGLRenderer) {
+function studio(gl: THREE.WebGLRenderer, hdr?: THREE.Texture) {
   const sc = new THREE.Scene();
-  sc.background = new THREE.Color("#050510");
+  if (hdr) {
+    // Vrai HDRI de studio (Poly Haven, CC0) : reflets d'un studio photo sur le titane et le verre.
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    sc.background = hdr;
+    sc.backgroundIntensity = 0.7;
+  } else sc.background = new THREE.Color("#050510");
   const strip = (w: number, h: number, color: string, k: number, pos: [number, number, number]) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
@@ -119,9 +125,18 @@ function Rig({
     );
   }, [screens]);
   useEffect(() => {
-    const env = studio(gl);
+    let env = studio(gl);
     scene.environment = env;
     let dead = false;
+    // Le HDRI se charge en arrière-plan : l'environnement procédural sert d'ici là.
+    new RGBELoader().load("/hdr/studio.hdr", (hdr) => {
+      if (dead) return;
+      const next = studio(gl, hdr);
+      scene.environment = next;
+      env.dispose();
+      env = next;
+      hdr.dispose();
+    });
     new GLTFLoader().load("/models/iphone.glb", (gltf) => {
       if (dead) return;
       const out: Record<string, THREE.BufferGeometry> = {};
