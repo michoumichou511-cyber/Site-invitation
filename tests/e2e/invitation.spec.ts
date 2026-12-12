@@ -8,7 +8,7 @@ test.describe("invitation démo Karakou", () => {
     await page.goto("/i/demo-karakou");
     await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
     await page.getByRole("button", { name: OPEN }).click();
-    await expect(page.locator(".env-intro")).toBeHidden({ timeout: 5000 });
+    await expect(page.locator(".env-intro")).toBeHidden({ timeout: 9000 });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Amine");
     await expect(page.getByText(/Hégire/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Couper le son" })).toBeVisible();
@@ -86,7 +86,7 @@ test.describe("mode lecture démo (?play=1)", () => {
     await page.waitForFunction(() => (window as { lReady?: boolean }).lReady === true);
     const send = (cmd: object) => page.evaluate((c) => window.postMessage(c, location.origin), cmd);
     await send({ type: "louloua:open" });
-    await expect(page.locator(".env-intro")).toBeHidden({ timeout: 5000 });
+    await expect(page.locator(".env-intro")).toBeHidden({ timeout: 9000 });
     await send({ type: "louloua:rsvp", seats: 3 });
     await expect(page.getByText("Votre présence (3 personnes) est bien notée.")).toBeVisible();
     expect(posts).toEqual([]);

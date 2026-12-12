@@ -1,0 +1,12 @@
+env_back = box(3.0, 2.0, 0.08)
+  | mat("env_back", color=(1, 1, 1), metallic=0.0, roughness=0.78)
+
+env_card = box(2.7, 1.7, 0.03)
+  | move(0, 0.06, 0.07)
+  | mat("env_card", color=(1, 1, 1), metallic=0.0, roughness=0.85)
+
+env_pocket = extrude2d([(-1.5, -1.0), (1.5, -1.0), (1.5, 1.0), (0.0, -0.08), (-1.5, 1.0)], 0.09, 0.14)
+  | mat("env_pocket", color=(1, 1, 1), metallic=0.0, roughness=0.78)
+
+env_flap = extrude2d([(-1.5, 1.0), (1.5, 1.0), (0.0, -0.12)], 0.145, 0.185)
+  | mat("env_flap", color=(1, 1, 1), metallic=0.0, roughness=0.74)

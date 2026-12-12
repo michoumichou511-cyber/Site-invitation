@@ -1,14 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
+import { use3d } from "./use3d";
 import { useOpener, type OpenerProps } from "./useOpener";
+
+const Gift3D = dynamic(() => import("./Gift3D"), { ssr: false });
 
 const BALLOONS = ["#DB7456", "#045588", "#A8C7DE", "#F2B8A8", "#4F8DBB"];
 
 /** Ouverture « Cadeau » (anniversaire) : le couvercle saute, les ballons montent. */
 export function Gift(props: OpenerProps) {
   const { t, cardText, greeting } = props;
-  const { open, gone, trigger, swipe } = useOpener(props, 2000);
+  const gl = use3d();
+  const { open, gone, trigger, swipe } = useOpener(props, gl.shown ? 3000 : 2000);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus({ preventScroll: true }), []);
   return (
@@ -19,7 +24,10 @@ export function Gift(props: OpenerProps) {
       {...swipe}
     >
       <p className="env-greet">{greeting}</p>
-      <div className={`gift ${open ? "is-open" : ""}`}>
+      <div className={`gift ${open ? "is-open" : ""} ${gl.shown ? "g3d" : ""}`}>
+        {gl.active && (
+          <Gift3D open={open} cardText={cardText} onReady={gl.onReady} onLost={gl.onLost} />
+        )}
         {open && (
           <div className="gift-balloons" aria-hidden="true">
             {BALLOONS.map((c, i) => (

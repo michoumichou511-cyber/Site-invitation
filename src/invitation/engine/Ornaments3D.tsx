@@ -120,11 +120,11 @@ function Rain({ slug, colors, onLost }: { slug: string; colors: string[]; onLost
     const f = frames.current;
     if (!f.done) {
       f.n++;
-      if (f.n > 12) {
+      if (f.n > 30) {
         f.sum += dt;
-        if (f.n >= 36) {
+        if (f.n >= 70) {
           f.done = true;
-          if (f.sum / 24 > 1 / 48) onLost();
+          if (f.sum / 40 > 1 / 40) onLost();
         }
       }
     }

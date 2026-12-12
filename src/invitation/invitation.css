@@ -2370,3 +2370,44 @@
   width: 100% !important;
   height: 100% !important;
 }
+
+/* ---------- Enveloppe 3D (Envelope3D) : le canvas déborde pour laisser monter la carte ---------- */
+.env3d-canvas {
+  position: absolute;
+  inset: -55% -22% -45% -22%;
+  z-index: 4;
+  pointer-events: none;
+}
+.env3d-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+/* Quand la 3D est prête, on cache l'enveloppe CSS (le bouton du sceau reste cliquable). */
+.env.env3d > :not(.env3d-canvas):not(.env-seal) {
+  opacity: 0;
+  transition: none;
+}
+.env.env3d .env-seal img {
+  opacity: 0;
+}
+
+/* Cadeau et portes 3D : le canvas remplace le dessin CSS, le bouton reste cliquable. */
+.gift3d-canvas {
+  inset: -60% -45% -25% -45%;
+}
+.doors3d-canvas {
+  inset: 0;
+}
+.gift.g3d > :not(.env3d-canvas):not(.gift-box) {
+  opacity: 0;
+}
+.gift.g3d .gift-box > * {
+  opacity: 0;
+}
+.doors.d3d > :not(.env3d-canvas):not(.doors-knocker) {
+  opacity: 0;
+  transition: none;
+}
+.doors.d3d .doors-knocker > * {
+  opacity: 0;
+}

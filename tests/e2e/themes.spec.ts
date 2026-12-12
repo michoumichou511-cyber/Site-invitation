@@ -41,7 +41,7 @@ for (const slug of THEMES) {
       await expect(page.locator(".inv")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
       await page.getByRole("button", { name: OPEN }).click();
       // L'écran d'ouverture disparaît vraiment (il ne doit plus couvrir l'invitation).
-      await expect(page.locator(".env-intro")).toBeHidden({ timeout: 5000 });
+      await expect(page.locator(".env-intro")).toBeHidden({ timeout: 9000 });
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("timer")).toBeVisible();
       await expect(page.locator("#rsvp form")).toBeAttached();

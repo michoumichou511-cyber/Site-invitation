@@ -1,8 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { DemoRef } from "../engine/demoPlay";
 import type { T } from "../engine/i18n";
+import { use3d } from "./use3d";
+
+const Envelope3D = dynamic(() => import("./Envelope3D"), { ssr: false });
 
 /**
  * Ouverture « Enveloppe » : sceau de cire aux initiales du couple, rabat qui
@@ -26,6 +30,7 @@ export function Envelope({
   onGone: () => void;
   demoRef?: DemoRef;
 }) {
+  const gl = use3d();
   const [open, setOpen] = useState(false);
   const [gone, setGone] = useState(false);
   const startY = useRef<number | null>(null);
@@ -46,7 +51,7 @@ export function Envelope({
         setGone(true);
         onGone();
       },
-      reduce ? 0 : 1700,
+      reduce ? 0 : gl.shown ? 2500 : 1700,
     );
   };
 
@@ -67,7 +72,20 @@ export function Envelope({
     >
       <p className="env-greet">{greeting}</p>
       <div className="env-stage">
-        <div className={`env ${open ? "is-open" : ""}`} onClick={trigger}>
+        <div
+          className={`env ${open ? "is-open" : ""} ${gl.shown ? "env3d" : ""}`}
+          onClick={trigger}
+        >
+          {gl.active && (
+            <Envelope3D
+              open={open}
+              cardText={cardText}
+              initials={initials}
+              scheme="paper"
+              onReady={gl.onReady}
+              onLost={gl.onLost}
+            />
+          )}
           <div className="env-back env-paper" />
           <div className="env-card env-paper">
             <span>{cardText}</span>

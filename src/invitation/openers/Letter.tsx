@@ -1,7 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
+import { use3d } from "./use3d";
 import { useOpener, type OpenerProps } from "./useOpener";
+
+const Envelope3D = dynamic(() => import("./Envelope3D"), { ssr: false });
 
 /** Pointe de dentelle le long du rabat : une perle tous les 1/14 de chaque côté du V. */
 const LACE = Array.from({ length: 15 }, (_, i) => i / 14).flatMap((p) => [
@@ -24,7 +28,13 @@ export function Letter({
   tone = "love",
 }: OpenerProps) {
   const base = `/themes/${art}`;
-  const { open, gone, trigger, swipe } = useOpener({ onOpen, onGone, demoRef });
+  // Enveloppe 3D Sculta en WebGL ; repli sur l'enveloppe CSS si WebGL manque, en rendu logiciel,
+  // en « moins de mouvement », ou si la fluidité passe sous 45 i/s.
+  const gl = use3d();
+  const { open, gone, trigger, swipe } = useOpener(
+    { onOpen, onGone, demoRef },
+    gl.shown ? 2500 : 1700,
+  );
   const seal = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -44,7 +54,19 @@ export function Letter({
         <p className="letter-names">{cardText}</p>
       </div>
       <div className="env-stage">
-        <div className={`env ${open ? "is-open" : ""}`} onClick={trigger}>
+        <div
+          className={`env ${open ? "is-open" : ""} ${gl.shown ? "env3d" : ""}`}
+          onClick={trigger}
+        >
+          {gl.active && (
+            <Envelope3D
+              open={open}
+              cardText={cardText}
+              art={art}
+              onReady={gl.onReady}
+              onLost={gl.onLost}
+            />
+          )}
           <div className="env-back env-paper" />
           <div className="env-card env-paper">
             <span>{cardText}</span>
