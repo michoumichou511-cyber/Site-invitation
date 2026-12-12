@@ -33,6 +33,14 @@ import { lettreArumsTheme } from "./lettre-arums/theme";
 import { karakouTheme } from "./karakou/theme";
 import { schema as zelligeSchema } from "./zellige-tlemcen/schema";
 import { zelligeTheme } from "./zellige-tlemcen/theme";
+import { schema as henneSchema } from "./henne-safran/schema";
+import { henneSafranTheme } from "./henne-safran/theme";
+import { schema as marbreSchema } from "./marbre-or/schema";
+import { marbreOrTheme } from "./marbre-or/theme";
+import { schema as jardinSchema } from "./jardin-andalou/schema";
+import { jardinAndalouTheme } from "./jardin-andalou/theme";
+import { schema as popSchema } from "./pop-diplome/schema";
+import { popDiplomeTheme } from "./pop-diplome/theme";
 
 type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknown> };
 
@@ -54,6 +62,10 @@ export const THEMES: Record<string, ThemeEntry> = {
   "bijoux-kabyles": { theme: kabyleTheme, schema: kabyleSchema },
   ciel: { theme: cielTheme, schema: cielSchema },
   "baie-alger": { theme: baieTheme, schema: baieSchema },
+  "henne-safran": { theme: henneSafranTheme, schema: henneSchema },
+  "marbre-or": { theme: marbreOrTheme, schema: marbreSchema },
+  "jardin-andalou": { theme: jardinAndalouTheme, schema: jardinSchema },
+  "pop-diplome": { theme: popDiplomeTheme, schema: popSchema },
 };
 
 export function getThemeEntry(slug: string): ThemeEntry | null {
