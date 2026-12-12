@@ -1,40 +1,106 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { use3d } from "../../invitation/openers/use3d";
+import { ShowcaseFrames } from "./ShowcaseFrames";
+
+/** Nombre d'images des séquences pré-calculées (public/showcase/d-XX.webp et m-XX.webp). */
+const FRAMES_D = 72;
+const FRAMES_M = 60;
+/** Fin de chaque étape (part du défilement) : héro, cadeau, détails, fête, WhatsApp. */
+const STEPS = [0.13, 0.34, 0.58, 0.8];
 
 const PhoneShowcase3D = dynamic(() => import("./PhoneShowcase3D"), { ssr: false });
 
 type Chapter = { title: string; text: string };
+type Chip = { k: string; v: string; icon: "check" | "pin" | "music" | "clock" };
+export type ShowcaseHero = {
+  eyebrow: string;
+  pre: string;
+  words: string[];
+  lead: string;
+  cta: string;
+  ctaHref: string;
+  how: string;
+  howHref: string;
+};
+
+const ICONS = {
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  pin: (
+    <>
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18V6l10-2v12" />
+      <circle cx="7" cy="18" r="2.4" />
+      <circle cx="17" cy="16" r="2.4" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9v4l2.5 2M9.5 3h5" />
+    </>
+  ),
+};
+
+/** Où chaque pastille de verre apparaît (index = étape : 0 héro … 4 WhatsApp) et sa place. */
+const CHIP_PLAN: { icon: Chip["icon"]; on: number[]; style: React.CSSProperties }[] = [
+  { icon: "check", on: [0, 3, 4], style: { top: "20%", insetInlineEnd: "5%" } },
+  { icon: "pin", on: [0, 2], style: { top: "62%", insetInlineEnd: "3%" } },
+  { icon: "music", on: [0, 1], style: { top: "28%", insetInlineStart: "46%" } },
+  { icon: "clock", on: [0, 2, 4], style: { top: "74%", insetInlineStart: "44%" } },
+];
+
+const subscribeNarrow = (cb: () => void) => {
+  addEventListener("resize", cb);
+  return () => removeEventListener("resize", cb);
+};
 
 /**
- * « Défile, le téléphone tourne » : section épinglée (position: sticky, pas de pin GSAP) où un
- * iPhone 3D réaliste (Sculta + WebGL) suit le défilement et le texte change à chaque étape.
- * Sans WebGL, en rendu logiciel, en « moins de mouvement » ou sous 40 i/s : un téléphone plat
- * et les quatre textes en liste, lisibles sans animation.
+ * Ouverture de la page d'accueil : section épinglée (position: sticky, pas de pin GSAP) où un
+ * iPhone réaliste (Sculta + WebGL) tourne au défilement pendant que le texte, les boutons et les
+ * pastilles de verre changent d'étape : héro, cadeau, détails, fête, WhatsApp.
+ * Téléphone (< 768 px), navigateur sans WebGL, rendu logiciel ou 3D trop lente : la même
+ * animation en séquence d'images pré-calculées (ShowcaseFrames), fluide partout.
+ * « Moins de mouvement » : plus d'épinglage, tout se lit en liste.
  */
 export function PhoneShowcase({
+  hero,
   chapters,
+  chips,
   screens,
   label,
   rtl,
 }: {
+  hero: ShowcaseHero;
   chapters: Chapter[];
+  chips: Chip[];
   screens: string[];
   label: string;
   rtl: boolean;
 }) {
   const gl = use3d();
+  const narrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => innerWidth < 768,
+    () => false,
+  );
   const wrap = useRef<HTMLElement>(null);
   const progress = useRef(0);
-  const [chapter, setChapter] = useState(0);
+  const [step, setStep] = useState(0);
+  const [word, setWord] = useState(0);
   const [inView, setInView] = useState(false);
-  // Three.js ne se charge que lorsque la section approche (un écran avant sur ordinateur, à
-  // l'écran seulement sur téléphone) : l'accueil reste léger et sans WebGL à l'ouverture.
+  // Three.js ne se charge que lorsque la section est à l'écran (c'est la première de la page).
   const [near, setNear] = useState(false);
-  const [narrow, setNarrow] = useState(false);
-  const mode3d = gl.active;
+  // __cap3d : outil interne (scripts de capture des séquences d'images), jamais défini en ligne.
+  const cap = typeof window !== "undefined" && "__cap3d" in window;
+  const mode3d = gl.active && (!narrow || cap);
 
   useEffect(() => {
     const el = wrap.current;
@@ -44,7 +110,7 @@ export function PhoneShowcase({
     });
     io.observe(el);
     const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), {
-      rootMargin: innerWidth < 768 ? "0px" : "120% 0px",
+      rootMargin: "60% 0px",
     });
     nearIo.observe(el);
     const update = () => {
@@ -52,9 +118,9 @@ export function PhoneShowcase({
       const span = r.height - innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
       progress.current = p;
-      const c = p < 0.3 ? 0 : p < 0.62 ? 1 : p < 0.86 ? 2 : 3;
-      setChapter((prev) => (prev === c ? prev : c));
-      setNarrow(innerWidth < 768);
+      el.style.setProperty("--p", p.toFixed(4));
+      const s = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : p < STEPS[3] ? 3 : 4;
+      setStep((prev) => (prev === s ? prev : s));
     };
     update();
     addEventListener("scroll", update, { passive: true });
@@ -67,11 +133,20 @@ export function PhoneShowcase({
     };
   }, []);
 
+  // Le mot du titre change toutes les 2,6 s tant que le héro est à l'écran.
+  useEffect(() => {
+    if (step !== 0 || hero.words.length < 2) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setWord((w) => (w + 1) % hero.words.length), 2600);
+    return () => clearInterval(id);
+  }, [step, hero.words.length]);
+
+  const all = [{ title: "", text: "" }, ...chapters];
   return (
     <section
       ref={wrap}
       aria-label={label}
-      data-hue="265"
+      data-hue="212"
       className={`show3d ${mode3d ? "show3d-live" : ""}`}
     >
       <div className="show3d-stick">
@@ -89,15 +164,79 @@ export function PhoneShowcase({
             />
           </div>
         )}
-        {!gl.shown && (
+        {!mode3d && (
+          <ShowcaseFrames
+            key={narrow ? "m" : "d"}
+            progress={progress}
+            count={narrow ? FRAMES_M : FRAMES_D}
+            prefix={narrow ? "m" : "d"}
+            active={inView}
+            near={near}
+          />
+        )}
+        {mode3d && !gl.shown && (
           <div className="show3d-flat" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
             <img src={screens[0]} alt="" width={360} height={780} loading="lazy" />
           </div>
         )}
+
+        <div className="show3d-chips" aria-hidden="true">
+          {CHIP_PLAN.map((c, i) => {
+            const chip = chips.find((x) => x.icon === c.icon);
+            if (!chip) return null;
+            return (
+              <div
+                key={c.icon}
+                className="show3d-chip glass-chip"
+                data-on={c.on.includes(step) ? "1" : undefined}
+                style={{ ...c.style, "--par": `${(i % 2 ? -1 : 1) * 46}px` } as React.CSSProperties}
+              >
+                <span className="show3d-chip-ico">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    {ICONS[c.icon]}
+                  </svg>
+                </span>
+                <span>
+                  <b>{chip.k}</b>
+                  <span>{chip.v}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
         <div className="show3d-copy">
-          {chapters.map((c, i) => (
-            <div key={c.title} className="show3d-chapter" data-on={i === chapter ? "1" : undefined}>
+          <div className="show3d-chapter show3d-hero" data-on={step === 0 ? "1" : undefined}>
+            <p className="eyebrow">{hero.eyebrow}</p>
+            <h1>
+              {hero.pre}{" "}
+              <span className="show3d-word" key={word}>
+                {hero.words[word]}
+              </span>
+            </h1>
+            <p className="show3d-lead">{hero.lead}</p>
+            <div className="show3d-cta">
+              <a href={hero.ctaHref} className="btn btn-gold sheen px-8">
+                {hero.cta}
+              </a>
+              <a href={hero.howHref} className="btn btn-ghost px-6">
+                {hero.how}
+              </a>
+            </div>
+          </div>
+          {all.slice(1).map((c, i) => (
+            <div
+              key={c.title}
+              className="show3d-chapter"
+              data-on={step === i + 1 ? "1" : undefined}
+            >
               <h2>{c.title}</h2>
               <p>{c.text}</p>
             </div>

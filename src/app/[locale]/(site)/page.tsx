@@ -1,6 +1,6 @@
 import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { HeroStage, type HeroCopy } from "@/components/hero/HeroStage";
+import type { HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
@@ -85,10 +85,20 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main className="home aurora-page">
-      <HeroStage copy={copy} />
       <PhoneShowcase
         label={t("showLabel")}
         rtl={locale === "ar"}
+        hero={{
+          eyebrow: copy.eyebrow,
+          pre: copy.titlePre,
+          words: copy.words,
+          lead: copy.lead,
+          cta: copy.cta,
+          ctaHref: copy.ctaHref,
+          how: copy.how,
+          howHref: copy.howHref,
+        }}
+        chips={copy.chips}
         chapters={[1, 2, 3, 4].map((n) => ({ title: t(`showK${n}`), text: t(`showP${n}`) }))}
         screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
           (slug) => demoMedia(slug, locale)?.card ?? "",

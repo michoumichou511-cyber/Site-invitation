@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Version légère sur téléphone : pas de WebGL, pas d'animation permanente, héro non épinglé,
+// Version légère sur téléphone : pas de WebGL (séquence d'images 2D à la place), pas d'animation permanente,
 // rien qui ne se recouvre sur un petit écran. Ces réglages protègent la fluidité (8 i/s mesurés
 // avant la correction) et la lisibilité.
 
@@ -23,29 +23,29 @@ for (const [w, h] of [
     }
     await page.waitForTimeout(2500);
 
-    expect(await page.locator("canvas").count(), "aucun canvas WebGL sur téléphone").toBe(0);
+    expect(
+      await page.locator(".show3d-canvas canvas").count(),
+      "aucun canvas WebGL sur téléphone",
+    ).toBe(0);
 
     const info = await page.evaluate(() => {
       const hero = document.querySelector("section[data-hue='212']") as HTMLElement;
-      const inner = hero.firstElementChild as HTMLElement;
       const h1 = hero.querySelector("h1") as HTMLElement;
-      const phone = hero.querySelector("[role='img']") as HTMLElement;
-      const blob = document.querySelector(".aurora-l i") as HTMLElement;
+      const frames = hero.querySelector(".show3d-frames") as HTMLElement | null;
+      const blob = document.querySelector(".aurora-l i") as HTMLElement | null;
+      const r = h1.getBoundingClientRect();
       return {
-        sticky: getComputedStyle(inner).position,
-        heroHeight: hero.getBoundingClientRect().height,
-        h1Bottom: h1.getBoundingClientRect().bottom,
-        phoneTop: phone.getBoundingClientRect().top,
-        blobAnim: getComputedStyle(blob).animationName,
+        frames: Boolean(frames),
+        h1Left: r.left,
+        h1Right: r.right,
+        blobAnim: blob ? getComputedStyle(blob).animationName : "none",
         shapes: getComputedStyle(document.querySelector(".shapes")!).display,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(info.sticky, "héro non épinglé").not.toBe("sticky");
-    expect(info.heroHeight, "héro de hauteur normale (pas 300vh)").toBeLessThan(h * 2.5);
-    expect(info.h1Bottom, "le titre ne passe pas sur le téléphone").toBeLessThanOrEqual(
-      info.phoneTop + 1,
-    );
+    expect(info.frames, "séquence d'images (2D) à la place de la 3D").toBe(true);
+    expect(info.h1Left, "le titre reste dans l'écran").toBeGreaterThanOrEqual(0);
+    expect(info.h1Right, "le titre reste dans l'écran").toBeLessThanOrEqual(w);
     expect(info.blobAnim, "fond immobile sur téléphone").toBe("none");
     expect(info.shapes, "pas d'étoiles 3D sur téléphone").toBe("none");
     expect(info.overflow).toBeLessThanOrEqual(1);

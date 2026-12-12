@@ -18,11 +18,12 @@ import { bake, useGuard } from "../../invitation/openers/three-kit";
 type Key = { p: number; x: number; y: number; rx: number; ry: number; rz: number; s: number };
 const KEYS: Key[] = [
   { p: 0.0, x: 1.35, y: 0.0, rx: 0.12, ry: -0.5, rz: -0.05, s: 1.0 },
-  { p: 0.16, x: 1.15, y: 0.05, rx: 0.08, ry: -0.3, rz: 0.0, s: 1.06 },
-  { p: 0.34, x: 0.3, y: 0.0, rx: 0.05, ry: -1.5708, rz: 0.0, s: 1.02 },
-  { p: 0.5, x: 0.2, y: 0.0, rx: 0.28, ry: -3.35, rz: 0.12, s: 1.18 },
-  { p: 0.64, x: -0.6, y: 0.0, rx: 0.12, ry: -4.5, rz: 0.05, s: 1.08 },
-  { p: 0.8, x: 1.25, y: 0.0, rx: 0.1, ry: -6.65, rz: 0.0, s: 1.08 },
+  { p: 0.13, x: 1.2, y: 0.05, rx: 0.08, ry: -0.35, rz: 0.0, s: 1.06 },
+  { p: 0.3, x: 1.1, y: 0.0, rx: 0.06, ry: -0.2, rz: 0.0, s: 1.08 },
+  { p: 0.42, x: 0.3, y: 0.0, rx: 0.05, ry: -1.5708, rz: 0.0, s: 1.02 },
+  { p: 0.56, x: 0.2, y: 0.0, rx: 0.28, ry: -3.35, rz: 0.12, s: 1.18 },
+  { p: 0.7, x: -0.6, y: 0.0, rx: 0.12, ry: -4.5, rz: 0.05, s: 1.08 },
+  { p: 0.82, x: 1.25, y: 0.0, rx: 0.1, ry: -6.65, rz: 0.0, s: 1.08 },
   { p: 1.0, x: 0.75, y: -0.05, rx: 0.0, ry: -6.2832, rz: -1.5708, s: 1.12 },
 ];
 const NAMES = [
@@ -100,6 +101,8 @@ function Rig({
   const { gl, scene } = useThree();
   const root = useRef<THREE.Group>(null);
   const [p, setP] = useState<Record<string, THREE.BufferGeometry> | null>(null);
+  // Le HDRI (et son recalcul de reflets) est chargé avant de mesurer la fluidité.
+  const [envReady, setEnvReady] = useState(false);
   const smoothP = useRef(0);
   const planes = useRef<(THREE.Mesh | null)[]>([]);
   const alpha = useMemo(() => {
@@ -129,14 +132,20 @@ function Rig({
     scene.environment = env;
     let dead = false;
     // Le HDRI se charge en arrière-plan : l'environnement procédural sert d'ici là.
-    new RGBELoader().load("/hdr/studio.hdr", (hdr) => {
-      if (dead) return;
-      const next = studio(gl, hdr);
-      scene.environment = next;
-      env.dispose();
-      env = next;
-      hdr.dispose();
-    });
+    new RGBELoader().load(
+      "/hdr/studio.hdr",
+      (hdr) => {
+        if (dead) return;
+        const next = studio(gl, hdr);
+        scene.environment = next;
+        env.dispose();
+        env = next;
+        hdr.dispose();
+        setEnvReady(true);
+      },
+      undefined,
+      () => !dead && setEnvReady(true),
+    );
     new GLTFLoader().load("/models/iphone.glb", (gltf) => {
       if (dead) return;
       const out: Record<string, THREE.BufferGeometry> = {};
@@ -157,7 +166,7 @@ function Rig({
     };
   }, [gl, scene]);
 
-  useGuard(Boolean(p), onReady, onLost);
+  useGuard(Boolean(p) && envReady, onReady, onLost);
 
   useFrame((_, dt) => {
     smoothP.current += (progress.current - smoothP.current) * (1 - Math.exp(-dt * 7));
@@ -165,12 +174,16 @@ function Rig({
     const dir = rtl ? -1 : 1;
     const r = root.current;
     if (r) {
-      r.position.set(k.x * dir * (narrow ? 0.18 : 1), k.y + (narrow ? 0.55 : 0), 0);
+      r.position.set(
+        k.x * dir * (narrow ? 0.18 : 1),
+        k.y + (narrow ? 0.55 + 0.5 * Math.max(0, 1 - smoothP.current / 0.13) : 0),
+        0,
+      );
       r.rotation.set(k.rx, k.ry * dir, k.rz * dir, "XYZ");
       r.scale.setScalar(k.s * (narrow ? 0.78 : 1));
     }
     const idx =
-      smoothP.current < 0.3 ? 0 : smoothP.current < 0.62 ? 1 : smoothP.current < 0.86 ? 2 : 3;
+      smoothP.current < 0.34 ? 0 : smoothP.current < 0.58 ? 1 : smoothP.current < 0.8 ? 2 : 3;
     planes.current.forEach((m, i) => {
       if (!m) return;
       const mat = m.material as THREE.MeshBasicMaterial;
