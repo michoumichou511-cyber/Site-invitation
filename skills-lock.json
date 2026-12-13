@@ -49,6 +49,27 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "blender-product-polish": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "6ecd475eaac0430500da36ba115542c56a2942addfae49b12085273b891a4799",
+      "skillPath": "product-polish/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-threejs-export": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "66845a67939873657b1e92b892100ac5fe14bc6063d40fa6e7c7e32944b335e3",
+      "skillPath": "threejs-export/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-toolkit": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "3203d3aa8f59982b8d4124411b4788ea1fcda5b9aecf2ef56f6ab7d9bf9eeb53",
+      "skillPath": "blender-toolkit/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
     "break-ui": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "d7e20a46c17c41355c8464b7a51bbd0b83c5aa81861a37b4cdcc95b310461622",
@@ -61,6 +82,27 @@
       "computedHash": "50d457e4709b74c70df4beef0ead0036875eac09faa68f68d4527569e7690a7c",
       "skillPath": "skills/choreograph/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "crane-shot": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "dc38c4066ae4a3e24607d8ae4f7713948bda8dcf15c2647f551ab513bc14e7cc",
+      "skillPath": "crane-shot/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "dolly-rotate": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "b07053235dafa9c0306275c7d590be20f5eb1af8614740ce27282febdd3ce4e9",
+      "skillPath": "dolly-rotate/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "dynamic-full-loop": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "03d499224f693ccf88885af8298ee6eb5c153cd399040764ac0576f1c705b925",
+      "skillPath": "dynamic-full-loop/SKILL.md",
+      "source": "kevinbadi/blender-skills",
       "sourceType": "github"
     },
     "emil-design-eng": {
@@ -89,6 +131,13 @@
       "computedHash": "fcf2c3e744a191683ce0d47697e248ad0f7e4a36d35f640d6c1dc5c72dc7eb16",
       "skillPath": "skills/gestures/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "image-to-3d": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "c62c39d5e73cc60b64357d972c42eff59e6096e1e2695f49fe1cf237144e09b3",
+      "skillPath": "image-to-3d/SKILL.md",
+      "source": "kevinbadi/blender-skills",
       "sourceType": "github"
     },
     "impeccable": {
@@ -126,6 +175,20 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "multi-image-to-3d": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "b9dd8dfe3ecb3f33fdb1b4a921894b1a0d5a9c0eef6476e60e8c0bbd05c24dd0",
+      "skillPath": "multi-image-to-3d/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "perfect-loop": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "3e412ac6b92e01c77e95d862814a5c9a66e35a07bfb244a64f70d7fbf0e81371",
+      "skillPath": "perfect-loop/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
     "pick-ui-library": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "0a8455e38f928577808b33948c7a404bd8c6335ca4f9e2702bd37772f8d6129c",
@@ -133,11 +196,53 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "polyhaven-hdri-showcase": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "6cb78cbb84ff61ea9e210c2726ad9fefe9b98dbaa87c30ba80552472f2b4532d",
+      "skillPath": "polyhaven-hdri-showcase/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "polyhaven-material-swap": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "4bc2f5ca0166c0bad4ac095465878cd13bd639a5e4cddefec5ff6b55d649b1be",
+      "skillPath": "polyhaven-material-swap/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "polyhaven-scene-builder": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "185916cacb571c27f45dc47e0370e339837f4fad607dfcb87a8b1f0be26eaa28",
+      "skillPath": "polyhaven-scene-builder/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "polyhaven-studio-setup": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "4f01bc3ed6fa539095fcc0d8023365d08a13ccfb2fc4f13006a6d3066968cd73",
+      "skillPath": "polyhaven-studio-setup/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "polyhaven-texture-apply": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "5abd47addd71b9f56a418bcdcf1874fb6d4291de11eac343f2237484271067d8",
+      "skillPath": "polyhaven-texture-apply/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
     "prototype": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "20cb44deaf3759412a8efcdd57f33816609425477080376f6830eae5588cdbdc",
       "skillPath": "skills/prototype/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "reanimate": {
+      "commit": "3f7a55a2986a84ca2173e86ee9127eefe31d046d",
+      "computedHash": "5c7f0f2362037d5a45ae799c54ae427631d797c2b8ce0c32cdfde111883b3e1c",
+      "skillPath": "skills/reanimate/SKILL.md",
+      "source": "NiazMorshed2007/reanimate",
       "sourceType": "github"
     },
     "remove-animations": {
@@ -152,6 +257,27 @@
       "computedHash": "a628de532893f251b83885136bff0655b3bf649952f0efb9aa2c95dd8bf26f15",
       "skillPath": "skills/review-animations/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "slow-zoom": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "e28b9bfc4682541d6565f1b1f78fabde9359ba84c559a827ac6cb989b52fee86",
+      "skillPath": "slow-zoom/SKILL.md",
+      "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "tencent-hunyuan3d": {
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "computedHash": "a0f614015a8f19d271058b33be6f9d2ddc041a8672ec04c63eef99bec3ac30e1",
+      "skillPath": "skills/providers/3d-generation/tencent-hunyuan3d/SKILL.md",
+      "source": "calesthio/generative-media-skills",
+      "sourceType": "github"
+    },
+    "turntable": {
+      "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
+      "computedHash": "c82bcc6f18b639d907031e13331ec0cf4b145fbe981fc204e66bf3f691b8f142",
+      "skillPath": "turntable/SKILL.md",
+      "source": "kevinbadi/blender-skills",
       "sourceType": "github"
     },
     "write-swift": {

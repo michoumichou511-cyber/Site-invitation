@@ -12,6 +12,7 @@ export function ShowcaseFrames({
   progress,
   count,
   prefix,
+  dir = "/showcase",
   active,
   near,
 }: {
@@ -19,6 +20,8 @@ export function ShowcaseFrames({
   count: number;
   /** « d » (ordinateur, 16:9) ou « m » (téléphone, portrait). */
   prefix: "d" | "m";
+  /** Dossier public des images (par défaut /showcase). */
+  dir?: string;
   active: boolean;
   near: boolean;
 }) {
@@ -47,13 +50,13 @@ export function ShowcaseFrames({
         next();
       };
       im.onerror = next;
-      im.src = `/showcase/${prefix}-${String(i).padStart(2, "0")}.webp`;
+      im.src = `${dir}/${prefix}-${String(i).padStart(2, "0")}.webp`;
     };
     for (let c = 0; c < 4; c++) next();
     return () => {
       dead = true;
     };
-  }, [near, count, prefix]);
+  }, [near, count, prefix, dir]);
 
   useEffect(() => {
     if (!active) return;

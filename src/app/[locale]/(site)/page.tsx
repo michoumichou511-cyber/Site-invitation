@@ -4,17 +4,15 @@ import type { HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
-import { InviteBuilder } from "@/components/home/InviteBuilder";
+import { LetterShowcase } from "@/components/home/LetterShowcase";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
-import { ScrollStory } from "@/components/home/ScrollStory";
+import { OrbitShowcase } from "@/components/home/OrbitShowcase";
 import {
-  BuildSteps,
   Compare,
   FaqList,
   FeaturedModels,
   FinalCta,
-  HowItWorks,
   Packs,
   ReviewsList,
   SealShowcase,
@@ -27,6 +25,19 @@ import { demoMedia } from "@/lib/demoMedia";
 
 /** Modèles du tour du téléphone 3D, dans l'ordre des écrans (mariage, anniversaire, naissance). */
 const TOUR = ["karakou", "ciel", "baie-alger"];
+/** Invitations de l'anneau 3D des quatre étapes (dix modèles variés). */
+const ORBIT = [
+  "karakou",
+  "ciel",
+  "baie-alger",
+  "bordeaux-soie",
+  "emeraude-arche",
+  "noir-gala",
+  "safran-marigold",
+  "rose-poudree",
+  "marbre-or",
+  "zellige-tlemcen",
+];
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +64,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     items.slice(0, 3).forEach((m) => shown.add(m.slug));
     return {
       key,
-      href: `/${locale}/modeles/c/${key}`,
+      href: `/modeles/c/${key}`,
       name: ev(key),
       desc: occ(`d_${key}`),
       meta: occ("models", { count: all.length }),
@@ -71,7 +82,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     cta: c("seeModels"),
     ctaHref: `/${locale}/modeles`,
     how: t("howCta"),
-    howHref: "#comment",
+    howHref: "#etapes",
     phoneLabel: t("phoneLabel"),
     slides: t.raw("slides") as string[],
     chips: [
@@ -114,33 +125,26 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         arrow={locale === "ar" ? "←" : "→"}
       />
       <GemBand title={t("gemTitle")} lead={t("gemLead")} />
-      <InviteBuilder
+      <LetterShowcase
         title={t("buildTitle")}
+        rtl={locale === "ar"}
         steps={[1, 2, 3, 4, 5, 6].map((n) => ({
           title: t(`buildStep${n}`),
           text: t(`buildStep${n}p`),
         }))}
-        labels={[1, 2, 3, 4, 5, 6].map((n) => t(`buildLab${n}`))}
         card={{
           kicker: t("buildCardKicker"),
           names: t("buildCardNames"),
           date: t("buildCardDate"),
           place: t("buildCardPlace"),
         }}
-        example={t("buildExample")}
-      >
-        <BuildSteps />
-      </InviteBuilder>
-      <ScrollStory
+      />
+      <OrbitShowcase
         title={t("howTitle")}
+        rtl={locale === "ar"}
         steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
-        chips={copy.chips.map(({ k, v }) => ({ k, v }))}
-        cards={TOUR.map((slug) => demoMedia(slug, locale)?.card ?? "")}
-        video={demoMedia(TOUR[0], locale)?.video ?? ""}
-        cta={{ label: c("seeModels"), href: `/${locale}/modeles` }}
-      >
-        <HowItWorks standalone={false} />
-      </ScrollStory>
+        cards={ORBIT.map((slug) => demoMedia(slug, locale)?.card ?? "").filter(Boolean)}
+      />
       <Compare />
       <Packs />
       <section data-hue="40" className="band-paper">

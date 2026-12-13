@@ -1,55 +1,57 @@
 import { expect, test } from "@playwright/test";
 
-// Histoire au défilement de l'accueil (ScrollStory) : active avec du mouvement, liste simple
-// sinon, quatre chapitres, aucune erreur dans la console, pas de débordement horizontal.
+// Scènes 3D de l'accueil pilotées par le défilement (lettre « #creation », anneau « #etapes ») :
+// les étapes se succèdent, le sens de lecture suit la langue, aucune erreur, pas de débordement.
+
+const SCENES = [
+  { id: "#creation", steps: 6, first: "Elle est faite de couches", last: "Elle part sur WhatsApp" },
+  { id: "#etapes", steps: 4, first: "Choisissez un modèle", last: "Partagez" },
+] as const;
 
 for (const locale of ["fr", "ar"] as const) {
-  test(`histoire au défilement : chapitres et sens de lecture (${locale})`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(`/${locale}`);
-    // Le script se lance au premier geste, puis la scène remplace la liste.
-    const story = page.locator(".story");
-    // Un geste fait avant la fin du chargement est perdu : on défile par petits coups
-    // jusqu'à ce que la scène s'active, comme le ferait un visiteur.
-    await expect
-      .poll(
-        async () => {
-          await page.mouse.wheel(0, 20);
-          return story.getAttribute("data-live");
-        },
-        { timeout: 25_000 },
-      )
-      .toBe("1");
-    await expect(story.locator("[data-ch]")).toHaveCount(4);
-    await expect(story.locator("[data-idx]")).toHaveCount(4);
-
-    const dir = await page.evaluate(() => document.documentElement.dir);
-    expect(dir).toBe(locale === "ar" ? "rtl" : "ltr");
-
-    // Laisse le défilement fluide (Lenis) finir son mouvement avant de sauter plus loin.
-    await page.waitForTimeout(2000);
-    // Défile jusqu'au dernier chapitre : le texte du chapitre 4 devient visible.
-    const y = await page.evaluate(() => {
-      const s = document.querySelector(".story") as HTMLElement;
-      return (
-        s.getBoundingClientRect().top + scrollY - 65 + (s.offsetHeight - innerHeight + 65) * 0.97
+  for (const s of SCENES) {
+    test(`scène ${s.id} : étapes au défilement (${locale})`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.goto(`/${locale}`);
+      const scene = page.locator(s.id);
+      await expect(scene.locator(".show3d-chapter")).toHaveCount(s.steps);
+      expect(await page.evaluate(() => document.documentElement.dir)).toBe(
+        locale === "ar" ? "rtl" : "ltr",
       );
+      // Défile jusqu'à la dernière étape (la hauteur de la page bouge pendant le chargement).
+      await expect
+        .poll(
+          async () => {
+            await page.evaluate((id) => {
+              const e = document.querySelector(id) as HTMLElement;
+              scrollTo(
+                0,
+                e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * 0.97,
+              );
+            }, s.id);
+            await page.waitForTimeout(400);
+            return scene
+              .locator(".show3d-chapter")
+              .nth(s.steps - 1)
+              .getAttribute("data-on");
+          },
+          { timeout: 20_000 },
+        )
+        .toBe("1");
+      await expect(scene.locator(".letter3d-index li[data-active]")).toHaveText(
+        String(s.steps).padStart(2, "0"),
+      );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+      expect(errors).toEqual([]);
     });
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await expect(story.locator("[data-ch]").nth(3)).toBeVisible({ timeout: 10_000 });
-    await expect(story.locator("[data-idx][data-active]")).toHaveText("04");
-
-    // Aucun débordement horizontal, aucune erreur JavaScript.
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
-    expect(errors).toEqual([]);
-  });
+  }
 }
 
-test("« moins de mouvement » : la liste simple reste, pas de scène épinglée", async ({
+test("« moins de mouvement » : les étapes restent lisibles en liste, sans scène épinglée", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -58,13 +60,13 @@ test("« moins de mouvement » : la liste simple reste, pas de scène épinglée
   });
   const page = await ctx.newPage();
   await page.goto("/fr");
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.wheel(0, 20);
-    await page.waitForTimeout(500);
+  for (const s of SCENES) {
+    await expect(page.locator(s.id)).toContainText(s.first);
+    await expect(page.locator(s.id)).toContainText(s.last);
+    const pos = await page
+      .locator(`${s.id} .show3d-stick`)
+      .evaluate((e) => getComputedStyle(e).position);
+    expect(pos, "pas de scène épinglée").not.toBe("sticky");
   }
-  await expect(page.locator(".story")).not.toHaveAttribute("data-live", "1");
-  // Les quatre étapes restent lisibles dans la page.
-  await expect(page.locator("#comment")).toContainText("Choisissez un modèle");
-  await expect(page.locator("#comment")).toContainText("Partagez");
   await ctx.close();
 });

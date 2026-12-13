@@ -2889,3 +2889,76 @@ table,
     animation: none;
   }
 }
+
+/* ---------- Lettre 3D (LetterShowcase) : même scène sticky que le téléphone ---------- */
+.letter3d {
+  height: 620svh;
+}
+.letter3d-beam {
+  background:
+    radial-gradient(55% 70% at 70% 30%, rgb(170 96 255 / 0.34), transparent 62%),
+    radial-gradient(40% 50% at 10% 90%, rgb(232 201 138 / 0.14), transparent 70%),
+    linear-gradient(160deg, #07040f 30%, #150a2a 70%, #1c0b2e);
+}
+.letter3d-title {
+  position: absolute;
+  inset-block-start: 84px;
+  inset-inline-start: clamp(20px, 6vw, 96px);
+  z-index: 2;
+  color: #e8c98a;
+}
+.letter3d-num {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-display-family), serif;
+  font-size: clamp(28px, 3vw, 44px);
+  color: #e8c98a;
+  opacity: 0.9;
+}
+.letter3d-index {
+  position: absolute;
+  inset-inline-end: clamp(12px, 2.4vw, 32px);
+  inset-block-start: 50%;
+  z-index: 2;
+  translate: 0 -50%;
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.4);
+}
+.letter3d-index li[data-active] {
+  color: #e8c98a;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .letter3d-title {
+    inset-block-start: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter3d {
+    height: auto;
+  }
+  .letter3d-index {
+    display: none;
+  }
+  .letter3d-title {
+    position: static;
+    margin: 0 auto 24px;
+    width: min(32rem, 88vw);
+  }
+}
+
+.orbit3d {
+  height: 480svh;
+}
+.orbit3d-beam {
+  background:
+    radial-gradient(55% 70% at 72% 40%, rgb(60 140 255 / 0.3), transparent 62%),
+    radial-gradient(40% 50% at 8% 95%, rgb(232 201 138 / 0.14), transparent 70%),
+    linear-gradient(160deg, #04060f 30%, #07122b 70%, #0a1030);
+}
