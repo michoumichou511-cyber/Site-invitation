@@ -35,12 +35,14 @@ export async function CatalogGrid({
     <>
       <nav
         aria-label={t("eventsLabel")}
+        data-pills=""
         className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2"
       >
         <Link
           href={href(undefined, style)}
           className={pill(!event)}
           aria-current={!event ? "page" : undefined}
+          data-flip={!event ? "pill-event" : undefined}
         >
           {t("allEvents")}
         </Link>
@@ -50,6 +52,7 @@ export async function CatalogGrid({
             href={href(e, style)}
             className={pill(event === e)}
             aria-current={event === e ? "page" : undefined}
+            data-flip={event === e ? "pill-event" : undefined}
           >
             {ev(e)}
           </Link>
@@ -58,13 +61,23 @@ export async function CatalogGrid({
       {styles.length > 1 && (
         <nav
           aria-label={t("stylesLabel")}
+          data-pills=""
           className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2"
         >
-          <Link href={href(event)} className={pill(!style)}>
+          <Link
+            href={href(event)}
+            className={pill(!style)}
+            data-flip={!style ? "pill-style" : undefined}
+          >
             {t("allStyles")}
           </Link>
           {styles.map((s) => (
-            <Link key={s} href={href(event, s)} className={pill(style === s)}>
+            <Link
+              key={s}
+              href={href(event, s)}
+              className={pill(style === s)}
+              data-flip={style === s ? "pill-style" : undefined}
+            >
               {t.has(`styles.${s}`) ? t(`styles.${s}`) : s}
             </Link>
           ))}

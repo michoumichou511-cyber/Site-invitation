@@ -253,6 +253,7 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
               </h3>
               <div>
                 <p
+                  data-count=""
                   className={`font-display text-[32px] leading-tight text-balance ${popular ? "text-white" : "text-ink"}`}
                 >
                   {t(`${id}.price`)}

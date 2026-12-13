@@ -64,14 +64,15 @@ export function SiteHeader() {
               <span className="sr-only">{c("menu")}</span>
               <svg
                 viewBox="0 0 24 24"
-                className="size-5"
+                className="menu-icon size-5"
                 aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
               >
-                <path d="M4 7h16M4 12h16M4 17h16" className="group-open:hidden" />
-                <path d="M6 6l12 12M18 6 6 18" className="hidden group-open:block" />
+                <path d="M4 7h16" />
+                <path d="M4 12h16" />
+                <path d="M4 17h16" />
               </svg>
             </summary>
             <nav

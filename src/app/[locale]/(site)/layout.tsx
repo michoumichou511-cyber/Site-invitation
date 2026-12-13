@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { Aurora } from "@/components/site/Aurora";
 import { Emblem } from "@/components/site/Emblem";
+import { Suspense } from "react";
+import { Motion } from "@/components/site/Motion";
 import { ScrollCalm } from "@/components/site/ScrollCalm";
 import { Tilt } from "@/components/site/Tilt";
 import { AuroraHue } from "@/components/site/AuroraHue";
@@ -34,6 +36,9 @@ export default function SiteLayout({ children, params }: LayoutProps<"/[locale]"
       <AuroraHue />
       <Tilt />
       <ScrollCalm />
+      <Suspense fallback={null}>
+        <Motion />
+      </Suspense>
       <SmoothScroll />
     </>
   );

@@ -30,6 +30,7 @@ export async function TemplateCard({
       style={{ "--i": (index ?? 0) % 3 } as CSSProperties}
       className="reveal group relative block aspect-[3/4.3] overflow-hidden rounded-[24px] border border-[var(--hairline)] bg-cedar shadow-float"
       data-tilt=""
+      data-flip={item.slug}
     >
       {/* Image et vidéo glissent ensemble, un peu plus lentement que la page (.card-parallax). */}
       <div className="card-parallax absolute inset-0">

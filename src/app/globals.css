@@ -3311,3 +3311,177 @@ html.is-scrolling :is(.bld-card, .bld-stage)::after {
     height: 900svh;
   }
 }
+
+/* ---------- Micro-animations du site (voir aussi Motion.tsx) ---------- */
+/* Appui : le bouton s'enfonce sous le doigt ou la souris. */
+:is(button, summary, .btn, [role="button"]) {
+  transition:
+    scale 0.16s cubic-bezier(0.23, 1, 0.32, 1),
+    translate 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+:is(button, summary, .btn, [role="button"]):active:not(:disabled) {
+  scale: 0.96;
+}
+
+/* Halo qui suit le curseur ou le doigt sur les cartes. */
+:is(.frame, .occ-card, .spot) {
+  position: relative;
+}
+:is(.frame, .occ-card, .spot)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--sx, 50%) var(--sy, 0),
+    rgb(242 207 132 / 0.2),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+:is(.frame, .occ-card, .spot).lit::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.frame, .occ-card, .spot):hover::after {
+    opacity: 1;
+  }
+}
+
+/* Icône du menu : les trois traits deviennent une croix. */
+.menu-icon path {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.15s ease;
+}
+details[open] > summary .menu-icon path:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+details[open] > summary .menu-icon path:nth-child(2) {
+  opacity: 0;
+}
+details[open] > summary .menu-icon path:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* Bouton WhatsApp : s'élargit et montre son texte au survol. */
+.wa-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    max-width 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.2s ease,
+    margin 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wa-float:is(:hover, :focus-visible) {
+  padding-inline: 14px;
+}
+.wa-float:is(:hover, :focus-visible) .wa-label {
+  max-width: 14rem;
+  margin-inline-start: 8px;
+  opacity: 1;
+}
+
+/* Cartes dépliables (questions fréquentes…) : la hauteur s'ouvre en douceur. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  #contenu details::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+      content-visibility 0.3s allow-discrete;
+  }
+  #contenu details[open]::details-content {
+    height: auto;
+  }
+}
+
+/* Commande : l'étape suivante arrive du côté de la lecture, la précédente de l'autre. */
+.wiz-step {
+  --dx: 28px;
+  transition:
+    opacity 0.28s ease,
+    translate 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wiz-step[data-dir="back"] {
+  --dx: -28px;
+}
+[dir="rtl"] .wiz-step {
+  --dx: -28px;
+}
+[dir="rtl"] .wiz-step[data-dir="back"] {
+  --dx: 28px;
+}
+@starting-style {
+  .wiz-step {
+    opacity: 0;
+    translate: var(--dx) 0;
+  }
+}
+
+/* Photos : on les fait glisser pour les réordonner ; « Annuler » après un retrait. */
+.photo-item {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  transition:
+    scale 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.2s ease;
+}
+.photo-item.is-dragged {
+  cursor: grabbing;
+  scale: 1.06;
+  opacity: 0.85;
+}
+.undo-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 999px;
+  background: var(--night, #1a1220);
+  color: #fff;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@starting-style {
+  .undo-toast {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.undo-toast button {
+  min-height: 48px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #f9dc8a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, summary, .btn, [role="button"]):active:not(:disabled) {
+    scale: 1;
+  }
+  .wiz-step,
+  .undo-toast,
+  .wa-label,
+  .menu-icon path,
+  #contenu details::details-content {
+    transition: none;
+  }
+}

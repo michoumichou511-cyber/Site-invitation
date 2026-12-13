@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoGrid } from "./PhotoGrid";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SITE, waLink } from "@/config/site";
@@ -53,6 +54,8 @@ export function Wizard({
   const router = useRouter();
   const { draft, update } = useDraft();
   const [step, setStep] = useState(0);
+  // Sens du dernier changement d'étape : la nouvelle arrive du bon côté.
+  const [dir, setDir] = useState<"next" | "back">("next");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const top = useRef<HTMLDivElement>(null);
 
@@ -123,6 +126,7 @@ export function Wizard({
       router.push("/commander/apercu");
       return;
     }
+    setDir(to > step ? "next" : "back");
     setStep(to);
     top.current?.scrollIntoView({ block: "start" });
   };
@@ -153,7 +157,7 @@ export function Wizard({
         </p>
       </nav>
 
-      <div className="mt-6 space-y-6">
+      <div key={step} className="wiz-step mt-6 space-y-6" data-dir={dir}>
         {step === 0 && (
           <>
             <h1 className="text-[28px] text-cedar">{t("s1q")}</h1>
@@ -575,22 +579,16 @@ function MediaStep({
         <fieldset className="space-y-3">
           <legend className="font-bold">{t("photos")}</legend>
           <p className="text-sm text-ink-soft">{t("photosHelp")}</p>
-          <div className="grid grid-cols-3 gap-3">
-            {draft.photos.map((src, i) => (
-              <div key={i} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local */}
-                <img src={src} alt="" className="aspect-[3/4] w-full rounded-t-full object-cover" />
-                <button
-                  type="button"
-                  aria-label={t("removePhoto")}
-                  className="absolute end-1 top-1 grid size-12 place-items-center rounded-full bg-surface/90 text-danger"
-                  onClick={() => update({ photos: draft.photos.filter((_, j) => j !== i) })}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
+          <PhotoGrid
+            photos={draft.photos}
+            onChange={(photos) => update({ photos })}
+            labels={{
+              remove: t("removePhoto"),
+              removed: t("photoRemoved"),
+              undo: t("undo"),
+              drag: t("dragPhotos"),
+            }}
+          />
           {draft.photos.length < 3 && (
             <label
               className={`${secondaryBtn} cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-3`}
