@@ -6,7 +6,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { AdaptiveQuality, maxDpr, useParts } from "../../invitation/openers/three-kit";
+import { AdaptiveQuality, maxDpr, useGuard, useParts } from "../../invitation/openers/three-kit";
 import Props3D from "./Props3D";
 
 const PHONE_PARTS = [
@@ -103,10 +103,26 @@ function Phone({
     texture.needsUpdate = true;
   }, [texture, version]);
 
+  // Une image de la vidéo n'est recopiée (et envoyée au GPU) que lorsqu'une NOUVELLE image est
+  // décodée : plus de copies inutiles entre deux images de la vidéo (30 i/s → 30 copies, pas 60).
+  const fresh = useRef(false);
+  useEffect(() => {
+    if (!video || !("requestVideoFrameCallback" in video)) return;
+    let id = 0;
+    const on = () => {
+      fresh.current = true;
+      id = video.requestVideoFrameCallback(on);
+    };
+    id = video.requestVideoFrameCallback(on);
+    return () => video.cancelVideoFrameCallback(id);
+  }, [video]);
+
   useFrame(({ clock }) => {
     if (videoScreen?.ctx && video && video.readyState >= 2) {
       const now = clock.elapsedTime;
-      if (now - videoScreen.last > 1 / 30) {
+      const supported = "requestVideoFrameCallback" in video;
+      if (supported ? fresh.current : now - videoScreen.last > 1 / 30) {
+        fresh.current = false;
         videoScreen.last = now;
         videoScreen.ctx.drawImage(video, 0, 0, videoScreen.canvas.width, videoScreen.canvas.height);
         videoScreen.texture.needsUpdate = true;
@@ -193,6 +209,12 @@ function Phone({
   );
 }
 
+/** Repli automatique en version plate si la 3D tient moins de 35 i/s. */
+function Guard({ onLost }: { onLost: () => void }) {
+  useGuard(true, () => {}, onLost);
+  return null;
+}
+
 function CameraFit() {
   const { camera, size } = useThree();
   useEffect(() => {
@@ -231,7 +253,7 @@ export default function PhoneScene({
       camera={{ fov: 32, position: [0, 0, 7.2] }}
       dpr={[1, maxDpr()]}
       frameloop={active ? "always" : "never"}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       aria-hidden="true"
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("webglcontextlost", onLost, { once: true });
@@ -239,6 +261,7 @@ export default function PhoneScene({
       }}
     >
       <AdaptiveQuality max={maxDpr()} />
+      <Guard onLost={onLost} />
       <CameraFit />
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 4, 6]} intensity={1.6} />
