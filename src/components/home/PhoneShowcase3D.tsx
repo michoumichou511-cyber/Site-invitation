@@ -255,12 +255,12 @@ function Rig({
         <mesh geometry={p.iph_front}>{glass}</mesh>
         <mesh geometry={p.iph_back}>
           <meshPhysicalMaterial
-            color="#4a4658"
+            color="#3c3b42"
             metalness={0.35}
             roughness={0.42}
             clearcoat={0.5}
             clearcoatRoughness={0.25}
-            envMapIntensity={3}
+            envMapIntensity={1.9}
           />
         </mesh>
         <mesh geometry={p.iph_plate}>
@@ -291,7 +291,7 @@ function Rig({
         </mesh>
         <mesh geometry={p.iph_mark}>
           <meshStandardMaterial
-            color="#6e6e78"
+            color="#e3bd6a"
             metalness={1}
             roughness={0.14}
             envMapIntensity={1.8}
