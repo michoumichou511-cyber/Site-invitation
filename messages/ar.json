@@ -212,6 +212,7 @@
     "youyouDone": "وصلت زغرودتكم. شكرًا على الفرحة!",
     "youyouDemo": "نسخة تجريبية: لم يتم حفظ زغرودتكم.",
     "youyouMic": "اسمحوا بالميكروفون لتسجيل زغرودتكم.",
+    "openHintScene": "المسوا لفتحها",
     "guestbookTitle": "دفتر التهاني",
     "guestbookEmpty": "كونوا أول من يترك كلمة.",
     "wishPlaceholder": "تهانيكم للعائلة",
@@ -395,6 +396,10 @@
     },
     "categoryTitle": "نماذج {event}",
     "styles": {
+      "ecrin": "علبة",
+      "parchemin": "رقّ",
+      "fanous": "فانوس",
+      "verre": "زجاج",
       "karakou": "كاراكو",
       "zellige": "زليج",
       "casbah": "القصبة",

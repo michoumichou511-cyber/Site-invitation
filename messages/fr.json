@@ -227,6 +227,7 @@
     "youyouDone": "Votre youyou est parti. Merci pour la joie !",
     "youyouDemo": "Démonstration : votre youyou n'est pas enregistré.",
     "youyouMic": "Autorisez le micro pour enregistrer votre youyou.",
+    "openHintScene": "Touchez pour ouvrir",
     "guestbookTitle": "Livre d'or",
     "guestbookEmpty": "Soyez le premier à laisser un mot.",
     "wishPlaceholder": "Vos vœux pour la famille",
@@ -413,6 +414,10 @@
     },
     "categoryTitle": "Modèles {event}",
     "styles": {
+      "ecrin": "écrin",
+      "parchemin": "parchemin",
+      "fanous": "fanous",
+      "verre": "verre",
       "karakou": "Karakou",
       "zellige": "Zellige",
       "casbah": "Casbah",

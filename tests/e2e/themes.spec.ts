@@ -29,6 +29,10 @@ const THEMES = [
   "noir-gala",
   "menthe-eucalyptus",
   "safran-marigold",
+  "ecrin-velours",
+  "parchemin-sable",
+  "fanous-henne",
+  "jardin-verre",
 ];
 const OPEN = /Ouvrir l'invitation|افتح الدعوة/;
 

@@ -2569,3 +2569,257 @@
     box-shadow: 0 0 0 28px transparent;
   }
 }
+
+/* ---------- Invitations photo (PhotoScene / PhotoOpener) ---------- */
+.photo-scene {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  container-type: size;
+}
+.photo-zoom {
+  position: absolute;
+  inset: 0;
+}
+.photo-zoom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-names {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-pinyon), var(--font-aref-ruqaa), serif;
+  font-size: min(10cqw, calc(var(--box) * 0.3cqh));
+  line-height: 1.15;
+}
+.photo-names span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.photo-names i {
+  font-style: normal;
+  font-size: 0.6em;
+}
+.fx-flame .photo-names,
+.fx-sand .photo-names {
+  font-size: min(12cqw, calc(var(--box) * 0.34cqh));
+}
+.photo-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 244 214 / 0.55) 50%, transparent 58%)
+    220% 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.photo-flame {
+  position: absolute;
+  left: 6%;
+  top: 40%;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 180 70 / 0.6), transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.photo-bits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.photo-bits i {
+  position: absolute;
+  left: calc((var(--i) * 37 % 100) * 1%);
+  top: calc((var(--i) * 61 % 100) * 1%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.fx-sparkle .photo-bits i,
+.fx-flame .photo-bits i {
+  background: #fff3cf;
+  box-shadow: 0 0 10px 3px rgb(255 214 130 / 0.8);
+  width: 3px;
+  height: 3px;
+}
+.fx-flame .photo-bits i {
+  top: calc((var(--i) * 23 % 42) * 1%);
+}
+.fx-sand .photo-bits i {
+  top: calc(55% + (var(--i) * 13 % 45) * 1%);
+  width: 4px;
+  height: 2px;
+  background: #ffd79a;
+}
+.fx-petals .photo-bits i {
+  top: -6%;
+  width: 11px;
+  height: 8px;
+  border-radius: 100% 0 100% 0;
+  background: #f6d5d1;
+}
+.photo-intro {
+  /* Sans cela, le navigateur garde le glissement pour lui et l'ouverture ne le voit pas. */
+  touch-action: none;
+  padding: 0;
+  display: grid;
+  align-content: center;
+}
+.photo-ecrin-velours {
+  background: #1d0a0b;
+}
+.photo-parchemin-sable {
+  background: #2b1606;
+}
+.photo-fanous-henne {
+  background: #060a18;
+}
+.photo-jardin-verre {
+  background: #cfd8cd;
+}
+.photo-intro .photo-scene {
+  max-width: min(100vw, 75svh);
+  transition: scale 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.photo-intro.is-open .photo-scene {
+  scale: 1.12;
+}
+.photo-tap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(72px, 9svh) 20px max(40px, 6svh);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: #fff6e3;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-jardin-verre .photo-tap {
+  color: #14352a;
+  text-shadow: none;
+}
+.photo-greet {
+  font-family: var(--inv-display);
+  font-size: 22px;
+}
+.photo-hint {
+  margin-top: auto;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  font-weight: 700;
+  transition: opacity 0.4s ease;
+}
+.photo-jardin-verre .photo-hint {
+  background: rgb(255 255 255 / 0.8);
+}
+.photo-intro.is-open .photo-hint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-zoom {
+    animation: photo-zoom 12s ease-in-out infinite alternate;
+  }
+  .photo-sheen {
+    animation: photo-sheen 4.5s ease-in-out infinite;
+  }
+  .photo-flame {
+    animation: photo-flame 1.3s ease-in-out infinite alternate;
+  }
+  .photo-hint {
+    animation: photo-hint 1.6s ease-in-out infinite alternate;
+  }
+  .photo-bits i {
+    animation: photo-twinkle 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.37s);
+  }
+  .fx-sand .photo-bits i {
+    animation-name: photo-drift;
+    animation-duration: 3.4s;
+    animation-timing-function: linear;
+  }
+  .fx-petals .photo-bits i {
+    animation-name: photo-fall;
+    animation-duration: calc(6s + var(--i) * 0.25s);
+    animation-timing-function: linear;
+  }
+}
+@keyframes photo-zoom {
+  to {
+    transform: scale(1.06) translateY(-1%);
+  }
+}
+@keyframes photo-sheen {
+  60%,
+  100% {
+    background-position: -90% 0;
+  }
+}
+@keyframes photo-flame {
+  from {
+    opacity: 0.45;
+    scale: 0.94;
+  }
+  to {
+    opacity: 0.95;
+    scale: 1.08;
+  }
+}
+@keyframes photo-hint {
+  to {
+    translate: 0 -6px;
+  }
+}
+@keyframes photo-twinkle {
+  50% {
+    opacity: 1;
+    scale: 1.6;
+  }
+}
+@keyframes photo-drift {
+  from {
+    opacity: 0;
+    translate: -30px 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    translate: 90px -14px;
+  }
+}
+@keyframes photo-fall {
+  from {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    translate: 40px 110cqh;
+    rotate: 320deg;
+  }
+}

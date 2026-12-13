@@ -34,6 +34,8 @@ import { Hero } from "../sections/Hero";
 import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
+import { PhotoOpener } from "../openers/PhotoOpener";
+import { PhotoScene } from "../openers/PhotoScene";
 
 const Ornaments3D = dynamic(() => import("./Ornaments3D"), { ssr: false });
 
@@ -46,6 +48,7 @@ const OPENERS = {
   disc: Disc,
   lantern: Lantern,
   cloud: CloudOpen,
+  photo: PhotoOpener,
 };
 
 /** Moteur d'invitation : ouverture, outils (son, langue), sections du thème. */
@@ -293,6 +296,9 @@ export function InvitationApp({
           />
         ) : (
           <>
+            {theme.opener === "photo" && theme.art && (
+              <PhotoScene slug={theme.art} names={cardText} />
+            )}
             <Hero {...props} />
             {vm.config.sections.countdown && <Countdown {...props} />}
             {vm.config.sections.program && <Program {...props} />}

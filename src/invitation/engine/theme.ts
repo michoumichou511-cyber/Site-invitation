@@ -35,7 +35,7 @@ export type ThemePalette = {
 export type ThemeDefinition = {
   slug: string;
   /** Ouverture : enveloppe à sceau, porte de la Casbah, cadeau, lettre en dentelle. */
-  opener: "envelope" | "doors" | "gift" | "letter" | "book" | "disc" | "lantern" | "cloud";
+  opener: "envelope" | "doors" | "gift" | "letter" | "book" | "disc" | "lantern" | "cloud" | "photo";
   /** Après l'ouverture : sections à la suite (défaut) ou table d'objets cliquables. */
   layout?: "scrapbook" | "book" | "folders" | "deck";
   /** Dossier des décors dans public/themes/ (fleurs, sceau, cadre, soie-claire, soie-fonce). */

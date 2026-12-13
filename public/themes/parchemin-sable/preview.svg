@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 570" width="270" height="570">
+  <rect width="270" height="570" fill="#4E2C13"/>
+  <rect x="30" y="150" width="210" height="270" rx="16" fill="#F7E9CC"/>
+  <rect x="42" y="162" width="186" height="246" rx="10" fill="none" stroke="#F0C476" stroke-width="1.5"/>
+  <text x="135" y="272" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#33190A">Walid</text>
+  <text x="135" y="306" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#7C4418">&amp;</text>
+  <text x="135" y="342" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#33190A">Imene</text>
+</svg>

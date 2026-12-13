@@ -59,10 +59,23 @@ import { linChampetreTheme } from "./lin-champetre/theme";
 import { schema as nuitCelesteSchema } from "./nuit-celeste/schema";
 import { nuitCelesteTheme } from "./nuit-celeste/theme";
 
+import { schema as ecrinVeloursSchema } from "./ecrin-velours/schema";
+import { ecrinVeloursTheme } from "./ecrin-velours/theme";
+import { schema as parcheminSableSchema } from "./parchemin-sable/schema";
+import { parcheminSableTheme } from "./parchemin-sable/theme";
+import { schema as fanousHenneSchema } from "./fanous-henne/schema";
+import { fanousHenneTheme } from "./fanous-henne/theme";
+import { schema as jardinVerreSchema } from "./jardin-verre/schema";
+import { jardinVerreTheme } from "./jardin-verre/theme";
+
 type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknown> };
 
 /** Registre des thèmes : slug du modèle (templates.slug) → thème + schéma zod. */
 export const THEMES: Record<string, ThemeEntry> = {
+  "ecrin-velours": { theme: ecrinVeloursTheme, schema: ecrinVeloursSchema },
+  "parchemin-sable": { theme: parcheminSableTheme, schema: parcheminSableSchema },
+  "fanous-henne": { theme: fanousHenneTheme, schema: fanousHenneSchema },
+  "jardin-verre": { theme: jardinVerreTheme, schema: jardinVerreSchema },
   karakou: { theme: karakouTheme, schema: karakouSchema },
   "lettre-arums": { theme: lettreArumsTheme, schema: arumsSchema },
   "nuit-lanternes": { theme: nuitLanternesTheme, schema: nuitLanternesSchema },
