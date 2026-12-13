@@ -4,6 +4,7 @@ import type { HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
+import { NameCard } from "@/components/home/NameCard";
 import { LetterShowcase } from "@/components/home/LetterShowcase";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
@@ -22,6 +23,7 @@ import { Link } from "@/i18n/navigation";
 import { EVENT_TYPES } from "@/db/schema";
 import { getCatalog, getPublishedReviews } from "@/lib/catalog";
 import { demoMedia } from "@/lib/demoMedia";
+import { SITE, waLink } from "@/config/site";
 
 /** Modèles du tour du téléphone 3D, dans l'ordre des écrans (mariage, anniversaire, naissance). */
 const TOUR = ["karakou", "ciel", "baie-alger"];
@@ -114,6 +116,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
           (slug) => demoMedia(slug, locale)?.card ?? "",
         )}
+      />
+      <NameCard
+        waHref={waLink(SITE.whatsapp)}
+        labels={{
+          title: t("tryTitle"),
+          lead: t("tryLead"),
+          first: t("tryFirst"),
+          second: t("trySecond"),
+          sample1: t("trySample1"),
+          sample2: t("trySample2"),
+          kicker: t("tryKicker"),
+          order: t("tryOrder"),
+          wa: t("tryWa"),
+          waMessage: t.raw("tryWaMessage") as string,
+        }}
       />
       <InvitationWall items={catalog} locale={locale} />
       <FeaturedModels items={catalog} locale={locale} />

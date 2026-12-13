@@ -2,6 +2,8 @@ import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { Aurora } from "@/components/site/Aurora";
+import { Emblem } from "@/components/site/Emblem";
+import { Tilt } from "@/components/site/Tilt";
 import { AuroraHue } from "@/components/site/AuroraHue";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -18,6 +20,7 @@ export default function SiteLayout({ children, params }: LayoutProps<"/[locale]"
   return (
     <>
       <Aurora />
+      <Emblem className="emblem-bg" />
       <div className="scroll-progress" aria-hidden="true" />
       <SiteHeader />
       <div id="contenu">{children}</div>
@@ -28,6 +31,7 @@ export default function SiteLayout({ children, params }: LayoutProps<"/[locale]"
         from={home("barFrom", { price: packs("essentiel.price") })}
       />
       <AuroraHue />
+      <Tilt />
       <SmoothScroll />
     </>
   );

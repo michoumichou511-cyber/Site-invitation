@@ -133,6 +133,20 @@ function Rig({
     return { pos: new Float32Array(n * 3), vel, n };
   }, []);
 
+  // Bords fondus de la soie : un tissu qui se perd dans la nuit, pas un rectangle.
+  const fade = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d")!;
+    const r = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+    r.addColorStop(0, "#fff");
+    r.addColorStop(0.55, "#bbb");
+    r.addColorStop(1, "#000");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }, []);
+
   useGuard(Boolean(parts && tex), onReady, onLost);
 
   useFrame(({ camera }, dt) => {
@@ -156,7 +170,7 @@ function Rig({
         (0.5 * e + Math.sin(p * 9) * 0.05 * (1 - e)) * dir,
         0.6 * e * dir,
       );
-      r.scale.setScalar((narrow ? 0.62 : 0.8) * (1 + pull * 0.12 - fin * 0.25));
+      r.scale.setScalar((narrow ? 0.55 : 0.8) * (1 + pull * (narrow ? -0.08 : 0.12) - fin * 0.25));
     }
     if (silk.current) silk.current.position.z = -0.25 - e * 1.9;
     if (back.current) back.current.position.z = -e * 1.0;
@@ -225,8 +239,15 @@ function Rig({
       <directionalLight position={[-4, -1, 3]} intensity={0.6} color="#e8c98a" />
       <group ref={root}>
         <mesh ref={silk} position={[0, 0, -0.25]}>
-          <planeGeometry args={[5.6, 4.0]} />
-          <meshStandardMaterial map={tex.silk} roughness={0.35} metalness={0.1} />
+          <planeGeometry args={[7, 5.4]} />
+          <meshStandardMaterial
+            map={tex.silk}
+            alphaMap={fade}
+            transparent
+            depthWrite={false}
+            roughness={0.35}
+            metalness={0.1}
+          />
         </mesh>
         <mesh ref={back} geometry={parts.env_back}>
           {paper("#41281a")}

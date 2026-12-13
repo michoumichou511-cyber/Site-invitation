@@ -238,6 +238,7 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
             <article
               key={id}
               style={rank(n)}
+              data-tilt=""
               className={`reveal frame flex flex-col gap-5 p-7 ${popular ? "frame-night md:py-12" : ""}`}
             >
               {popular && (

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Emblem } from "./Emblem";
 
 /**
  * Bandeau d'ouverture des pages de la vitrine : grande image sombre (parallaxe CSS au défilement),
@@ -30,6 +31,7 @@ export function PageHero({
         decoding="async"
       />
       <div className="phero-veil" aria-hidden="true" />
+      <Emblem className="emblem-hero" />
       <div className="phero-in mx-auto max-w-site px-4">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="phero-title">{title}</h1>

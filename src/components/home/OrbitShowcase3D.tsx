@@ -74,7 +74,7 @@ function Rig({
     const t = clock.elapsedTime;
     if (root.current) {
       root.current.position.set(narrow ? 0 : 1.65 * dir, narrow ? 0.9 : 0, 0);
-      root.current.scale.setScalar(narrow ? 0.5 : 0.74);
+      root.current.scale.setScalar(narrow ? 0.36 : 0.74);
       root.current.rotation.x = 0.22 + Math.sin(p * 6) * 0.06;
     }
     if (ring.current) ring.current.rotation.y = -p * Math.PI * 2 * dir;

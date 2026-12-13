@@ -21,6 +21,16 @@
     "back": "Retour"
   },
   "home": {
+    "tryTitle": "Essayez avec vos prénoms",
+    "tryLead": "Écrivez-les : la carte les grave aussitôt. Ensuite, créez votre invitation en quelques minutes ou demandez-nous de l'aide.",
+    "tryFirst": "Premier prénom",
+    "trySecond": "Deuxième prénom",
+    "trySample1": "Yacine",
+    "trySample2": "Meriem",
+    "tryKicker": "Vous êtes invités",
+    "tryOrder": "Créer mon invitation",
+    "tryWa": "Demander sur WhatsApp",
+    "tryWaMessage": "Bonjour Lou'lou'a, je voudrais une invitation{names}.",
     "brand": "Lou'lou'a",
     "title": "Des invitations qui font « waouh »",
     "subtitle": "Mariage, fiançailles, anniversaire, naissance : une invitation animée, en français et en arabe, avec RSVP, carte et musique.",
