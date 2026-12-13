@@ -3,9 +3,12 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Emblem } from "@/components/site/Emblem";
 import { onFirstInteraction } from "@/lib/idle";
+import { InviteFx } from "./InviteFx";
 
 export type BuilderProps = {
   title: string;
+  /** Invitation à toucher ou bouger la scène. */
+  hint: string;
   steps: { title: string; text: string }[];
   /** Noms des couches montrées à l'écart : soie, enveloppe, carte, dentelle, sceau, fleurs. */
   labels: string[];
@@ -43,7 +46,15 @@ const PETALS = Array.from({ length: 28 }, (_, i) => i);
  * (GSAP ScrollTrigger sur transform et opacité) : aucune vidéo, rien d'épinglé en JavaScript.
  * Sans JavaScript, en « moins de mouvement » ou sur appareil modeste : la liste simple reste.
  */
-export function InviteBuilder({ title, steps, labels, card, example, children }: BuilderProps) {
+export function InviteBuilder({
+  title,
+  hint,
+  steps,
+  labels,
+  card,
+  example,
+  children,
+}: BuilderProps) {
   const root = useRef<HTMLElement>(null);
   const fallback = useRef<HTMLDivElement>(null);
 
@@ -260,6 +271,8 @@ export function InviteBuilder({ title, steps, labels, card, example, children }:
       <div data-track className="bld-track">
         <div data-pin className="bld-pin">
           <h2 className="eyebrow bld-title">{title}</h2>
+          <InviteFx />
+          <p className="bld-hint">{hint}</p>
 
           <div className="bld-stage" aria-hidden="true">
             <div data-orbit className="bld-orbit">

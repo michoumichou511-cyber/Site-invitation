@@ -103,6 +103,17 @@ Vitrine (accueil, modèles, tarifs, avis, FAQ, contact) : thème sombre « auror
 #060A1A, taches animées, verre, or et rose) ; commande, suivi, compte : style clair calme. Détails
 dans docs/UI_UX.md. Pas de pin GSAP (utiliser position: sticky) : le CLS doit rester à 0.
 
+## Skills (demande de la propriétaire, 13/12/2026)
+
+- Avant tout travail de design, d'animation ou de 3D, ouvrir le SKILL.md des skills qui
+  s'appliquent (.agents/skills : Blender, Poly Haven, GSAP, impeccable, emil, taste,
+  reanimate) et les suivre sans attendre qu'on le demande.
+- S'il en manque un, en chercher et l'installer avec `npx skills add <owner/repo> -y`, puis
+  l'utiliser tout de suite. Lire son SKILL.md et ses scripts avant de les exécuter (ils ont
+  tous les droits de la session) ; dépôt douteux ou script qui envoie des données : demander.
+- Blender se pilote en arrière-plan (`blender --background --python scripts/…`) : sa fenêtre
+  plante sur ce PC (RivaTuner + pilote Intel), donc pas de module MCP.
+
 ## Définition de « terminé »
 
 lint + typecheck + tests + build OK, vérifié en fr ET ar à 375x812, critères

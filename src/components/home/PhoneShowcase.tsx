@@ -53,7 +53,7 @@ const ICONS = {
 const CHIP_PLAN: { icon: Chip["icon"]; on: number[]; style: React.CSSProperties }[] = [
   { icon: "check", on: [0], style: { top: "20%", insetInlineEnd: "5%" } },
   { icon: "pin", on: [0], style: { top: "62%", insetInlineEnd: "3%" } },
-  { icon: "music", on: [0], style: { top: "28%", insetInlineStart: "40%" } },
+  { icon: "music", on: [0], style: { top: "28%", insetInlineStart: "44%" } },
   { icon: "clock", on: [0], style: { top: "74%", insetInlineStart: "41%" } },
 ];
 

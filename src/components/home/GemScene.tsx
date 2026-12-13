@@ -1,29 +1,28 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { AdaptiveQuality, maxDpr } from "../../invitation/openers/three-kit";
+import {
+  AdaptiveQuality,
+  maxDpr,
+  useParts,
+  brushedTexture,
+} from "../../invitation/openers/three-kit";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-/** Étoile à huit branches (khatam) : deux carrés tournés de 45°, extrudés avec biseau. */
-function starShape() {
-  const s = new THREE.Shape();
-  const pts = 16;
-  for (let i = 0; i < pts; i++) {
-    const r = i % 2 === 0 ? 1.25 : 0.78;
-    const a = (i / pts) * Math.PI * 2;
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r;
-    if (i === 0) s.moveTo(x, y);
-    else s.lineTo(x, y);
-  }
-  s.closePath();
-  return s;
-}
-
-const GOLD = "#d7c099";
-const BLUE = "#4f8dbb";
-const ROSE = "#e8a0b4";
+const GOLD = "#e6c27a";
+const BLUE = "#6aa8d8";
+const ROSE = "#ee9fb6";
+/** Pièces de public/models/gem.glb (scripts/decor_blender.py). */
+const NAMES = [
+  "gem_star",
+  "gem_inlay",
+  "gem_ring1",
+  "gem_ring2",
+  "gem_ring3",
+  "gem_pearl",
+  "gem_stone",
+];
 
 /** Objet central + anneaux + perles, qui suivent la souris et le défilement. */
 function Cluster({
@@ -34,20 +33,10 @@ function Cluster({
   scroll: React.RefObject<number>;
 }) {
   const root = useRef<THREE.Group>(null);
-  const star = useRef<THREE.Mesh>(null);
+  const star = useRef<THREE.Group>(null);
+  const parts = useParts("/models/gem.glb", NAMES);
   const rings = useRef<THREE.Group>(null);
   const pearls = useRef<THREE.Group>(null);
-  const geo = useMemo(
-    () =>
-      new THREE.ExtrudeGeometry(starShape(), {
-        depth: 0.35,
-        bevelEnabled: true,
-        bevelThickness: 0.08,
-        bevelSize: 0.06,
-        bevelSegments: 5,
-      }).translate(0, 0, -0.17),
-    [],
-  );
   const pearlData = useMemo(
     () =>
       Array.from({ length: 16 }, (_, i) => {
@@ -84,24 +73,45 @@ function Cluster({
     if (pearls.current) pearls.current.rotation.z = -t * 0.08;
   });
 
+  if (!parts) return null;
+  const metal = (color: string, rough = 0.2) => (
+    <meshStandardMaterial
+      color={color}
+      metalness={1}
+      roughness={rough * 1.7}
+      roughnessMap={brushedTexture()}
+      envMapIntensity={1.6}
+    />
+  );
   return (
     <group ref={root}>
-      <mesh ref={star} geometry={geo}>
-        <meshStandardMaterial color={GOLD} metalness={0.85} roughness={0.28} />
-      </mesh>
+      <group ref={star}>
+        <mesh geometry={parts.gem_star}>{metal(GOLD)}</mesh>
+        <mesh geometry={parts.gem_inlay}>{metal(ROSE, 0.24)}</mesh>
+      </group>
       <group ref={rings}>
-        {[1.75, 2.05, 2.35].map((r, i) => (
-          <mesh key={r}>
-            <torusGeometry args={[r, 0.022 + i * 0.006, 12, 120]} />
-            <meshStandardMaterial color={i === 1 ? BLUE : GOLD} metalness={0.7} roughness={0.3} />
-          </mesh>
-        ))}
+        <mesh geometry={parts.gem_ring1}>{metal(GOLD, 0.18)}</mesh>
+        <mesh geometry={parts.gem_ring2}>{metal(BLUE, 0.2)}</mesh>
+        <mesh geometry={parts.gem_ring3}>{metal(GOLD, 0.24)}</mesh>
       </group>
       <group ref={pearls}>
         {pearlData.map((p, i) => (
-          <mesh key={i} position={[p.x, p.y, p.z]}>
-            <sphereGeometry args={[p.s, 20, 20]} />
-            <meshStandardMaterial color={p.c} metalness={0.5} roughness={0.25} />
+          // une perle nacrée et une pierre taillée en alternance
+          <mesh
+            key={i}
+            geometry={i % 2 ? parts.gem_stone : parts.gem_pearl}
+            position={[p.x, p.y, p.z]}
+            rotation={[i, i * 0.7, 0]}
+            scale={p.s * (i % 2 ? 1.4 : 1)}
+          >
+            <meshPhysicalMaterial
+              color={p.c}
+              metalness={i % 2 ? 0.9 : 0.25}
+              roughness={i % 2 ? 0.06 : 0.14}
+              clearcoat={1}
+              envMapIntensity={1.8}
+              flatShading={i % 2 === 1}
+            />
           </mesh>
         ))}
       </group>
@@ -109,7 +119,7 @@ function Cluster({
   );
 }
 
-/** Scène 3D légère, 100 % procédurale (aucun modèle téléchargé). Chargée à la demande. */
+/** Scène 3D légère : bijoux modélisés avec Blender (≈ 370 Ko), chargée à la demande. */
 export default function GemScene({
   pointer,
   scroll,
@@ -121,7 +131,7 @@ export default function GemScene({
 }) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 6.2], fov: 42 }}
+      camera={{ position: [0, 0, 8.2], fov: 42 }}
       dpr={[1, maxDpr()]}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

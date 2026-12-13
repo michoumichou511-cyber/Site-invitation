@@ -165,6 +165,34 @@ export function textTexture(
   return t;
 }
 
+let brushed: THREE.CanvasTexture | null = null;
+
+/** Métal brossé : fines stries de rugosité, calculées une fois (aucun fichier à télécharger). */
+export function brushedTexture() {
+  if (brushed) return brushed;
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#b4b4b4";
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) {
+    const v = 120 + ((i * 97) % 135);
+    g.strokeStyle = `rgb(${v},${v},${v})`;
+    g.globalAlpha = 0.35;
+    g.lineWidth = 0.6 + ((i * 13) % 10) / 10;
+    const y = (i * 37.77) % 512;
+    const x = (i * 211.3) % 512;
+    g.beginPath();
+    g.moveTo(x - 180, y);
+    g.lineTo(x + 180, y);
+    g.stroke();
+  }
+  brushed = new THREE.CanvasTexture(c);
+  brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping;
+  brushed.anisotropy = 16;
+  return brushed;
+}
+
 export const scriptFont = () =>
   getComputedStyle(
     document.querySelector(".gift-card, .doors-inside span, .letter-names, .env-card span") ??

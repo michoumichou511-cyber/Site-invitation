@@ -1,4 +1,10 @@
 {
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette adresse n'existe pas ou n'existe plus. Revenez à l'accueil ou parcourez les modèles.",
+    "home": "Retour à l'accueil",
+    "models": "Voir les modèles"
+  },
   "meta": {
     "brand": "Lou'lou'a",
     "title": "Lou'lou'a — Invitations digitales animées",
@@ -77,6 +83,7 @@
       "Naissance · modèle Baie d'Alger"
     ],
     "howTitle": "Quatre étapes, livré en 24 h",
+    "buildHint": "Bougez la souris ou le doigt : elle vous suit. Touchez pour la fêter.",
     "buildTitle": "Regarde ton invitation se créer",
     "buildStep1": "Elle est faite de couches",
     "buildStep1p": "Soie, enveloppe, carte, dentelle, sceau, fleurs : chaque modèle est dessiné couche par couche, ce n'est jamais une simple photo.",

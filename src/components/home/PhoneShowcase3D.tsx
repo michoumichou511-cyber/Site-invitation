@@ -7,7 +7,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { AdaptiveQuality, bake, maxDpr, useGuard } from "../../invitation/openers/three-kit";
+import {
+  AdaptiveQuality,
+  bake,
+  maxDpr,
+  useGuard,
+  brushedTexture,
+} from "../../invitation/openers/three-kit";
 
 /**
  * iPhone réaliste modélisé avec Sculta (scripts/iphone.sculta → public/models/iphone.glb), piloté
@@ -233,7 +239,13 @@ function Rig({
 
   if (!p) return null;
   const titanium = (
-    <meshStandardMaterial color="#34343b" metalness={1} roughness={0.3} envMapIntensity={1.7} />
+    <meshStandardMaterial
+      color="#45454e"
+      metalness={1}
+      roughness={0.48}
+      roughnessMap={brushedTexture()}
+      envMapIntensity={1.8}
+    />
   );
   const glass = (
     <meshPhysicalMaterial

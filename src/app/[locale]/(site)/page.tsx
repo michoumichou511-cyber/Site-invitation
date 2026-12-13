@@ -148,6 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <GemBand title={t("gemTitle")} lead={t("gemLead")} />
       <InviteBuilder
         title={t("buildTitle")}
+        hint={t("buildHint")}
         steps={[1, 2, 3, 4, 5, 6].map((n) => ({
           title: t(`buildStep${n}`),
           text: t(`buildStep${n}p`),
