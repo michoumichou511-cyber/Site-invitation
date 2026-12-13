@@ -3106,6 +3106,10 @@ table,
 .namecard-emblem {
   width: 130px;
 }
+/* Petit format sur fond clair : couches resserrées, sinon les étoiles semblent décalées. */
+.namecard-emblem .emblem-turn svg {
+  transform: translateZ(calc(var(--z) * 4px));
+}
 .namecard-kicker {
   font-size: 12px;
   font-weight: 700;
