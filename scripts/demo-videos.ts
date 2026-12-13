@@ -82,6 +82,14 @@ for (const demo of DEMOS) {
     await pg.evaluate(() => window.postMessage({ type: "louloua:open" }, location.origin));
     await sleep(4200);
     await shot("card-hd");
+    // Invitation entière (bornée à 4096 px de haut, limite des cartes graphiques de téléphone).
+    const full = join(tmpdir(), `louloua-long-${model}.png`);
+    await pg.screenshot({ path: full, fullPage: true });
+    ffmpeg(
+      ...["-i", full, "-vf", "scale=810:-2,crop=iw:min(ih\\,4096):0:0"],
+      ...["-c:v", "libwebp", "-quality", "84", join(out, `long-hd${suffix}.webp`)],
+    );
+    rmSync(full, { force: true });
     await ctx.close();
     console.log(`✓ ${model} (${lang}) HD`);
     continue;

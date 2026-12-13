@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -21,7 +22,8 @@ export function cssColor(name: string, fallback: string) {
 
 /** Géométrie cuite dans le repère Sculta (x droite, y haut, z vers la caméra). */
 export function bake(mesh: THREE.Mesh) {
-  const g = mesh.geometry.clone();
+  // Normales lissées sous 40° : les courbes ne montrent plus leurs facettes, les arêtes vives restent.
+  const g = toCreasedNormals(mesh.geometry, (40 * Math.PI) / 180);
   mesh.updateWorldMatrix(true, false);
   g.applyMatrix4(mesh.matrixWorld);
   g.rotateX(Math.PI / 2);
@@ -84,6 +86,8 @@ export const maxDpr = (cap = 3) => {
 export function AdaptiveQuality({ max }: { max: number }) {
   const setDpr = useThree((s) => s.setDpr);
   const f = useRef({ dpr: max, acc: 0, n: 0, good: 0 });
+  // Jamais sous la résolution de l'écran : en dessous, la 3D paraît pixelisée.
+  const floor = Math.min(max, Math.max(1, window.devicePixelRatio || 1));
   useFrame((_, dt) => {
     const s = f.current;
     if ("__cap3d" in window) return; // capture des séquences : pleine résolution
@@ -93,9 +97,9 @@ export function AdaptiveQuality({ max }: { max: number }) {
     const avg = s.acc / s.n;
     s.acc = 0;
     s.n = 0;
-    if (avg > 1 / 50 && s.dpr > 1) {
+    if (avg > 1 / 50 && s.dpr > floor) {
       s.good = 0;
-      s.dpr = Math.max(1, s.dpr - 0.3);
+      s.dpr = Math.max(floor, s.dpr - 0.3);
       setDpr(s.dpr);
     } else if (avg < 1 / 57 && s.dpr < max && ++s.good >= 4) {
       s.good = 0;

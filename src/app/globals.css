@@ -3295,3 +3295,18 @@ html.is-scrolling :is(.bld-card, .bld-stage)::before,
 html.is-scrolling :is(.bld-card, .bld-stage)::after {
   animation-play-state: paused;
 }
+
+/* Ordinateur : le texte passe du côté opposé au téléphone quand celui-ci traverse l'écran. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .show3d:not(.orbit3d, .letter3d) .show3d-copy {
+    inset-inline: clamp(20px, 6vw, 96px);
+    width: auto;
+  }
+  .show3d:not(.orbit3d, .letter3d) .show3d-chapter {
+    inset-inline: 0 auto;
+    width: min(30rem, 40vw);
+  }
+  .show3d:not(.orbit3d, .letter3d) .show3d-chapter[data-side="end"] {
+    inset-inline: auto 0;
+  }
+}

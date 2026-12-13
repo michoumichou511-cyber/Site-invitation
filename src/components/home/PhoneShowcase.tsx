@@ -51,10 +51,10 @@ const ICONS = {
 
 /** Où chaque pastille de verre apparaît (index = étape : 0 héro … 4 WhatsApp) et sa place. */
 const CHIP_PLAN: { icon: Chip["icon"]; on: number[]; style: React.CSSProperties }[] = [
-  { icon: "check", on: [0, 3, 4], style: { top: "20%", insetInlineEnd: "5%" } },
-  { icon: "pin", on: [0, 2], style: { top: "62%", insetInlineEnd: "3%" } },
-  { icon: "music", on: [0, 1], style: { top: "28%", insetInlineStart: "40%" } },
-  { icon: "clock", on: [0, 2, 4], style: { top: "74%", insetInlineStart: "41%" } },
+  { icon: "check", on: [0], style: { top: "20%", insetInlineEnd: "5%" } },
+  { icon: "pin", on: [0], style: { top: "62%", insetInlineEnd: "3%" } },
+  { icon: "music", on: [0], style: { top: "28%", insetInlineStart: "40%" } },
+  { icon: "clock", on: [0], style: { top: "74%", insetInlineStart: "41%" } },
 ];
 
 const subscribeNarrow = (cb: () => void) => {
@@ -237,6 +237,7 @@ export function PhoneShowcase({
               key={c.title}
               className="show3d-chapter"
               data-on={step === i + 1 ? "1" : undefined}
+              data-side={i % 2 ? "end" : undefined}
             >
               <h2>{c.title}</h2>
               <p>{c.text}</p>

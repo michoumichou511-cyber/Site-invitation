@@ -16,16 +16,42 @@ import { AdaptiveQuality, bake, maxDpr, useGuard } from "../../invitation/opener
  * réfléchies sur le métal). Le défilement est amorti à chaque image : aucun à-coup.
  */
 type Key = { p: number; x: number; y: number; rx: number; ry: number; rz: number; s: number };
+/** Ordinateur : le téléphone traverse l'écran à chaque étape (droite ↔ gauche) en faisant un
+ * tour complet, reste de face pendant qu'on lit, puis sort par la gauche. */
+const TURN = Math.PI * 2;
 const KEYS: Key[] = [
-  { p: 0.0, x: 1.35, y: 0.0, rx: 0.12, ry: -0.5, rz: -0.05, s: 1.0 },
-  { p: 0.13, x: 1.2, y: 0.05, rx: 0.08, ry: -0.35, rz: 0.0, s: 1.06 },
-  { p: 0.3, x: 1.1, y: 0.0, rx: 0.06, ry: -0.2, rz: 0.0, s: 1.08 },
-  { p: 0.42, x: 0.3, y: 0.0, rx: 0.05, ry: -1.5708, rz: 0.0, s: 1.02 },
-  { p: 0.56, x: 0.2, y: 0.0, rx: 0.28, ry: -3.35, rz: 0.12, s: 1.18 },
-  { p: 0.7, x: -0.6, y: 0.0, rx: 0.12, ry: -4.5, rz: 0.05, s: 1.08 },
-  { p: 0.82, x: 1.25, y: 0.0, rx: 0.1, ry: -6.65, rz: 0.0, s: 1.08 },
-  { p: 1.0, x: 0.75, y: -0.05, rx: 0.0, ry: -6.2832, rz: -1.5708, s: 1.12 },
+  { p: 0.0, x: 2.4, y: 0.0, rx: 0.1, ry: -0.45, rz: -0.04, s: 1.05 },
+  { p: 0.09, x: 2.4, y: 0.0, rx: 0.08, ry: -0.35, rz: 0.0, s: 1.08 },
+  { p: 0.17, x: 2.3, y: 0.0, rx: 0.04, ry: -0.24, rz: 0.0, s: 1.14 },
+  { p: 0.29, x: 2.3, y: 0.0, rx: 0.04, ry: -0.14, rz: 0.0, s: 1.14 },
+  { p: 0.345, x: 0.0, y: 1.15, rx: 0.14, ry: -TURN / 2, rz: 0.12, s: 0.72 },
+  { p: 0.4, x: -2.3, y: 0.0, rx: 0.04, ry: 0.24 - TURN, rz: 0.06, s: 1.14 },
+  { p: 0.52, x: -2.3, y: 0.0, rx: 0.04, ry: 0.14 - TURN, rz: 0.0, s: 1.14 },
+  { p: 0.575, x: 0.0, y: 1.15, rx: 0.14, ry: -TURN * 1.5, rz: -0.12, s: 0.72 },
+  { p: 0.63, x: 2.3, y: 0.0, rx: 0.04, ry: -0.24 - TURN * 2, rz: -0.06, s: 1.14 },
+  { p: 0.74, x: 2.3, y: 0.0, rx: 0.04, ry: -0.14 - TURN * 2, rz: 0.0, s: 1.14 },
+  { p: 0.795, x: 0.0, y: 1.15, rx: 0.14, ry: -TURN * 2.5, rz: 0.12, s: 0.72 },
+  { p: 0.85, x: -2.3, y: 0.0, rx: 0.04, ry: 0.22 - TURN * 3, rz: 0.06, s: 1.14 },
+  { p: 0.93, x: -2.3, y: 0.0, rx: 0.04, ry: 0.14 - TURN * 3, rz: 0.0, s: 1.14 },
+  { p: 1.0, x: -8.5, y: 0.2, rx: 0.1, ry: -TURN * 3.6, rz: 0.45, s: 0.9 },
 ];
+/** Téléphone (écran étroit) : il reste au centre, tourne sur lui-même à chaque étape, puis
+ * disparaît vers la gauche. */
+const KEYS_M: Key[] = [
+  { p: 0.0, x: 0, y: 0.95, rx: 0.08, ry: -0.3, rz: -0.03, s: 0.74 },
+  { p: 0.09, x: 0, y: 0.95, rx: 0.06, ry: -0.2, rz: 0.0, s: 0.76 },
+  { p: 0.17, x: 0, y: 0.55, rx: 0.04, ry: -TURN + 0.18, rz: 0.0, s: 0.82 },
+  { p: 0.29, x: 0, y: 0.55, rx: 0.04, ry: -TURN - 0.14, rz: 0.0, s: 0.82 },
+  { p: 0.4, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 2 + 0.18, rz: 0.0, s: 0.82 },
+  { p: 0.52, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 2 - 0.14, rz: 0.0, s: 0.82 },
+  { p: 0.63, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 3 + 0.18, rz: 0.0, s: 0.82 },
+  { p: 0.74, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 3 - 0.14, rz: 0.0, s: 0.82 },
+  { p: 0.85, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 4 + 0.18, rz: 0.0, s: 0.82 },
+  { p: 0.92, x: 0, y: 0.55, rx: 0.04, ry: -TURN * 4 - 0.14, rz: 0.0, s: 0.82 },
+  { p: 1.0, x: -4.4, y: 0.7, rx: 0.12, ry: -TURN * 4.8, rz: 0.6, s: 0.68 },
+];
+/** Bornes des étapes (mêmes que le texte, PhoneShowcase). */
+const BOUNDS = [0, 0.13, 0.34, 0.58, 0.8, 1];
 const NAMES = [
   "iph_frame",
   "iph_front",
@@ -40,7 +66,7 @@ const NAMES = [
 ];
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
-function sample(p: number): Key {
+function sample(KEYS: Key[], p: number): Key {
   const c = Math.min(1, Math.max(0, p));
   let i = 0;
   while (i < KEYS.length - 2 && c > KEYS[i + 1].p) i++;
@@ -104,6 +130,8 @@ function Rig({
   // Le HDRI (et son recalcul de reflets) est chargé avant de mesurer la fluidité.
   const [envReady, setEnvReady] = useState(false);
   const smoothP = useRef(0);
+  const born = useRef(0);
+  const viewport = useThree((st) => st.viewport);
   const planes = useRef<(THREE.Mesh | null)[]>([]);
   const alpha = useMemo(() => {
     const m = document.createElement("canvas");
@@ -169,25 +197,37 @@ function Rig({
   useGuard(Boolean(p) && envReady, onReady, onLost);
 
   useFrame((_, dt) => {
-    smoothP.current += (progress.current - smoothP.current) * (1 - Math.exp(-dt * 7));
-    const k = sample(smoothP.current);
+    smoothP.current += (progress.current - smoothP.current) * (1 - Math.exp(-dt * 6));
+    const pr = smoothP.current;
+    const k = sample(narrow ? KEYS_M : KEYS, pr);
     const dir = rtl ? -1 : 1;
+    // Arrivée : à l'ouverture, le téléphone entre par la droite en tournant sur lui-même.
+    if (p && envReady) born.current = Math.min(1, born.current + Math.min(dt, 0.05) / 1.6);
+    const away = Math.pow(1 - born.current, 3) * Math.max(0, 1 - pr / 0.1);
+    // Fenêtre étroite (tablette) : la traversée se resserre pour rester à l'écran.
+    const reach = narrow ? 1 : Math.min(1, viewport.width / 10);
     const r = root.current;
     if (r) {
-      r.position.set(
-        k.x * dir * (narrow ? 0.18 : 1),
-        k.y + (narrow ? 0.55 + 0.5 * Math.max(0, 1 - smoothP.current / 0.13) : 0),
-        0,
-      );
-      r.rotation.set(k.rx, k.ry * dir, k.rz * dir, "XYZ");
-      r.scale.setScalar(k.s * (narrow ? 0.78 : 1));
+      r.visible = born.current > 0;
+      r.position.set((k.x * reach + away * (narrow ? 4 : 7)) * dir, k.y, 0);
+      r.rotation.set(k.rx, (k.ry + away * Math.PI * 2) * dir, k.rz * dir, "XYZ");
+      r.scale.setScalar(k.s);
     }
-    const idx =
-      smoothP.current < 0.34 ? 0 : smoothP.current < 0.58 ? 1 : smoothP.current < 0.8 ? 2 : 3;
+    // Écran : une invitation par étape, qu'on voit défiler comme si on la lisait.
+    let idx = 0;
+    while (idx < BOUNDS.length - 2 && pr >= BOUNDS[idx + 1]) idx++;
+    const local = (pr - BOUNDS[idx]) / (BOUNDS[idx + 1] - BOUNDS[idx]);
+    const read = Math.min(1, Math.max(0, local * 1.35 - 0.2));
     planes.current.forEach((m, i) => {
       if (!m) return;
       const mat = m.material as THREE.MeshBasicMaterial;
       mat.opacity += ((i === idx ? 1 : 0) - mat.opacity) * (1 - Math.exp(-dt * 9));
+      const t = mat.map;
+      const img = t?.image as HTMLImageElement | undefined;
+      if (!t || !img?.height || i !== idx) return;
+      const frac = Math.min(1, (img.width * (2.56 / 1.2)) / img.height);
+      t.repeat.set(1, frac);
+      t.offset.y = (1 - frac) * (1 - read);
     });
   });
 
@@ -215,12 +255,12 @@ function Rig({
         <mesh geometry={p.iph_front}>{glass}</mesh>
         <mesh geometry={p.iph_back}>
           <meshPhysicalMaterial
-            color="#1b1b24"
+            color="#4a4658"
             metalness={0.35}
             roughness={0.42}
             clearcoat={0.5}
             clearcoatRoughness={0.25}
-            envMapIntensity={2.2}
+            envMapIntensity={3}
           />
         </mesh>
         <mesh geometry={p.iph_plate}>

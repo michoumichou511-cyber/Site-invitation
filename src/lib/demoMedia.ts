@@ -12,6 +12,9 @@ export type DemoMedia = {
   card: string;
   /** 1080×2340 (échelle 3), seulement pour les démos du téléphone 3D de l'accueil. */
   cardHd: string;
+  /** Enveloppe fermée et invitation entière (hautes), pour l'écran du téléphone 3D. */
+  posterHd: string;
+  longHd: string;
   /** Miniatures 200 px (mur d'invitations) : 4× moins de pixels à décoder que l'image entière. */
   posterS: string;
   cardS: string;
@@ -26,6 +29,8 @@ export function demoMedia(slug: string, lang: "fr" | "ar"): DemoMedia | null {
     poster: `${dir}/poster${s}.webp`,
     card: `${dir}/card${s}.webp`,
     cardHd: `${dir}/card-hd${s}.webp`,
+    posterHd: `${dir}/poster-hd${s}.webp`,
+    longHd: `${dir}/long-hd${s}.webp`,
     posterS: `${dir}/poster-s${s}.webp`,
     cardS: `${dir}/card-s${s}.webp`,
   };

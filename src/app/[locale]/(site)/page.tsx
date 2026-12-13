@@ -114,9 +114,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         }}
         chips={copy.chips}
         chapters={[1, 2, 3, 4].map((n) => ({ title: t(`showK${n}`), text: t(`showP${n}`) }))}
-        screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
-          (slug) => demoMedia(slug, locale)?.cardHd ?? "",
-        )}
+        screens={[
+          demoMedia("bordeaux-soie", locale)?.posterHd ?? "",
+          ...["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
+            (slug) => demoMedia(slug, locale)?.longHd ?? "",
+          ),
+        ]}
       />
       <NameCard
         waHref={waLink(SITE.whatsapp)}
