@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { bake, useGuard } from "../../invitation/openers/three-kit";
+import { AdaptiveQuality, bake, maxDpr, useGuard } from "../../invitation/openers/three-kit";
 
 /**
  * iPhone réaliste modélisé avec Sculta (scripts/iphone.sculta → public/models/iphone.glb), piloté
@@ -260,7 +260,7 @@ function Rig({
               map={m}
               alphaMap={alpha}
               transparent
-              opacity={i === 0 ? 1 : 0}
+              opacity={0}
               toneMapped={false}
               depthWrite={false}
             />
@@ -283,12 +283,13 @@ export default function PhoneShowcase3D(props: {
   const { active, ...rig } = props;
   return (
     <Canvas
-      dpr={[1, 1.6]}
+      dpr={[1, maxDpr()]}
       camera={{ position: [0, 0, 9], fov: 30 }}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
+      <AdaptiveQuality max={maxDpr()} />
       <Rig {...rig} />
     </Canvas>
   );

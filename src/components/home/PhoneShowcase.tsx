@@ -1,14 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { use3d } from "../../invitation/openers/use3d";
-
-const noopSubscribe = () => () => {};
-/** Souris + grand écran seulement : sur téléphone et tablette, un WebGL continu fait chuter le
- * défilement et le rendu est flou (résolution réduite) ; on garde le téléphone plat, net, animé
- * par le compositeur (CSS 3D). */
-const isDesktop = () => matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
 
 const PhoneShowcase3D = dynamic(() => import("./PhoneShowcase3D"), { ssr: false });
 
@@ -40,8 +34,7 @@ export function PhoneShowcase({
   // l'écran seulement sur téléphone) : l'accueil reste léger et sans WebGL à l'ouverture.
   const [near, setNear] = useState(false);
   const [narrow, setNarrow] = useState(false);
-  const desktop = useSyncExternalStore(noopSubscribe, isDesktop, () => false);
-  const mode3d = gl.active && desktop;
+  const mode3d = gl.active;
 
   useEffect(() => {
     const el = wrap.current;
@@ -97,7 +90,7 @@ export function PhoneShowcase({
             />
           </div>
         )}
-        {!(mode3d && gl.shown) && (
+        {!gl.shown && (
           <div className="show3d-flat" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
             <img src={screens[0]} alt="" width={360} height={780} loading="lazy" />

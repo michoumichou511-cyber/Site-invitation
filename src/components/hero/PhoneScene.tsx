@@ -6,7 +6,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useParts } from "../../invitation/openers/three-kit";
+import { AdaptiveQuality, maxDpr, useParts } from "../../invitation/openers/three-kit";
 import Props3D from "./Props3D";
 
 const PHONE_PARTS = [
@@ -229,7 +229,7 @@ export default function PhoneScene({
   return (
     <Canvas
       camera={{ fov: 32, position: [0, 0, 7.2] }}
-      dpr={[1, 1.5]}
+      dpr={[1, maxDpr()]}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       aria-hidden="true"
@@ -238,6 +238,7 @@ export default function PhoneScene({
         requestAnimationFrame(() => requestAnimationFrame(onReady));
       }}
     >
+      <AdaptiveQuality max={maxDpr()} />
       <CameraFit />
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 4, 6]} intensity={1.6} />

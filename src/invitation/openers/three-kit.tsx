@@ -63,6 +63,39 @@ export function useParts(url: string, names: string[]) {
   return parts;
 }
 
+/** Plafond de résolution : écran réel (netteté « 4K »), borné pour rester dans le budget de pixels. */
+export const maxDpr = (cap = 2.5) =>
+  typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, cap);
+
+/**
+ * Qualité adaptative : on part de la résolution maximale de l'écran ; si la moyenne passe sous
+ * ~50 i/s on baisse la résolution par pas, et on la remonte dès que 60 i/s sont tenus. Le
+ * défilement reste fluide sur n'importe quel appareil, et net dès que le matériel le permet.
+ */
+export function AdaptiveQuality({ max }: { max: number }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const f = useRef({ dpr: max, acc: 0, n: 0, good: 0 });
+  useFrame((_, dt) => {
+    const s = f.current;
+    if (dt > 0.12) return; // reprise après une pause : pas une saccade
+    s.acc += dt;
+    if (++s.n < 20) return;
+    const avg = s.acc / s.n;
+    s.acc = 0;
+    s.n = 0;
+    if (avg > 1 / 50 && s.dpr > 1) {
+      s.good = 0;
+      s.dpr = Math.max(1, s.dpr - 0.3);
+      setDpr(s.dpr);
+    } else if (avg < 1 / 57 && s.dpr < max && ++s.good >= 4) {
+      s.good = 0;
+      s.dpr = Math.min(max, s.dpr + 0.2);
+      setDpr(s.dpr);
+    } else if (avg >= 1 / 57) s.good = 0;
+  });
+  return null;
+}
+
 /** Signale « prêt » au premier rendu, puis « perdu » si la moyenne passe sous 35 i/s (30 images de chauffe, 60 mesurées). */
 export function useGuard(ready: boolean, onReady: () => void, onLost: () => void) {
   const f = useRef({ n: 0, sum: 0, done: false, ready: false });
