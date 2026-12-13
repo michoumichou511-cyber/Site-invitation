@@ -64,8 +64,13 @@ export function useParts(url: string, names: string[]) {
 }
 
 /** Plafond de résolution : écran réel (netteté « 4K »), borné pour rester dans le budget de pixels. */
-export const maxDpr = (cap = 2.5) =>
-  typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, cap);
+export const maxDpr = (cap = 3) => {
+  if (typeof window === "undefined") return 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, cap);
+  // Budget ≈ 8,3 millions de pixels (une image 4K) : on ne dépasse pas, quel que soit l'écran.
+  const budget = Math.sqrt(8_300_000 / Math.max(1, innerWidth * innerHeight));
+  return Math.max(1, Math.min(dpr, budget));
+};
 
 /**
  * Qualité adaptative : on part de la résolution maximale de l'écran ; si la moyenne passe sous

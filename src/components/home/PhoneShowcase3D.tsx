@@ -120,10 +120,10 @@ function Rig({
     return screens.map((u) =>
       l.load(u, (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 8;
+        t.anisotropy = gl.capabilities.getMaxAnisotropy();
       }),
     );
-  }, [screens]);
+  }, [screens, gl]);
   useEffect(() => {
     let env = studio(gl);
     scene.environment = env;

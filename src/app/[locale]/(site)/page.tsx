@@ -91,7 +91,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         rtl={locale === "ar"}
         chapters={[1, 2, 3, 4].map((n) => ({ title: t(`showK${n}`), text: t(`showP${n}`) }))}
         screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
-          (slug) => demoMedia(slug, locale)?.card ?? "",
+          (slug) => demoMedia(slug, locale)?.cardHd ?? "",
         )}
       />
       <InvitationWall items={catalog} locale={locale} />
