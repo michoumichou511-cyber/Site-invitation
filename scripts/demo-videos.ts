@@ -34,6 +34,7 @@ const lang = flag("--lang") === "ar" ? "ar" : "fr";
 const suffix = lang === "ar" ? ".ar" : "";
 const W = 360;
 const H = 780;
+const hd = args.includes("--hd");
 
 const ffmpeg = (...a: string[]) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...a]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -50,6 +51,41 @@ for (const demo of DEMOS) {
   if (only && !only.includes(model)) continue;
   const out = join("public", "demos", model);
   mkdirSync(out, { recursive: true });
+  if (hd) {
+    // Images nettes (1080x2340, échelle 3) pour l'écran du téléphone 3D : poster-hd / card-hd.
+    const ctx = await browser.newContext({
+      viewport: { width: W, height: H },
+      deviceScaleFactor: 3,
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    const pg = await ctx.newPage();
+    await pg.addInitScript(() => {
+      addEventListener("message", (e) => {
+        if ((e.data as { type?: string })?.type === "louloua:ready")
+          (window as { lReady?: boolean }).lReady = true;
+      });
+    });
+    await pg.goto(`${base}/i/${demo.slug}?play=1&lang=${lang}`, { waitUntil: "networkidle" });
+    await pg.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await pg.evaluate(() => document.fonts.ready);
+    await pg.waitForFunction(() => (window as { lReady?: boolean }).lReady === true);
+    await sleep(900);
+    const shot = async (name: string) => {
+      const png = join(tmpdir(), `louloua-hd-${model}.png`);
+      await pg.screenshot({ path: png });
+      ffmpeg("-i", png, "-c:v", "libwebp", "-quality", "90", join(out, `${name}${suffix}.webp`));
+      rmSync(png, { force: true });
+    };
+    await shot("poster-hd");
+    await pg.evaluate(() => window.postMessage({ type: "louloua:open" }, location.origin));
+    await sleep(4200);
+    await shot("card-hd");
+    await ctx.close();
+    console.log(`✓ ${model} (${lang}) HD`);
+    continue;
+  }
   const tmp = mkdtempSync(join(tmpdir(), "louloua-video-"));
 
   const context = await browser.newContext({

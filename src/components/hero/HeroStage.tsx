@@ -61,13 +61,15 @@ const ICONS = {
   ),
 };
 
-/** Téléphone 3D seulement sur un appareil qui peut le faire tourner à 60 i/s. */
+const isDesktop = () => matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
+
+/**
+ * Téléphone 3D sur tout appareil qui peut le faire tourner à 60 i/s : résolution adaptative et
+ * repli automatique en version plate sous 35 i/s (voir PhoneScene). Sur téléphone, pas de vidéo
+ * en texture (décodage + copie) : l'écran dessiné suffit, et la rotation suit le défilement.
+ */
 function canRun3D() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  // Téléphones et tablettes : version plate. Un rendu WebGL continu avec une vidéo en texture
-  // fait chuter le défilement sur un téléphone milieu de gamme, même s'il annonce 4 Go.
-  if (!matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches)
-    return false;
   const nav = navigator as Navigator & {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
@@ -164,8 +166,8 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
     // La 3D attend le premier geste (défilement, toucher, clavier) : la page reste
     // légère au chargement. Sans geste, l'aperçu statique suffit.
     return onFirstInteraction(() => {
-      // Téléphone et tablette : l'aperçu statique suffit (pas de canvas ni de WebGL).
-      if (!matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) return;
+      // Appareil modeste (téléphone peu puissant, économie de données) : l'aperçu statique.
+      if (!isDesktop() && !canRun3D()) return;
       setMode(canRun3D() ? "3d" : "canvas");
     });
   }, []);
@@ -184,7 +186,7 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
 
   // Écran du téléphone 3D : la vraie vidéo de la démo (chargée seulement en mode 3D).
   useEffect(() => {
-    if (mode !== "3d") return;
+    if (mode !== "3d" || !isDesktop()) return;
     const v = document.createElement("video");
     v.muted = true;
     v.loop = true;
@@ -247,6 +249,24 @@ export function HeroStage({ copy }: { copy: HeroCopy }) {
     const id = window.setInterval(tick, 60_000);
     return () => window.clearInterval(id);
   }, [eventDate, copy.dayTemplate]);
+
+  // Téléphone / tablette : pas d'épinglage, le téléphone pivote doucement pendant que le héro
+  // traverse l'écran (un seul écouteur passif, aucune bibliothèque).
+  useEffect(() => {
+    const el = stage.current;
+    if (mode !== "3d" || !el || isDesktop()) return;
+    const dir = copy.lang === "ar" ? -1 : 1;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+      state.current.ry = dir * (-0.42 + (p - 0.3) * 1.6);
+      state.current.rx = 0.08 + Math.sin(p * Math.PI) * 0.1;
+      state.current.y = 0;
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, [mode, copy.lang]);
 
   // Chorégraphie au scroll (GSAP ScrollTrigger, chargé à la demande).
   useEffect(() => {

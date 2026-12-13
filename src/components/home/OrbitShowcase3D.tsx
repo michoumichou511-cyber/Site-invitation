@@ -3,7 +3,13 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { inOut, useGuard, useParts } from "../../invitation/openers/three-kit";
+import {
+  AdaptiveQuality,
+  inOut,
+  maxDpr,
+  useGuard,
+  useParts,
+} from "../../invitation/openers/three-kit";
 
 /**
  * « Quatre étapes » en 3D : un anneau d'invitations (les vrais modèles) tourne autour de
@@ -47,7 +53,7 @@ function Rig({
     return extra.cards.map((u) =>
       l.load(u, (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 8;
+        t.anisotropy = 16;
       }),
     );
   }, [extra.cards]);
@@ -176,12 +182,13 @@ export default function OrbitShowcase3D(props: {
   const { active, ...rig } = props;
   return (
     <Canvas
-      dpr={[1, 1.6]}
+      dpr={[1, maxDpr()]}
       camera={{ position: [0, 0.6, 10.5], fov: 30 }}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
+      <AdaptiveQuality max={maxDpr()} />
       <Rig {...rig} />
     </Canvas>
   );

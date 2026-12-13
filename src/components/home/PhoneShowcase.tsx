@@ -115,8 +115,9 @@ export function PhoneShowcase({
     nearIo.observe(el);
     const update = () => {
       const r = el.getBoundingClientRect();
-      const span = r.height - innerHeight;
-      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      const top = 65; // hauteur de l'en-tête : la scène se fige juste dessous
+      const span = r.height - (innerHeight - top);
+      const p = span > 0 ? Math.min(1, Math.max(0, (top - r.top) / span)) : 0;
       progress.current = p;
       el.style.setProperty("--p", p.toFixed(4));
       const s = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : p < STEPS[3] ? 3 : 4;

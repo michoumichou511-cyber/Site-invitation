@@ -114,7 +114,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         chips={copy.chips}
         chapters={[1, 2, 3, 4].map((n) => ({ title: t(`showK${n}`), text: t(`showP${n}`) }))}
         screens={["bordeaux-soie", "emeraude-arche", "noir-gala", "safran-marigold"].map(
-          (slug) => demoMedia(slug, locale)?.card ?? "",
+          (slug) => demoMedia(slug, locale)?.cardHd ?? "",
         )}
       />
       <NameCard
@@ -160,7 +160,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         title={t("howTitle")}
         rtl={locale === "ar"}
         steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
-        cards={ORBIT.map((slug) => demoMedia(slug, locale)?.card ?? "").filter(Boolean)}
+        cards={ORBIT.map((slug) => demoMedia(slug, locale)?.cardHd ?? "").filter(Boolean)}
       />
       <Compare />
       <Packs />

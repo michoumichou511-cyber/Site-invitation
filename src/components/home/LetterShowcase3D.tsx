@@ -5,7 +5,13 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { inOut, useGuard, useParts } from "../../invitation/openers/three-kit";
+import {
+  AdaptiveQuality,
+  inOut,
+  maxDpr,
+  useGuard,
+  useParts,
+} from "../../invitation/openers/three-kit";
 
 /**
  * « Regarde ton invitation se créer » en vraie 3D (enveloppe modélisée avec Sculta) : au
@@ -19,42 +25,46 @@ const seg = (p: number, a: number, b: number) => inOut((p - a) / (b - a));
 
 export type LetterCard = { kicker: string; names: string; date: string; place: string };
 
+const W = 1024;
+const H = 644;
+
 function cardTexture(card: LetterCard, family: string) {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 644;
+  c.width = 2048;
+  c.height = 1288;
   const x = c.getContext("2d")!;
+  x.scale(2, 2); // dessiné en 1024x644, net en 2048x1288
   x.fillStyle = "#fbf6ea";
-  x.fillRect(0, 0, c.width, c.height);
+  x.fillRect(0, 0, W, H);
   x.strokeStyle = "#b08d4a";
   x.globalAlpha = 0.7;
   x.lineWidth = 3;
-  x.strokeRect(28, 28, c.width - 56, c.height - 56);
-  x.strokeRect(40, 40, c.width - 80, c.height - 80);
+  x.strokeRect(28, 28, W - 56, H - 56);
+  x.strokeRect(40, 40, W - 80, H - 80);
   x.globalAlpha = 1;
   x.textAlign = "center";
   x.fillStyle = "#7a5a26";
   x.font = `600 28px ${family}`;
-  x.fillText(card.kicker.toUpperCase().split("").join(" "), c.width / 2, 140);
+  x.fillText(card.kicker.toUpperCase().split("").join(" "), W / 2, 140);
   x.fillStyle = "#2b140a";
   let size = 120;
   x.font = `italic ${size}px ${family}`;
-  while (x.measureText(card.names).width > c.width - 150 && size > 50) {
+  while (x.measureText(card.names).width > W - 150 && size > 50) {
     size -= 6;
     x.font = `italic ${size}px ${family}`;
   }
-  x.fillText(card.names, c.width / 2, 320);
+  x.fillText(card.names, W / 2, 320);
   x.fillStyle = "#b08d4a";
-  x.fillRect(c.width / 2 - 70, 370, 140, 3);
+  x.fillRect(W / 2 - 70, 370, 140, 3);
   x.fillStyle = "#2b140a";
   x.font = `38px ${family}`;
-  x.fillText(card.date, c.width / 2, 450);
+  x.fillText(card.date, W / 2, 450);
   x.font = `italic 32px ${family}`;
   x.fillStyle = "#6b4f2a";
-  x.fillText(card.place, c.width / 2, 510);
+  x.fillText(card.place, W / 2, 510);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return t;
 }
 
@@ -100,7 +110,7 @@ function Rig({
       new Promise<THREE.Texture>((res) =>
         l.load(u, (t) => {
           t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = 8;
+          t.anisotropy = 16;
           res(t);
         }),
       );
@@ -323,12 +333,13 @@ export default function LetterShowcase3D(props: {
   const { active, ...rig } = props;
   return (
     <Canvas
-      dpr={[1, 1.6]}
+      dpr={[1, maxDpr()]}
       camera={{ position: [0, 0, 9], fov: 30 }}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
+      <AdaptiveQuality max={maxDpr()} />
       <Rig {...rig} />
     </Canvas>
   );

@@ -2641,8 +2641,8 @@ table,
 }
 .show3d-stick {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: 65px;
+  height: calc(100svh - 65px);
   overflow: hidden;
 }
 .show3d-beam {
@@ -2680,7 +2680,14 @@ table,
     inset-block-end: clamp(96px, 16svh, 140px);
   }
 }
+.show3d-flat {
+  perspective: 900px;
+}
 .show3d-flat img {
+  /* Téléphone plat net : la rotation suit --p (0 → 1) et reste sur le compositeur (60 i/s). */
+  transform: rotateY(calc((var(--p, 0) - 0.5) * -70deg)) rotateX(calc(var(--p, 0) * 8deg - 2deg))
+    scale(calc(0.92 + var(--p, 0) * 0.1));
+  will-change: transform;
   height: 100%;
   width: auto;
   border-radius: 34px;
@@ -2764,7 +2771,8 @@ table,
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* « contain » : le téléphone et la lettre ne sont jamais coupés par un écran court. */
+  object-fit: contain;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2902,7 +2910,7 @@ table,
 }
 .letter3d-title {
   position: absolute;
-  inset-block-start: 84px;
+  inset-block-start: 20px;
   inset-inline-start: clamp(20px, 6vw, 96px);
   z-index: 2;
   color: #e8c98a;
@@ -2936,7 +2944,7 @@ table,
 }
 @media (max-width: 767px) {
   .letter3d-title {
-    inset-block-start: 72px;
+    inset-block-start: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

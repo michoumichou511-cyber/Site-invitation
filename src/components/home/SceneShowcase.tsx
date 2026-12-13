@@ -79,8 +79,9 @@ export function SceneShowcase<E>({
     nearIo.observe(el);
     const update = () => {
       const r = el.getBoundingClientRect();
-      const span = r.height - innerHeight;
-      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      const top = 65; // hauteur de l'en-tête : la scène se fige juste dessous
+      const span = r.height - (innerHeight - top);
+      const p = span > 0 ? Math.min(1, Math.max(0, (top - r.top) / span)) : 0;
       progress.current = p;
       const s = Math.min(count - 1, Math.floor(p * count));
       setStep((prev) => (prev === s ? prev : s));

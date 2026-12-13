@@ -1,6 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
+import { AdaptiveQuality, maxDpr } from "../../invitation/openers/three-kit";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -121,7 +122,7 @@ export default function GemScene({
   return (
     <Canvas
       camera={{ position: [0, 0, 6.2], fov: 42 }}
-      dpr={[1, 1.5]}
+      dpr={[1, maxDpr()]}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ background: "transparent" }}
@@ -130,6 +131,7 @@ export default function GemScene({
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <pointLight position={[-4, -2, 3]} intensity={18} color="#e8a0b4" />
       <pointLight position={[4, 2, -2]} intensity={14} color="#4f8dbb" />
+      <AdaptiveQuality max={maxDpr()} />
       <Cluster pointer={pointer} scroll={scroll} />
     </Canvas>
   );

@@ -36,6 +36,8 @@ export async function TemplateCard({
         {/* eslint-disable-next-line @next/next/no-img-element -- aperçus WebP/SVG déjà optimisés */}
         <img
           src={media?.card ?? item.previewImage}
+          srcSet={media ? `${media.card} 360w, ${media.cardHd} 1080w` : undefined}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
           alt=""
           width={360}
           height={780}
