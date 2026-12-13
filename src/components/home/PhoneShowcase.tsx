@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 import { use3d } from "../../invitation/openers/use3d";
 import { ShowcaseFrames } from "./ShowcaseFrames";
 
@@ -86,6 +87,10 @@ export function PhoneShowcase({
   rtl: boolean;
 }) {
   const gl = use3d();
+  // Le modèle et le premier écran sont demandés dès le HTML, avant la 3D : le téléphone arrive
+  // plus tôt en 4G.
+  preload("/models/iphone.glb", { as: "fetch", crossOrigin: "anonymous" });
+  if (screens[0]) preload(screens[0], { as: "image", crossOrigin: "anonymous" });
   const narrow = useSyncExternalStore(
     subscribeNarrow,
     () => innerWidth < 768,
@@ -175,13 +180,6 @@ export function PhoneShowcase({
             near={near}
           />
         )}
-        {mode3d && !gl.shown && (
-          <div className="show3d-flat" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
-            <img src={screens[0]} alt="" width={360} height={780} loading="lazy" />
-          </div>
-        )}
-
         <div className="show3d-chips" aria-hidden="true">
           {CHIP_PLAN.map((c, i) => {
             const chip = chips.find((x) => x.icon === c.icon);

@@ -208,7 +208,9 @@ function Rig({
     const k = sample(narrow ? KEYS_M : KEYS, pr);
     const dir = rtl ? -1 : 1;
     // Arrivée : à l'ouverture, le téléphone entre par la droite en tournant sur lui-même.
-    if (p && envReady) born.current = Math.min(1, born.current + Math.min(dt, 0.05) / 1.6);
+    // Dès que la forme et le premier écran sont là (les reflets du studio arrivent ensuite).
+    const ready = p && (maps[0]?.image as HTMLImageElement | undefined)?.width;
+    if (ready) born.current = Math.min(1, born.current + Math.min(dt, 0.05) / 1.6);
     const away = Math.pow(1 - born.current, 3) * Math.max(0, 1 - pr / 0.1);
     // Fenêtre étroite (tablette) : la traversée se resserre pour rester à l'écran.
     const reach = narrow ? 1 : Math.min(1, viewport.width / 10);

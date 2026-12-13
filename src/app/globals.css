@@ -2637,37 +2637,10 @@ table,
 .show3d-canvas * {
   pointer-events: none !important;
 }
-.show3d-flat {
-  position: absolute;
-  inset-block: 12% 12%;
-  inset-inline-end: 12%;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-}
 @media (max-width: 767px) {
-  .show3d-flat {
-    inset-block: 10% auto;
-    inset-inline: 0;
-    height: 52svh;
-  }
   .show3d-copy {
     inset-block-end: clamp(96px, 16svh, 140px);
   }
-}
-.show3d-flat {
-  perspective: 900px;
-}
-.show3d-flat img {
-  /* Téléphone plat net : la rotation suit --p (0 → 1) et reste sur le compositeur (60 i/s). */
-  transform: rotateY(calc((var(--p, 0) - 0.5) * -70deg)) rotateX(calc(var(--p, 0) * 8deg - 2deg))
-    scale(calc(0.92 + var(--p, 0) * 0.1));
-  will-change: transform;
-  height: 100%;
-  width: auto;
-  border-radius: 34px;
-  border: 8px solid #1c1c22;
-  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.8);
 }
 .show3d-copy {
   position: absolute;
@@ -2731,11 +2704,6 @@ table,
     opacity: 1;
     translate: none;
     filter: none;
-  }
-  .show3d-flat {
-    position: static;
-    height: 420px;
-    margin-bottom: 32px;
   }
 }
 
@@ -3333,5 +3301,13 @@ html.is-scrolling :is(.bld-card, .bld-stage)::after {
   .bld-hint {
     inset-block-start: 62px;
     font-size: 12px;
+  }
+}
+
+/* Téléphone (écran tactile étroit) : défilement du téléphone 3D plus long, un coup de doigt ne
+   saute plus d'étape. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .show3d:not(.orbit3d) {
+    height: 900svh;
   }
 }

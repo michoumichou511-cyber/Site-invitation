@@ -65,10 +65,14 @@ def finish(name, bm, bevel=0.0, segments=5):
         mod.angle_limit = math.radians(35)
         mod.use_clamp_overlap = True
         bpy.ops.object.modifier_apply(modifier=mod.name)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.cube_project(cube_size=0.8)  # coordonnées de texture (métal brossé)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if name == "iph_frame":  # coordonnées de texture : seulement pour le métal brossé
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.cube_project(cube_size=0.8)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    else:
+        while obj.data.uv_layers:
+            obj.data.uv_layers.remove(obj.data.uv_layers[0])
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
     obj.select_set(False)
     return obj
