@@ -53,8 +53,8 @@ const ICONS = {
 const CHIP_PLAN: { icon: Chip["icon"]; on: number[]; style: React.CSSProperties }[] = [
   { icon: "check", on: [0, 3, 4], style: { top: "20%", insetInlineEnd: "5%" } },
   { icon: "pin", on: [0, 2], style: { top: "62%", insetInlineEnd: "3%" } },
-  { icon: "music", on: [0, 1], style: { top: "28%", insetInlineStart: "46%" } },
-  { icon: "clock", on: [0, 2, 4], style: { top: "74%", insetInlineStart: "44%" } },
+  { icon: "music", on: [0, 1], style: { top: "28%", insetInlineStart: "40%" } },
+  { icon: "clock", on: [0, 2, 4], style: { top: "74%", insetInlineStart: "41%" } },
 ];
 
 const subscribeNarrow = (cb: () => void) => {

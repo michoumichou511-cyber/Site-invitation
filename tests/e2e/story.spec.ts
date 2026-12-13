@@ -1,10 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// Scènes 3D de l'accueil pilotées par le défilement (lettre « #creation », anneau « #etapes ») :
+// Scènes 3D de l'accueil pilotées par le défilement (anneau « #etapes » ; l'invitation qui se construit est dans builder.spec) :
 // les étapes se succèdent, le sens de lecture suit la langue, aucune erreur, pas de débordement.
 
 const SCENES = [
-  { id: "#creation", steps: 6, first: "Elle est faite de couches", last: "Elle part sur WhatsApp" },
   { id: "#etapes", steps: 4, first: "Choisissez un modèle", last: "Partagez" },
 ] as const;
 

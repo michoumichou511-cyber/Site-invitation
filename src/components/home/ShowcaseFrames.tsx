@@ -90,7 +90,9 @@ export function ShowcaseFrames({
         cv.width = im.naturalWidth;
         cv.height = im.naturalHeight;
       }
-      cv.getContext("2d")?.drawImage(im, 0, 0);
+      const g = cv.getContext("2d");
+      g?.clearRect(0, 0, cv.width, cv.height); // images transparentes : pas de traînée
+      g?.drawImage(im, 0, 0);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);

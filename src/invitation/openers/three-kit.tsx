@@ -82,6 +82,7 @@ export function AdaptiveQuality({ max }: { max: number }) {
   const f = useRef({ dpr: max, acc: 0, n: 0, good: 0 });
   useFrame((_, dt) => {
     const s = f.current;
+    if ("__cap3d" in window) return; // capture des séquences : pleine résolution
     if (dt > 0.12) return; // reprise après une pause : pas une saccade
     s.acc += dt;
     if (++s.n < 20) return;
@@ -118,7 +119,7 @@ export function useGuard(ready: boolean, onReady: () => void, onLost: () => void
         s.sum += dt;
         if (s.n >= 90) {
           s.done = true;
-          if (s.sum / 60 > 1 / 35) onLost();
+          if (s.sum / 60 > 1 / 35) if (!("__cap3d" in window)) onLost();
         }
       }
     }

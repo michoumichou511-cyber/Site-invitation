@@ -5,11 +5,12 @@ import { InvitationWall } from "@/components/home/InvitationWall";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
 import { NameCard } from "@/components/home/NameCard";
-import { LetterShowcase } from "@/components/home/LetterShowcase";
+import { InviteBuilder } from "@/components/home/InviteBuilder";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { OrbitShowcase } from "@/components/home/OrbitShowcase";
 import {
+  BuildSteps,
   Compare,
   FaqList,
   FeaturedModels,
@@ -142,20 +143,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         arrow={locale === "ar" ? "←" : "→"}
       />
       <GemBand title={t("gemTitle")} lead={t("gemLead")} />
-      <LetterShowcase
+      <InviteBuilder
         title={t("buildTitle")}
-        rtl={locale === "ar"}
         steps={[1, 2, 3, 4, 5, 6].map((n) => ({
           title: t(`buildStep${n}`),
           text: t(`buildStep${n}p`),
         }))}
+        labels={[1, 2, 3, 4, 5, 6].map((n) => t(`buildLab${n}`))}
         card={{
           kicker: t("buildCardKicker"),
           names: t("buildCardNames"),
           date: t("buildCardDate"),
           place: t("buildCardPlace"),
         }}
-      />
+        example={t("buildExample")}
+      >
+        <BuildSteps />
+      </InviteBuilder>
       <OrbitShowcase
         title={t("howTitle")}
         rtl={locale === "ar"}

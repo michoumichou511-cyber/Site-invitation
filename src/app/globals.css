@@ -1250,7 +1250,7 @@ html[data-lite] .shapes {
 }
 .bld[data-live] .bld-track {
   display: block;
-  height: calc(1150svh - 65px);
+  height: calc(820svh - 65px);
 }
 .bld[data-live] .bld-pin {
   position: sticky;
@@ -2898,16 +2898,7 @@ table,
   }
 }
 
-/* ---------- Lettre 3D (LetterShowcase) : même scène sticky que le téléphone ---------- */
-.letter3d {
-  height: 620svh;
-}
-.letter3d-beam {
-  background:
-    radial-gradient(55% 70% at 70% 30%, rgb(170 96 255 / 0.34), transparent 62%),
-    radial-gradient(40% 50% at 10% 90%, rgb(232 201 138 / 0.14), transparent 70%),
-    linear-gradient(160deg, #07040f 30%, #150a2a 70%, #1c0b2e);
-}
+/* ---------- Titre, numéro et index des scènes 3D au défilement (SceneShowcase) ---------- */
 .letter3d-title {
   position: absolute;
   inset-block-start: 20px;
@@ -2948,9 +2939,6 @@ table,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .letter3d {
-    height: auto;
-  }
   .letter3d-index {
     display: none;
   }
@@ -3138,4 +3126,126 @@ table,
   font-style: normal;
   font-size: 0.6em;
   color: #b08d4a;
+}
+
+/* ---------- Invitation au défilement : matière réaliste et symboles en orbite ---------- */
+.bld {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.bld-back,
+.bld-front {
+  background: var(--grain), linear-gradient(160deg, #6a432c, #4a2d1d 45%, #2f1b10);
+}
+.bld-front {
+  filter: brightness(1.14);
+}
+.bld-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(33deg, transparent 49.6%, rgb(255 226 180 / 0.28) 50%, transparent 50.6%) left /
+      50% 100% no-repeat,
+    linear-gradient(-33deg, transparent 49.6%, rgb(255 226 180 / 0.28) 50%, transparent 50.6%)
+      right / 50% 100% no-repeat;
+}
+.bld-flap::before {
+  background: var(--grain), linear-gradient(180deg, #7a5036, #503020);
+}
+/* doublure dorée à motif, visible quand le rabat s'ouvre */
+.bld-flap::after {
+  background:
+    var(--grain),
+    repeating-conic-gradient(from 45deg, rgb(215 192 153 / 0.55) 0 25%, transparent 0 50%) 0 0 /
+      6cqw 6cqw,
+    linear-gradient(180deg, #8a6a38, #5d4320);
+}
+.bld-card {
+  background: var(--grain), linear-gradient(170deg, #fffdf7, #f4e8d0);
+  box-shadow:
+    inset 0 0 0 0.35cqw #b08d4a,
+    inset 0 0 0 1.6cqw #fffaf0,
+    inset 0 0 0 1.95cqw rgb(176 141 74 / 0.55),
+    0 3cqw 6cqw -3cqw rgb(0 0 0 / 0.6);
+}
+.bld-emblem {
+  width: 13cqw;
+}
+.bld-emblem .emblem-turn svg {
+  transform: translateZ(calc(var(--z) * 0.4cqw));
+}
+.bld-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(96cqw, 92cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.bld-orbit span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+  color: #f2cf84;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  transform: rotate(var(--a)) translateY(calc(min(96cqw, 92cqh) / -2)) rotate(calc(var(--a) * -1));
+}
+.bld-orbit svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 767px) {
+  .bld-orbit span {
+    width: 34px;
+    height: 34px;
+    margin: -17px;
+  }
+  .bld-orbit svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bld-orbit svg {
+    animation: bld-bob 3.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i, 0) * -0.45s);
+  }
+}
+@keyframes bld-bob {
+  to {
+    translate: 0 -5px;
+    scale: 1.14;
+  }
+}
+
+/* Téléphone : le 3D reste en haut, le texte en bas, jamais l'un sur l'autre. */
+@media (max-width: 767px) {
+  .show3d:not(.orbit3d) .show3d-frames {
+    transform-origin: 50% 0;
+    scale: 0.84;
+  }
+  .show3d-hero .show3d-lead {
+    display: none;
+  }
+  .show3d-cta {
+    margin-top: 16px;
+    flex-wrap: nowrap;
+  }
+  .show3d-cta .btn {
+    padding-inline: 16px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
 }
