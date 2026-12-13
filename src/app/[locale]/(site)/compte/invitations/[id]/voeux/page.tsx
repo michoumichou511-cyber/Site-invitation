@@ -25,6 +25,7 @@ export default async function WishesPage({
         name: w.name,
         message: w.message ?? "",
         approved: w.isApproved,
+        voice: Boolean(w.audioKey),
       }))}
     />
   );

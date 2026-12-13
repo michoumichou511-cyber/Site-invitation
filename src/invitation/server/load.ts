@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
 import { events, invitations, templates, wishes } from "@/db/schema";
@@ -110,7 +110,13 @@ export async function loadWishes(invitationId: string, limit = 30): Promise<View
       createdAt: wishes.createdAt,
     })
     .from(wishes)
-    .where(and(eq(wishes.invitationId, invitationId), eq(wishes.isApproved, true)))
+    .where(
+      and(
+        eq(wishes.invitationId, invitationId),
+        eq(wishes.isApproved, true),
+        isNull(wishes.audioKey),
+      ),
+    )
     .orderBy(desc(wishes.createdAt))
     .limit(limit);
   return rows.map((w) => ({

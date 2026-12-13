@@ -28,6 +28,10 @@ export async function purgeExpiredInvitations(db: AnyDb, now = Date.now()) {
     .select({ key: media.r2Key })
     .from(media)
     .where(inArray(media.invitationId, ids));
+  const voices = await db
+    .select({ key: wishes.audioKey })
+    .from(wishes)
+    .where(and(inArray(wishes.invitationId, ids), isNotNull(wishes.audioKey)));
   await db.delete(rsvps).where(inArray(rsvps.invitationId, ids));
   await db.delete(guests).where(inArray(guests.invitationId, ids)); // + checkins (cascade)
   await db.delete(wishes).where(inArray(wishes.invitationId, ids));
@@ -41,5 +45,8 @@ export async function purgeExpiredInvitations(db: AnyDb, now = Date.now()) {
         .where(eq(invitations.id, e.id));
     }
   }
-  return { invitations: ids.length, r2Keys: files.map((f) => f.key) };
+  return {
+    invitations: ids.length,
+    r2Keys: [...files.map((f) => f.key), ...voices.map((v) => v.key!)],
+  };
 }

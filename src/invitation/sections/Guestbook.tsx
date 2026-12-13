@@ -5,9 +5,20 @@ import { submitWish } from "@/actions/submitWish";
 import { Turnstile } from "../engine/Turnstile";
 import type { ViewWish } from "../engine/types";
 import type { SectionProps } from "./types";
+import { Youyou } from "./Youyou";
 
 /** Livre d'or : vœux des invités (Turnstile chargé seulement au premier toucher du formulaire). */
-export function Guestbook({ vm, lang, t }: SectionProps) {
+export function Guestbook(props: SectionProps) {
+  return (
+    <>
+      {/* La zaghrouta collective est sur toutes les invitations, avec ou sans livre d'or. */}
+      <Youyou {...props} />
+      <Wishes {...props} />
+    </>
+  );
+}
+
+function Wishes({ vm, lang, t }: SectionProps) {
   const [wishes, setWishes] = useState<ViewWish[]>(vm.wishes);
   const [name, setName] = useState(vm.guest?.name ?? "");
   const [message, setMessage] = useState("");

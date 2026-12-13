@@ -8,7 +8,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * En-têtes de sécurité pour toutes les pages. Volontairement sans règle sur les scripts et les
  * styles (Turnstile, Web Analytics, scripts de Next) : on bloque l'intégration du site dans la
  * page d'un autre (clickjacking), les <base> et <form> détournés, les plugins, le changement de
- * type de fichier, et on coupe les capteurs dont personne n'a besoin.
+ * type de fichier, et on coupe les capteurs dont personne n'a besoin (le micro reste permis pour le youyou).
  */
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -16,7 +16,8 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    // Micro : seulement pour le youyou des invités, sur notre propre site.
+    value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

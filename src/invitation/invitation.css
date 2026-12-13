@@ -264,9 +264,9 @@
     0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 @media (hover: hover) and (pointer: fine) {
-.env-seal:hover {
-  scale: 1.05;
-}
+  .env-seal:hover {
+    scale: 1.05;
+  }
 }
 .env-hint {
   font-size: 15px;
@@ -2307,7 +2307,12 @@
   opacity: 0;
   transform-style: preserve-3d;
   animation: inv-fall var(--d) linear var(--w) 2 both;
-  background: radial-gradient(circle at 30% 28%, #fff 0, var(--c) 38%, color-mix(in srgb, var(--c), #000 38%) 100%);
+  background: radial-gradient(
+    circle at 30% 28%,
+    #fff 0,
+    var(--c) 38%,
+    color-mix(in srgb, var(--c), #000 38%) 100%
+  );
   filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.25));
 }
 @media (hover: hover) and (min-width: 1024px) {
@@ -2330,7 +2335,9 @@
   filter: none;
 }
 .inv-fl[data-k="heart"] {
-  clip-path: path("M12 21C5 15 1 11 1 6.5 1 3.5 3.4 1 6.5 1 8.6 1 10.6 2.2 12 4 13.4 2.2 15.4 1 17.5 1 20.6 1 23 3.5 23 6.5 23 11 19 15 12 21Z");
+  clip-path: path(
+    "M12 21C5 15 1 11 1 6.5 1 3.5 3.4 1 6.5 1 8.6 1 10.6 2.2 12 4 13.4 2.2 15.4 1 17.5 1 20.6 1 23 3.5 23 6.5 23 11 19 15 12 21Z"
+  );
   width: 24px;
   height: 22px;
   scale: calc(var(--s) / 24px);
@@ -2345,14 +2352,16 @@
     opacity: 0.95;
   }
   50% {
-    transform: translate3d(var(--sway), 55vh, 40px) rotateX(calc(var(--rx) / 2)) rotateY(calc(var(--ry) / 2)) rotateZ(90deg);
+    transform: translate3d(var(--sway), 55vh, 40px) rotateX(calc(var(--rx) / 2))
+      rotateY(calc(var(--ry) / 2)) rotateZ(90deg);
   }
   92% {
     opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate3d(calc(var(--sway) * -1), 112vh, 0) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(200deg);
+    transform: translate3d(calc(var(--sway) * -1), 112vh, 0) rotateX(var(--rx)) rotateY(var(--ry))
+      rotateZ(200deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2473,4 +2482,90 @@
 }
 .inv p {
   text-wrap: pretty;
+}
+
+/* ---------- La zaghrouta collective ---------- */
+.youyou {
+  position: relative;
+  text-align: center;
+}
+.youyou-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.youyou-bars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  height: 64px;
+  margin-block: 14px;
+}
+.youyou-bars i {
+  width: 5px;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--inv-gold, #c9a45c);
+  transform: scaleY(0.12);
+  transition: transform 0.08s linear;
+}
+.youyou-mic {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 148px;
+  height: 148px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--inv-paper, #fff);
+  background: var(--inv-ink, #2b140a);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--inv-gold, #c9a45c) 30%, transparent);
+  transition: scale 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.youyou-mic:active {
+  scale: 0.95;
+}
+.youyou-mic svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.youyou-mic span {
+  max-width: 11ch;
+  line-height: 1.2;
+}
+.youyou-review {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.youyou-review audio {
+  width: min(100%, 320px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .youyou-mic.is-rec {
+    animation: youyou-pulse 1.1s ease-out infinite;
+  }
+}
+@keyframes youyou-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--inv-gold, #c9a45c) 80%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 28px transparent;
+  }
 }
