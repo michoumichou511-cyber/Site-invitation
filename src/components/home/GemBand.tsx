@@ -8,12 +8,11 @@ const GemScene = dynamic(() => import("./GemScene"), { ssr: false });
 const subscribeNothing = () => () => {};
 
 function canRun3d() {
-  const desktop = matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lowEnd =
     (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true ||
     (navigator.hardwareConcurrency ?? 8) < 4;
-  return desktop && !calm && !lowEnd;
+  return !calm && !lowEnd;
 }
 
 /**

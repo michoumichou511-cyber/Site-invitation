@@ -66,7 +66,11 @@ export function useParts(url: string, names: string[]) {
 /** Plafond de résolution : écran réel (netteté « 4K »), borné pour rester dans le budget de pixels. */
 export const maxDpr = (cap = 3) => {
   if (typeof window === "undefined") return 1;
-  const dpr = Math.min(window.devicePixelRatio || 1, cap);
+  // Téléphone et tablette : 2x (équivalent 2K), au-delà le gain ne se voit plus.
+  if (matchMedia("(pointer: coarse)").matches) cap = Math.min(cap, 2);
+  // Sur un écran 1x on suréchantillonne (jusqu'à 2x) : bords et reflets nets ; la qualité
+  // adaptative redescend si la machine ne suit pas.
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), cap);
   // Budget ≈ 8,3 millions de pixels (une image 4K) : on ne dépasse pas, quel que soit l'écran.
   const budget = Math.sqrt(8_300_000 / Math.max(1, innerWidth * innerHeight));
   return Math.max(1, Math.min(dpr, budget));
@@ -119,7 +123,7 @@ export function useGuard(ready: boolean, onReady: () => void, onLost: () => void
         s.sum += dt;
         if (s.n >= 90) {
           s.done = true;
-          if (s.sum / 60 > 1 / 35) if (!("__cap3d" in window)) onLost();
+          if (s.sum / 60 > 1 / 20) if (!("__cap3d" in window)) onLost();
         }
       }
     }

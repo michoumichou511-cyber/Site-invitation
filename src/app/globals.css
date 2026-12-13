@@ -441,9 +441,8 @@ html[data-hue="190"] .aurora-l[data-h="190"] {
 html[data-lite] .aurora i:nth-child(3) {
   display: none;
 }
-/* Les taches ne bougent que sur ordinateur : sur téléphone, un fond animé en permanence
-   coûte plus de fluidité qu'il n'apporte de beauté. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+/* Les taches dérivent doucement sur tous les appareils. */
+@media (prefers-reduced-motion: no-preference) {
   .aurora-l i {
     will-change: transform;
   }
@@ -1151,11 +1150,9 @@ html[data-lite] .shapes {
       animation-timeline: view();
     }
 
-    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-      .aurora-field {
-        animation: aurora-scroll linear both;
-        animation-timeline: scroll(root block);
-      }
+    .aurora-field {
+      animation: aurora-scroll linear both;
+      animation-timeline: scroll(root block);
     }
 
     .scroll-progress {
@@ -1208,28 +1205,6 @@ html[data-lite] .shapes {
   }
   #contenu :is(a, button):is(.rounded-full, .btn):active {
     scale: 0.96;
-  }
-}
-
-/* Téléphones et tablettes : pas d'animation qui tourne en permanence (reflets, flottements,
-   motifs, étoiles 3D). Les apparitions et le défilement restent animés. */
-@media (max-width: 1023px) {
-  .shapes {
-    display: none;
-  }
-}
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .sheen {
-    animation: none;
-    background-position: 160% 0;
-  }
-  .motif,
-  .bob {
-    animation: none;
-  }
-  .chip-in {
-    animation: pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-    animation-delay: calc(var(--i, 0) * 150ms + 600ms);
   }
 }
 
@@ -3006,16 +2981,16 @@ table,
     width: 96px;
   }
   :root:has(.aurora-page) .emblem-bg {
-    width: 110vw;
-    inset-inline-end: -45vw;
+    inset-block-start: 11svh;
+    inset-inline-end: -16vw;
+    width: 56vw;
+    opacity: 0.13;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Ordinateur : rotation sans arrêt. Partout : l'emblème de fond tourne avec le défilement. */
-  @media (hover: hover) and (pointer: fine) {
-    .emblem-turn {
-      animation: emblem-spin 7s ease-in-out infinite alternate;
-    }
+  .emblem-turn {
+    animation: emblem-spin 7s ease-in-out infinite alternate;
   }
   @supports (animation-timeline: scroll()) {
     .emblem-bg {
@@ -3236,6 +3211,9 @@ table,
     transform-origin: 50% 0;
     scale: 0.84;
   }
+  .show3d:not(.orbit3d) .show3d-canvas {
+    inset-block-end: 16%;
+  }
   .show3d-hero .show3d-lead {
     display: none;
   }
@@ -3248,4 +3226,72 @@ table,
     white-space: nowrap;
     font-size: 14px;
   }
+}
+
+/* ---------- Invitation au défilement : halo, reflet sur la carte, poussière d'or ---------- */
+.bld-stage::before {
+  content: "";
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 140 / 0.3), transparent);
+  pointer-events: none;
+}
+.bld-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.75) 50%, transparent 60%)
+    200% 0 / 250% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.bld-petal:nth-of-type(odd) {
+  width: 1.6cqw;
+  height: 1.6cqw;
+  border-radius: 50%;
+  background: #f6d99a;
+  box-shadow: 0 0 2cqw #f6d99a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bld-card::after {
+    animation: bld-sheen 3.8s ease-in-out infinite;
+  }
+  .bld-stage::before {
+    animation: bld-halo 4.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes bld-sheen {
+  55%,
+  100% {
+    background-position: -80% 0;
+  }
+}
+@keyframes bld-halo {
+  to {
+    scale: 1.18;
+    opacity: 0.55;
+  }
+}
+
+/* Téléphone : boucles décoratives en pause pendant le défilement (ScrollCalm). */
+html.is-scrolling
+  :is(
+    .aurora i,
+    .shape-float,
+    .star3d,
+    .bob,
+    .motif,
+    .sheen,
+    .ring,
+    .emblem-turn,
+    .occ-card,
+    .bld-orbit svg,
+    .bld-card,
+    .bld-stage
+  ),
+html.is-scrolling :is(.bld-card, .bld-stage)::before,
+html.is-scrolling :is(.bld-card, .bld-stage)::after {
+  animation-play-state: paused;
 }

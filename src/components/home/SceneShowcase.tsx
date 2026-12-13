@@ -61,9 +61,9 @@ export function SceneShowcase<E>({
   const [step, setStep] = useState(0);
   const [inView, setInView] = useState(false);
   const [near, setNear] = useState(false);
-  // __cap3d : outil interne (capture des séquences d'images), jamais défini en ligne.
-  const cap = typeof window !== "undefined" && "__cap3d" in window;
-  const mode3d = gl.active && (!narrow || cap);
+  // Même 3D en direct sur téléphone et sur ordinateur ; les images pré-calculées ne servent
+  // que sans WebGL ou si l'appareil ne suit vraiment pas.
+  const mode3d = gl.active;
   const count = steps.length;
 
   useEffect(() => {

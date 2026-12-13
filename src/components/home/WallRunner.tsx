@@ -63,13 +63,21 @@ export function WallVideo({ src, poster }: { src: string; poster: string }) {
   useEffect(() => {
     const video = ref.current;
     const card = video?.closest("a");
-    if (!video || !card || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!video || !card) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const play = () => {
       if (!video.src) video.src = src;
       video.play().catch(() => {});
     };
     const stop = () => video.pause();
+    // Téléphone : pas de survol, la démo se joue dès que la carte est bien visible.
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), {
+        threshold: 0.8,
+      });
+      io.observe(card);
+      return () => io.disconnect();
+    }
     card.addEventListener("pointerenter", play);
     card.addEventListener("pointerleave", stop);
     return () => {

@@ -98,9 +98,9 @@ export function PhoneShowcase({
   const [inView, setInView] = useState(false);
   // Three.js ne se charge que lorsque la section est à l'écran (c'est la première de la page).
   const [near, setNear] = useState(false);
-  // __cap3d : outil interne (scripts de capture des séquences d'images), jamais défini en ligne.
-  const cap = typeof window !== "undefined" && "__cap3d" in window;
-  const mode3d = gl.active && (!narrow || cap);
+  // Même 3D en direct sur téléphone et sur ordinateur ; les images pré-calculées ne servent
+  // que sans WebGL ou si l'appareil ne suit vraiment pas.
+  const mode3d = gl.active;
 
   useEffect(() => {
     const el = wrap.current;

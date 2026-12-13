@@ -35,7 +35,7 @@ const ICONS = [
   "M15.500 3.500a8.500 8.500 0 1 0 5 13A7 7 0 0 1 15.500 3.500Z",
   "m12 3 2.600 6.400L21 12l-6.400 2.600L12 21l-2.600-6.400L3 12l6.400-2.600Z",
 ];
-const PETALS = Array.from({ length: 14 }, (_, i) => i);
+const PETALS = Array.from({ length: 28 }, (_, i) => i);
 
 /**
  * « Regarde-la naître » : pendant que tu défiles, une invitation se décompose en couches,
