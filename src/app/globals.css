@@ -2680,7 +2680,14 @@ table,
     inset-block-end: clamp(96px, 16svh, 140px);
   }
 }
+.show3d-flat {
+  perspective: 900px;
+}
 .show3d-flat img {
+  /* Téléphone plat net : la rotation suit --p (0 → 1) et reste sur le compositeur (60 i/s). */
+  transform: rotateY(calc((var(--p, 0) - 0.5) * -70deg)) rotateX(calc(var(--p, 0) * 8deg - 2deg))
+    scale(calc(0.92 + var(--p, 0) * 0.1));
+  will-change: transform;
   height: 100%;
   width: auto;
   border-radius: 34px;
