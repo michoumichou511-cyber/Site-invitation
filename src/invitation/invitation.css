@@ -2823,3 +2823,17 @@
     rotate: 320deg;
   }
 }
+
+/* Invitations photo : le fond reprend la photo floutée, plus de bandes unies */
+.photo-backdrop {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(28px) brightness(0.75) saturate(1.1);
+  pointer-events: none;
+}
+.photo-intro .photo-scene {
+  mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+}

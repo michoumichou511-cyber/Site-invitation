@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitch } from "./LocaleSwitch";
+import { NavLink } from "./NavLink";
 
 /** [clé, lien, affiché dans la barre : toujours (m) ou seulement sur grand écran (l) ou menu seul (-)]. */
 const NAV = [
@@ -45,13 +46,13 @@ export function SiteHeader() {
         </Link>
         <nav aria-label={c("menu")} className="hidden items-center gap-6 md:flex">
           {NAV.filter(([, , where]) => where !== "-").map(([key, href, where]) => (
-            <Link
+            <NavLink
               key={key}
               href={href}
               className={`nav-link ${where === "l" ? "max-lg:hidden" : ""}`}
             >
               {t(key)}
-            </Link>
+            </NavLink>
           ))}
           <Link href="/commander" className="btn btn-primary px-5">
             {t("order")}
@@ -77,23 +78,19 @@ export function SiteHeader() {
             </summary>
             <nav
               aria-label={c("menu")}
-              className="absolute end-0 top-14 w-64 rounded-card border border-[var(--hairline)] bg-paper p-2 shadow-float"
+              className="absolute end-0 top-14 max-h-[70svh] w-64 overflow-y-auto rounded-card border border-[var(--hairline)] bg-paper p-2 shadow-float"
             >
-              {NAV.map(([key, href]) => (
-                <Link
-                  key={key}
-                  href={href}
-                  className="flex min-h-12 items-center rounded-field px-4 text-ink hover:bg-bg"
-                >
-                  {t(key)}
-                </Link>
-              ))}
-              <Link
-                href="/suivi"
-                className="flex min-h-12 items-center rounded-field px-4 text-ink hover:bg-bg"
-              >
-                {t("track")}
-              </Link>
+              {[...NAV, ["track", "/suivi"] as const, ["account", "/connexion"] as const].map(
+                ([key, href]) => (
+                  <NavLink
+                    key={key}
+                    href={href}
+                    className="menu-link flex min-h-12 items-center rounded-field px-4 text-ink hover:bg-bg"
+                  >
+                    {t(key)}
+                  </NavLink>
+                ),
+              )}
               <Link href="/commander" className="btn btn-primary mt-2 w-full px-4">
                 {t("order")}
               </Link>

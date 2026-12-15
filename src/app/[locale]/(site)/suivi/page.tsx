@@ -35,10 +35,10 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
   const refused = order?.payment?.status === "refuse";
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+    <main className="sheet space-y-6">
       <h1 className="text-[28px] text-cedar">{t("trackTitle")}</h1>
-      <form method="get" className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
+      <form method="get" className="sheet-card space-y-3">
+        <div className="space-y-1.5">
           <label htmlFor="code" className="block font-bold">
             {t("code")}
           </label>
@@ -58,7 +58,7 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
         </div>
         <button
           type="submit"
-          className="mb-7 inline-flex min-h-12 items-center rounded-full bg-sea px-6 font-bold text-white"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-sea px-6 font-bold text-white"
         >
           {t("trackSubmit")}
         </button>

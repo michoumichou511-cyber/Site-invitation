@@ -40,11 +40,15 @@ export function PackForm({
   if (draft === undefined) return <div className="min-h-[50vh]" aria-busy="true" />;
   if (!draft?.templateSlug) {
     return (
-      <p className="py-10 text-center">
-        <Link href="/commander" className={primaryBtn}>
-          {t("title")}
-        </Link>
-      </p>
+      <div className="sheet">
+        <div className="sheet-card space-y-3 text-center">
+          <h1 className="text-2xl text-cedar">{t("noDraftTitle")}</h1>
+          <p className="text-ink-soft">{t("noDraftBody")}</p>
+          <Link href="/commander" className={`${primaryBtn} w-full`}>
+            {t("title")}
+          </Link>
+        </div>
+      </div>
     );
   }
 

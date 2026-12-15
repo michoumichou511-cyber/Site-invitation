@@ -4,7 +4,7 @@ import { PhotoGrid } from "./PhotoGrid";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SITE, waLink } from "@/config/site";
-import { PROGRAM_TYPES } from "@/db/schema";
+import { EVENT_TYPES, PROGRAM_TYPES } from "@/db/schema";
 import { useRouter } from "@/i18n/navigation";
 import { formatHijri } from "@/invitation/engine/dates";
 import { THEMES } from "@/invitation/themes";
@@ -77,7 +77,10 @@ export function Wizard({
 
   if (!draft) return <div className="min-h-[60vh]" aria-busy="true" />;
 
-  const eventTypes = [...new Set(templates.flatMap((m) => m.eventTypes))];
+  // Seulement les événements connus : une valeur en base non prévue s'afficherait en code brut.
+  const eventTypes = [...new Set(templates.flatMap((m) => m.eventTypes))].filter((e) =>
+    EVENT_TYPES.includes(e),
+  );
   const models = templates.filter((m) => m.eventTypes.includes(draft.eventType));
   const theme = THEMES[draft.templateSlug]?.theme;
   const req = t("required");
@@ -136,8 +139,12 @@ export function Wizard({
 
   return (
     <div ref={top} className="mx-auto max-w-2xl scroll-mt-20 px-4 pt-6 pb-40">
-      {/* Barre de progression : étapes faites cliquables */}
+      {/* Progression : numéro, nom de l'étape en cours, étapes faites cliquables. */}
       <nav aria-label={t("step", { n: step + 1 })}>
+        <p className="flex items-baseline justify-between gap-3">
+          <b className="text-cedar">{steps[step]}</b>
+          <span className="text-sm text-ink-soft">{t("step", { n: step + 1 })}</span>
+        </p>
         <ol className="flex gap-1.5">
           {steps.map((label, i) => (
             <li key={label} className="flex-1">
@@ -147,14 +154,15 @@ export function Wizard({
                 onClick={() => go(i)}
                 aria-current={i === step ? "step" : undefined}
                 aria-label={`${i + 1}. ${label}`}
-                className={`block h-2 w-full rounded-full ${i <= step ? "bg-sea" : "bg-wall"}`}
-              />
+                className="flex h-7 w-full items-center"
+              >
+                <span
+                  className={`block h-2 w-full rounded-full ${i <= step ? "bg-sea" : "bg-wall"}`}
+                />
+              </button>
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-sm text-ink-soft">
-          {t("step", { n: step + 1 })} · {steps[step]}
-        </p>
       </nav>
 
       <div key={step} className="wiz-step mt-6 space-y-6" data-dir={dir}>
@@ -163,6 +171,7 @@ export function Wizard({
             <h1 className="text-[28px] text-cedar">{t("s1q")}</h1>
             <Choice
               legend={t("s1q")}
+              hideLegend
               options={eventTypes.map((e) => ({ value: e, label: ev(e) }))}
               value={draft.eventType}
               onChange={(eventType) => {
@@ -182,10 +191,7 @@ export function Wizard({
               {models.length === 0 && <p className="text-ink-soft">{t("s1none")}</p>}
               <div className="grid grid-cols-2 gap-3">
                 {models.map((m) => (
-                  <label
-                    key={m.slug}
-                    className="cursor-pointer rounded-card border-2 border-transparent bg-surface p-2 shadow-float has-[:checked]:border-sea has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-sea"
-                  >
+                  <label key={m.slug} className="pick">
                     <input
                       type="radio"
                       name="model"
@@ -197,7 +203,8 @@ export function Wizard({
                     <img
                       src={m.previewImage}
                       alt=""
-                      className="aspect-[3/4] w-full rounded-t-full object-cover object-top"
+                      loading="lazy"
+                      className="aspect-[3/4] w-full rounded-xl object-cover object-top"
                     />
                     <span className="mt-2 block text-center font-bold">{m.name[locale]}</span>
                   </label>

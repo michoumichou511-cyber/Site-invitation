@@ -11,27 +11,38 @@ import { AuroraHue } from "@/components/site/AuroraHue";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
-import { StickyOrderBar } from "@/components/site/StickyOrderBar";
+import { BottomNav } from "@/components/site/BottomNav";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
+import { SITE, waLink } from "@/config/site";
 
 /** Site public : en-tête, pied de page, WhatsApp flottant, défilement fluide. */
 export default function SiteLayout({ children, params }: LayoutProps<"/[locale]">) {
   // Chaque layout fixe la langue avant toute traduction (sinon next-intl garde le défaut).
   setRequestLocale(use(params).locale);
-  const packs = useTranslations("packs");
-  const home = useTranslations("home");
+  const nav = useTranslations("nav");
+  const c = useTranslations("common");
   return (
     <>
       <Aurora />
       <Emblem className="emblem-bg" />
       <div className="scroll-progress" aria-hidden="true" />
       <SiteHeader />
-      <div id="contenu">{children}</div>
+      {/* Même habillage sur toutes les pages : vitrine, commande, suivi, compte, pages légales. */}
+      <div id="contenu" className="aurora-page">
+        {children}
+      </div>
       <SiteFooter />
       <WhatsAppFloat />
-      <StickyOrderBar
-        cta={home("barCta")}
-        from={home("barFrom", { price: packs("essentiel.price") })}
+      <BottomNav
+        waHref={waLink(SITE.whatsapp, c("whatsappMessage"))}
+        labels={{
+          home: nav("home"),
+          models: nav("models"),
+          create: nav("create"),
+          pricing: nav("pricing"),
+          whatsapp: "WhatsApp",
+          menu: c("menu"),
+        }}
       />
       <AuroraHue />
       <Tilt />

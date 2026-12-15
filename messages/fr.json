@@ -121,23 +121,48 @@
     "sealLead": "Chaque invitation s'ouvre sur votre enveloppe, fermée par un sceau à vos initiales, dans la couleur de votre fête. Essayez :",
     "sealInput": "Vos initiales",
     "sealColors": "Couleur du sceau",
-    "sealColorNames": ["Or", "Bordeaux", "Vert zellige", "Bleu Méditerranée"],
+    "sealColorNames": [
+      "Or",
+      "Bordeaux",
+      "Vert zellige",
+      "Bleu Méditerranée"
+    ],
     "featuredTitle": "Nos modèles",
     "featuredAll": "Tout le catalogue",
     "compareTitle": "Digital ou papier ?",
     "compareDigital": "Invitation Lou'lou'a",
     "comparePaper": "Carte papier",
     "compareRows": {
-      "price": ["Prix", "Dès 2 500 DA, sans impression", "Impression, enveloppes et distribution"],
+      "price": [
+        "Prix",
+        "Dès 2 500 DA, sans impression",
+        "Impression, enveloppes et distribution"
+      ],
       "rsvp": [
         "Qui vient ?",
         "Réponses en direct, nombre de personnes",
         "À demander à chacun par téléphone"
       ],
-      "map": ["Trouver la salle", "Google Maps et Waze en un clic", "Adresse écrite à la main"],
-      "music": ["Ambiance", "Musique et animation d'ouverture", "—"],
-      "delay": ["Délai", "Livrée en 24 h", "Plusieurs jours d'impression"],
-      "eco": ["Écologie", "Zéro papier", "Papier et transport"]
+      "map": [
+        "Trouver la salle",
+        "Google Maps et Waze en un clic",
+        "Adresse écrite à la main"
+      ],
+      "music": [
+        "Ambiance",
+        "Musique et animation d'ouverture",
+        "—"
+      ],
+      "delay": [
+        "Délai",
+        "Livrée en 24 h",
+        "Plusieurs jours d'impression"
+      ],
+      "eco": [
+        "Écologie",
+        "Zéro papier",
+        "Papier et transport"
+      ]
     },
     "packsTitle": "Trois packs, prix en dinars",
     "packsAll": "Détail des tarifs",
@@ -303,7 +328,8 @@
     "occasions": "Occasions",
     "how": "Comment ça marche",
     "features": "Fonctionnalités",
-    "about": "À propos"
+    "about": "À propos",
+    "create": "Créer"
   },
   "packs": {
     "essentiel": {
@@ -427,7 +453,8 @@
       "tassili": "Tassili",
       "aures": "Aurès",
       "ciel": "Ciel"
-    }
+    },
+    "count": "{count, plural, one {# modèle} other {# modèles}}"
   },
   "template": {
     "included": "Ce qui est inclus",
@@ -477,7 +504,9 @@
     "cgv": "Conditions de vente",
     "privacy": "Confidentialité",
     "refund": "Remboursement",
-    "rights": "© {year} Lou'lou'a. Tous droits réservés."
+    "rights": "© {year} Lou'lou'a. Tous droits réservés.",
+    "discover": "Découvrir",
+    "help": "Aide"
   },
   "legal": {
     "draft": "Brouillon à faire valider par un juriste avant l'ouverture aux clients.",
@@ -514,7 +543,10 @@
             "Durée",
             "L'invitation reste en ligne jusqu'à 6 mois après l'événement, puis les données des invités sont supprimées."
           ],
-          ["Contact", "Pour toute question : WhatsApp ou e-mail indiqués sur la page Contact."]
+          [
+            "Contact",
+            "Pour toute question : WhatsApp ou e-mail indiqués sur la page Contact."
+          ]
         ]
       },
       "confidentialite": {
@@ -534,7 +566,7 @@
           ],
           [
             "Hébergement",
-            "Les données sont hébergées chez Cloudflare (base D1 et stockage R2), dont les serveurs peuvent se trouver hors d'Algérie."
+            "Les données sont hébergées chez Cloudflare (base D1 et stockage KV), dont les serveurs peuvent se trouver hors d'Algérie."
           ],
           [
             "Durée de conservation",
@@ -565,7 +597,10 @@
             "Erreur de notre part",
             "Si l'invitation livrée ne correspond pas à l'aperçu validé, nous la corrigeons sans frais ou la remboursons."
           ],
-          ["Délai", "Les remboursements sont effectués par virement CCP ou BaridiMob sous 7 jours."]
+          [
+            "Délai",
+            "Les remboursements sont effectués par virement CCP ou BaridiMob sous 7 jours."
+          ]
         ]
       }
     }
@@ -586,7 +621,14 @@
   "order": {
     "title": "Créer mon invitation",
     "step": "Étape {n} sur 6",
-    "steps": ["Événement", "Noms", "Dates et lieux", "Textes", "Photos et musique", "Options"],
+    "steps": [
+      "Événement",
+      "Noms",
+      "Dates et lieux",
+      "Textes",
+      "Photos et musique",
+      "Options"
+    ],
     "next": "Suivant",
     "prev": "Retour",
     "preview": "Voir l'aperçu",
@@ -750,7 +792,9 @@
     "resend": "Envoyer un nouveau reçu",
     "checking": "Reçu en cours de vérification (sous 2 h).",
     "due": "Livraison prévue au plus tard le {date}.",
-    "seeInvitation": "Voir mon invitation"
+    "seeInvitation": "Voir mon invitation",
+    "noDraftTitle": "Votre invitation n'est pas encore commencée",
+    "noDraftBody": "Choisissez d'abord un modèle et remplissez vos informations, puis revenez choisir votre pack."
   },
   "admin": {
     "title": "Back-office",
@@ -1006,8 +1050,8 @@
     },
     "wishes": {
       "listenAll": "Écouter la zaghrouta ({count})",
-        "stopAll": "Arrêter",
-        "title": "Livre d'or",
+      "stopAll": "Arrêter",
+      "title": "Livre d'or",
       "empty": "Aucun vœu pour l'instant.",
       "hide": "Masquer",
       "show": "Afficher",

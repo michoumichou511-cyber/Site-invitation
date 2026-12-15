@@ -26,6 +26,9 @@ export function PhotoOpener({ t, cardText, greeting, onOpen, onGone, demoRef, ar
       // Glisser le doigt ou tourner la molette ouvre aussi : ensuite on lit en défilant.
       onWheel={(e) => e.deltaY > 0 && trigger()}
     >
+      {/* Même photo, floutée, derrière : le téléphone est rempli sans rogner la scène. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
+      <img className="photo-backdrop" src={`/themes/${slug}/scene.webp`} alt="" />
       <PhotoScene slug={slug} names={cardText} />
       <button
         ref={button}

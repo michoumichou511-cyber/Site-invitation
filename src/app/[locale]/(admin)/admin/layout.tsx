@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AdminNavLink } from "@/components/admin/AdminNavLink";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { ClientMessages } from "@/components/site/ClientMessages";
 import { Link } from "@/i18n/navigation";
@@ -24,23 +25,19 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   if (!isAdmin)
     return (
       <ClientMessages namespaces={["admin", "order"]}>
-        <main className="min-h-dvh bg-bg">{children}</main>
+        <main className="aurora-page min-h-dvh bg-bg">{children}</main>
       </ClientMessages>
     );
   return (
     <ClientMessages namespaces={["admin", "order"]}>
-      <div className="min-h-dvh bg-bg md:grid md:grid-cols-[220px_1fr]">
+      <div className="aurora-page min-h-dvh bg-bg md:grid md:grid-cols-[220px_1fr]">
         <aside className="border-b border-wall bg-surface md:min-h-dvh md:border-e md:border-b-0">
           <p className="px-4 pt-4 font-display text-xl text-cedar">{t("title")}</p>
           <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col" aria-label={t("title")}>
             {NAV.map(([key, href]) => (
-              <Link
-                key={key}
-                href={href}
-                className="flex min-h-12 flex-none items-center rounded-field px-3 hover:bg-bg"
-              >
+              <AdminNavLink key={key} href={href}>
                 {t(`nav.${key}`)}
-              </Link>
+              </AdminNavLink>
             ))}
             <Link
               href="/"

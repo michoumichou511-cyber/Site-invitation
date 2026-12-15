@@ -230,7 +230,9 @@ export function InvitationApp({
       }
     >
       <div className="inv-pattern" style={{ backgroundImage: theme.pattern }} aria-hidden="true" />
+      {/* Invitations photo : pas d'ornements volants, ils masquaient le texte. */}
       {opened &&
+        theme.opener !== "photo" &&
         !vm.preview &&
         glOk !== null &&
         (glOk && !glLost ? (

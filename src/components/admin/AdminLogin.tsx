@@ -24,7 +24,7 @@ export function AdminLogin() {
 
   return (
     <form
-      className="mx-auto mt-16 max-w-sm space-y-5 rounded-card bg-surface p-6 shadow-float"
+      className="sheet-card mx-4 mt-16 space-y-5 sm:mx-auto sm:max-w-sm"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);

@@ -157,7 +157,9 @@ export function Choice<T extends string>({
   options,
   value,
   onChange,
+  hideLegend,
 }: {
+  hideLegend?: boolean;
   legend: string;
   options: { value: T; label: string }[];
   value: T;
@@ -166,7 +168,7 @@ export function Choice<T extends string>({
   const name = useId();
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 font-bold">{legend}</legend>
+      <legend className={hideLegend ? "sr-only" : "mb-1 font-bold"}>{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <label

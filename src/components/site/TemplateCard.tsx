@@ -51,7 +51,7 @@ export async function TemplateCard({
 
       <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         {index !== undefined && (
-          <span className="grid size-9 place-items-center rounded-full bg-black/35 text-sm font-bold text-white backdrop-blur">
+          <span className="tc-extra grid size-9 place-items-center rounded-full bg-black/35 text-sm font-bold text-white backdrop-blur">
             {String(index + 1).padStart(2, "0")}
           </span>
         )}
@@ -64,14 +64,16 @@ export async function TemplateCard({
         </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pt-16 pb-4 text-white">
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-3 pt-14 pb-3 text-white sm:px-4 sm:pt-16 sm:pb-4">
         <h3 className="text-2xl">{item.name[locale]}</h3>
-        <p className="text-sm opacity-85">{item.eventTypes.map((e) => ev(e)).join(" · ")}</p>
+        <p className="tc-extra text-sm opacity-85">
+          {item.eventTypes.map((e) => ev(e)).join(" · ")}
+        </p>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="font-bold">
+          <span className="tc-price font-bold">
             {c("from", { price: c("da", { amount: formatDa(item.basePriceDa, locale) }) })}
           </span>
-          <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold backdrop-blur transition-colors group-hover:bg-white group-hover:text-cedar">
+          <span className="tc-extra inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold backdrop-blur transition-colors group-hover:bg-white group-hover:text-cedar">
             {t("seeDemo")}
             <svg
               viewBox="0 0 24 24"

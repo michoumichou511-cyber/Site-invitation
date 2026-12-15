@@ -33,56 +33,61 @@ export async function CatalogGrid({
 
   return (
     <>
-      <nav
-        aria-label={t("eventsLabel")}
-        data-pills=""
-        className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2"
-      >
-        <Link
-          href={href(undefined, style)}
-          className={pill(!event)}
-          aria-current={!event ? "page" : undefined}
-          data-flip={!event ? "pill-event" : undefined}
-        >
-          {t("allEvents")}
-        </Link>
-        {events.map((e) => (
-          <Link
-            key={e}
-            href={href(e, style)}
-            className={pill(event === e)}
-            aria-current={event === e ? "page" : undefined}
-            data-flip={event === e ? "pill-event" : undefined}
-          >
-            {ev(e)}
-          </Link>
-        ))}
-      </nav>
-      {styles.length > 1 && (
+      <div className="cat-filters">
         <nav
-          aria-label={t("stylesLabel")}
+          aria-label={t("eventsLabel")}
           data-pills=""
-          className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2"
         >
           <Link
-            href={href(event)}
-            className={pill(!style)}
-            data-flip={!style ? "pill-style" : undefined}
+            href={href(undefined, style)}
+            className={pill(!event)}
+            aria-current={!event ? "page" : undefined}
+            data-flip={!event ? "pill-event" : undefined}
           >
-            {t("allStyles")}
+            {t("allEvents")}
           </Link>
-          {styles.map((s) => (
+          {events.map((e) => (
             <Link
-              key={s}
-              href={href(event, s)}
-              className={pill(style === s)}
-              data-flip={style === s ? "pill-style" : undefined}
+              key={e}
+              href={href(e, style)}
+              className={pill(event === e)}
+              aria-current={event === e ? "page" : undefined}
+              data-flip={event === e ? "pill-event" : undefined}
             >
-              {t.has(`styles.${s}`) ? t(`styles.${s}`) : s}
+              {ev(e)}
             </Link>
           ))}
         </nav>
-      )}
+        {styles.length > 1 && (
+          <nav
+            aria-label={t("stylesLabel")}
+            data-pills=""
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2"
+          >
+            <Link
+              href={href(event)}
+              className={pill(!style)}
+              data-flip={!style ? "pill-style" : undefined}
+            >
+              {t("allStyles")}
+            </Link>
+            {styles.map((s) => (
+              <Link
+                key={s}
+                href={href(event, s)}
+                className={pill(style === s)}
+                data-flip={style === s ? "pill-style" : undefined}
+              >
+                {t.has(`styles.${s}`) ? t(`styles.${s}`) : s}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
+      <p className="mt-4 text-sm text-ink-soft" role="status">
+        {t("count", { count: filtered.length })}
+      </p>
       {filtered.length === 0 ? (
         <div className="mt-10 rounded-card border border-dashed border-brass bg-surface p-8 text-center">
           <p className="text-ink-soft">{t("empty")}</p>
@@ -94,7 +99,7 @@ export async function CatalogGrid({
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="cat-grid mt-3">
           {filtered.map((item, i) => (
             <TemplateCard key={item.slug} item={item} locale={locale} index={i} />
           ))}

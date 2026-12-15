@@ -636,7 +636,7 @@ export const DEMOS = [
         fr: "Un rouleau ancien se déroule sur le sable au soleil couchant, sceau de cire à l'appui.",
         ar: "رقّ قديم ينبسط على الرمال عند الغروب ويُختم بالشمع.",
       },
-      eventTypes: ["mariage", "walima", "retour_hajj"],
+      eventTypes: ["mariage", "walima", "hajj"],
       style: "parchemin",
       tags: ["3D", "animé"],
       basePriceDa: 5000,

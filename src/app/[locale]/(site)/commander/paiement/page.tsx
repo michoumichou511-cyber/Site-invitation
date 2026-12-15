@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OrderRecap } from "@/components/order/OrderRecap";
 import { PaymentForm } from "@/components/order/PaymentForm";
@@ -16,6 +16,7 @@ export default async function PaymentPage({
   const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const code = typeof sp.code === "string" ? sp.code.toUpperCase() : "";
+  if (!code) redirect(`/${locale}/suivi`);
   if (!TRACKING_RE.test(code)) notFound();
   const found = await findOrderByTracking(await getDb(), code);
   if (!found) notFound();
