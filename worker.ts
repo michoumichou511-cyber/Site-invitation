@@ -8,9 +8,16 @@ import { drizzle } from "drizzle-orm/d1";
 import { default as handler } from "./.open-next/worker.js";
 import * as schema from "./src/db/schema";
 import { purgeExpiredInvitations } from "./src/lib/purge";
+import { serveWithRange } from "./src/lib/range";
 
 export default {
-  fetch: handler.fetch,
+  async fetch(request: Request, env: CloudflareEnv, ctx: ExecutionContext) {
+    // Vidéos de démo : Safari (iPhone) exige les réponses « 206 » (voir src/lib/range.ts).
+    if (/\.mp4$/.test(new URL(request.url).pathname) && ["GET", "HEAD"].includes(request.method)) {
+      return serveWithRange(request, (r) => env.ASSETS.fetch(r));
+    }
+    return handler.fetch(request, env, ctx);
+  },
 
   /** Chaque nuit (cron de wrangler.jsonc) : purge des données invités expirées. */
   async scheduled(_controller: ScheduledController, env: CloudflareEnv, ctx: ExecutionContext) {

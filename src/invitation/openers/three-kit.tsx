@@ -85,9 +85,18 @@ export const maxDpr = (cap = 3) => {
  */
 export function AdaptiveQuality({ max }: { max: number }) {
   const setDpr = useThree((s) => s.setDpr);
-  const f = useRef({ dpr: max, acc: 0, n: 0, good: 0 });
   // Jamais sous la résolution de l'écran : en dessous, la 3D paraît pixelisée.
   const floor = Math.min(max, Math.max(1, window.devicePixelRatio || 1));
+  const f = useRef({ dpr: max, acc: 0, n: 0, good: 0 });
+  // Niveau trouvé lors d'une visite précédente sur cet appareil : on repart de là au lieu de
+  // repasser par les saccades du début. La mesure continue : si ça ne suit plus, le niveau rebaisse.
+  useEffect(() => {
+    if ("__cap3d" in window) return;
+    const saved = readSavedDpr();
+    if (saved === null) return;
+    f.current.dpr = Math.min(max, Math.max(floor, saved));
+    setDpr(f.current.dpr);
+  }, [max, floor, setDpr]);
   useFrame((_, dt) => {
     const s = f.current;
     if ("__cap3d" in window) return; // capture des séquences : pleine résolution
@@ -101,13 +110,30 @@ export function AdaptiveQuality({ max }: { max: number }) {
       s.good = 0;
       s.dpr = Math.max(floor, s.dpr - 0.3);
       setDpr(s.dpr);
+      saveDpr(s.dpr);
     } else if (avg < 1 / 57 && s.dpr < max && ++s.good >= 4) {
       s.good = 0;
       s.dpr = Math.min(max, s.dpr + 0.2);
       setDpr(s.dpr);
+      saveDpr(s.dpr);
     } else if (avg >= 1 / 57) s.good = 0;
   });
   return null;
+}
+
+const DPR_KEY = "louloua-3d-dpr";
+function readSavedDpr(): number | null {
+  try {
+    const v = Number(localStorage.getItem(DPR_KEY));
+    return v >= 0.5 && v <= 4 ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveDpr(v: number) {
+  try {
+    localStorage.setItem(DPR_KEY, v.toFixed(2));
+  } catch {}
 }
 
 /** Signale « prêt » au premier rendu, puis « perdu » si la moyenne passe sous 35 i/s (30 images de chauffe, 60 mesurées). */

@@ -705,6 +705,107 @@
     opacity: 0;
   }
 }
+/* Billet de confirmation : carte crantée, date + lieu + places, ajout au calendrier. */
+.inv-ticket {
+  margin: 18px auto 6px;
+  max-width: 360px;
+  text-align: center;
+  color: var(--inv-ink);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--inv-action) 35%, transparent);
+  background: color-mix(in srgb, var(--inv-action) 7%, var(--inv-paper));
+  box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--inv-ink) 55%, transparent);
+  overflow: hidden;
+  animation: inv-ticket-in 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+}
+.inv-ticket-main {
+  padding: 22px 20px 18px;
+}
+.inv-ticket-kicker {
+  margin: 0 0 6px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--inv-action);
+}
+.inv-ticket h3 {
+  margin: 0;
+  font-family: var(--inv-display);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.inv-ticket-when {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+.inv-ticket-place {
+  margin: 4px 0 0;
+  font-size: 15px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.inv-ticket-cut {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--inv-action) 45%, transparent);
+}
+.inv-ticket-cut::before,
+.inv-ticket-cut::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--inv-paper);
+  border: 1px solid color-mix(in srgb, var(--inv-action) 35%, transparent);
+}
+.inv-ticket-cut::before {
+  inset-inline-start: -11px;
+}
+.inv-ticket-cut::after {
+  inset-inline-end: -11px;
+}
+.inv-ticket-stub {
+  padding: 18px 16px 20px;
+}
+.inv-ticket-guest {
+  margin: 0 0 14px;
+}
+.inv-ticket-guest strong {
+  display: block;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.inv-ticket-guest span {
+  font-size: 15px;
+  opacity: 0.85;
+}
+.inv-ticket .inv-btn {
+  color: var(--inv-action);
+  border-color: var(--inv-action);
+}
+.inv-ticket .inv-btn.is-solid {
+  background: var(--inv-action);
+  color: var(--inv-paper);
+}
+@keyframes inv-ticket-in {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-ticket {
+    animation: none;
+  }
+}
+@media print {
+  .inv-ticket .inv-btns {
+    display: none;
+  }
+}
 .inv-wishes {
   list-style: none;
   margin: 20px 0 0;

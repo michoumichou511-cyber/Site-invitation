@@ -7,6 +7,8 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+    // Les vidéos .mp4 passent par le Worker pour répondre aux requêtes Range (iPhone).
+    "run_worker_first": ["/demos/*.mp4"],
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "site-invitation" }],
   "d1_databases": [

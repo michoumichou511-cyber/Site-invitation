@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { submitRsvp } from "@/actions/submitRsvp";
 import type { DemoRef } from "../engine/demoPlay";
+import { RsvpTicket } from "./RsvpTicket";
 import type { SectionProps } from "./types";
 
 type Pending = Parameters<typeof submitRsvp>[0];
@@ -40,6 +41,7 @@ async function flushQueue() {
 /** RSVP en 2 gestes : présent / absent, nombre de places (limité par le lien), message. */
 export function Rsvp({
   vm,
+  lang,
   t,
   onAnswered,
   demoRef,
@@ -146,6 +148,9 @@ export function Rsvp({
           <strong>{t("done")}</strong>
           {celebrate && <span className="inv-youyou">{t("youyou")}</span>}
           <p>{result?.answer === "oui" ? t("doneYes", { seats: result.seats }) : t("doneNo")}</p>
+          {result?.answer === "oui" && (
+            <RsvpTicket vm={vm} lang={lang} t={t} name={name.trim()} seats={result.seats} />
+          )}
           {status === "queued" && <p>{t("queued")}</p>}
           <button
             type="button"

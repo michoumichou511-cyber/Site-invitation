@@ -280,6 +280,13 @@
       "source": "kevinbadi/blender-skills",
       "sourceType": "github"
     },
+    "ux-heuristics": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "42bf5673212445b63ec0db611cfef58429946b9038b8ba9a6d4397d6161ff93c",
+      "skillPath": "ux-heuristics/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
     "write-swift": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "749d1f94b66456cf3e985fe01a75afd70cceb238872a0eccc6ae25104ea9234a",
