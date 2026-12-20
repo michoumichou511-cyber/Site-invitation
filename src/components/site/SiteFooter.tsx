@@ -40,7 +40,7 @@ export function SiteFooter() {
   const c = useTranslations("common");
   const year = new Date().getFullYear();
   return (
-    <footer className="band-night relative mt-16 overflow-hidden text-wall">
+    <footer className="foot-defer band-night relative mt-16 overflow-hidden text-wall">
       <div className="relative mx-auto grid max-w-site gap-8 px-4 py-10 md:grid-cols-[1fr_2fr] md:gap-14">
         <div className="space-y-4">
           <div className="flex items-center gap-3">

@@ -338,7 +338,6 @@ export async function FaqList({ limit }: { limit?: number }) {
 /** Appel final : bande bleu profond à motif zellige, bouton clair. */
 export async function FinalCta() {
   const t = await getTranslations("home");
-  const c = await getTranslations("common");
   return (
     <section
       data-hue="280"
@@ -349,8 +348,16 @@ export async function FinalCta() {
         <Ornament className="mx-auto text-brass" />
         <h2 className="h-section mx-auto mt-6 max-w-[18ch]">{t("ctaTitle")}</h2>
         <p className="mx-auto mt-4 max-w-prose text-lg text-white/90">{t("ctaText")}</p>
-        <Link href="/modeles" className="btn btn-light sheen mt-9 px-8">
-          {c("seeModels")}
+        <dl className="mx-auto mt-8 grid max-w-3xl gap-4 text-start md:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="rounded-2xl bg-white/10 p-4">
+              <dt className="font-semibold">{t(`ans${n}q`)}</dt>
+              <dd className="mt-1 text-white/90">{t(`ans${n}a`)}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href="/commander" className="btn btn-light sheen mt-9 px-8">
+          {t("ctaButton")}
         </Link>
       </div>
     </section>

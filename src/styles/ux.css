@@ -258,3 +258,10 @@
 :root:has(.aurora-page) .text-zellige {
   color: #7fe0c8;
 }
+
+/* Pied de page : tout en bas de la page, donc le navigateur peut attendre qu'on s'en approche
+   pour le calculer (guide Chrome « defer-rendering-heavy-content »). La taille est mémorisée ensuite. */
+.foot-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
