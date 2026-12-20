@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { PhotoDepth } from "./PhotoDepth";
 
 /**
  * Invitations « photo » (écrin, parchemin, fanous, jardin de verre) : la photo du modèle
@@ -37,6 +38,7 @@ export function PhotoScene({ slug, names }: { slug: string; names: string }) {
       <div className="photo-zoom">
         {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
         <img src={`/themes/${slug}/scene.webp`} alt="" width={1080} height={1440} />
+        <PhotoDepth slug={slug} />
         {scene.boxes.map((b, i) => (
           <p
             key={i}
