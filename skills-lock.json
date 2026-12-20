@@ -49,6 +49,27 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "blender-gaussian-splats": {
+      "commit": "164b01d081a3a45920402b527c0dddb4b02a3b14",
+      "computedHash": "a47ca14a4a1aa435e85667153c346f03e5ca52b3c4e676d84cb3359ac50a08dc",
+      "skillPath": "skills/blender-gaussian-splats/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-image-to-3d": {
+      "commit": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
+      "computedHash": "94d6669dc51759e540a5d7a0a2924a0a9b2f5dd893d0876bd9c38389f32f9a22",
+      "skillPath": "skills/blender-image-to-3d/SKILL.md",
+      "source": "majidmanzarpour/blender-game-skills",
+      "sourceType": "github"
+    },
+    "blender-pro-workflow": {
+      "commit": "a2634b588e80265e796aa53f8ab178d75105c2af",
+      "computedHash": "78865d15d4e94ba5e018f473374a916c8b51e84673a9afbe7669487cebb4b8fd",
+      "skillPath": "plugin/skills/blender-pro-workflow/SKILL.md",
+      "source": "RobLe3/cc-blender-skill",
+      "sourceType": "github"
+    },
     "blender-product-polish": {
       "commit": "b2f0f816d320b56ae86d52597a35284e0e6cc929",
       "computedHash": "6ecd475eaac0430500da36ba115542c56a2942addfae49b12085273b891a4799",
@@ -126,6 +147,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "gaussian-splat-to-blender-nodes": {
+      "commit": "749f0ddc2fe08920962dcb9003026a0822b35e99",
+      "computedHash": "26610f66c54bc3fa937cc66dbebe78b08839894249fa2e69e29e173a194eaee3",
+      "skillPath": "skills/gaussian-splat-to-blender-nodes/SKILL.md",
+      "source": "gokayfem/gaussian-splat-to-blender-nodes",
+      "sourceType": "github"
+    },
     "gestures": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "fcf2c3e744a191683ce0d47697e248ad0f7e4a36d35f640d6c1dc5c72dc7eb16",
@@ -138,6 +166,20 @@
       "computedHash": "c62c39d5e73cc60b64357d972c42eff59e6096e1e2695f49fe1cf237144e09b3",
       "skillPath": "image-to-3d/SKILL.md",
       "source": "kevinbadi/blender-skills",
+      "sourceType": "github"
+    },
+    "image-to-3d-hero": {
+      "commit": "dd4ef3d40b30ffc0d35fa3bd255ec7da89c64816",
+      "computedHash": "4a967e12a440846e8cca30534488466719e8383cd464ad9a6d449546ffa4e3ce",
+      "skillPath": "skills/image-to-3d-hero/SKILL.md",
+      "source": "maomyu/motion3d-skills",
+      "sourceType": "github"
+    },
+    "image-to-3d-modular-kit": {
+      "commit": "d907ca964dd2b86b973eadb165f7413a971bb131",
+      "computedHash": "7c601500fd8227908823d8b9ac74f3d0e79d2be1229aec034f4482c61bfcff48",
+      "skillPath": "skills/image-to-3d-modular-kit/SKILL.md",
+      "source": "RemakeBench/skills",
       "sourceType": "github"
     },
     "impeccable": {

@@ -54,7 +54,12 @@ void main(){
   float ea,eb;
   vec3 a=view(imgA,depA,fA,sA,kA,ea);
   vec3 b=view(imgB,depB,fB,sB,kB,eb);
-  gl_FragColor=vec4(mix(a,b,mixB*eb),1.);
+  float m=mixB*eb;
+  float fl=sin(3.14159*clamp(mixB,0.,1.));
+  vec3 c=mix(a,b,m);
+  c+=vec3(.11,.075,.03)*fl;
+  c*=1.+.2*fl;
+  gl_FragColor=vec4(c,1.);
 }`;
 
 const smooth = (a: number, b: number, x: number) => {
@@ -184,6 +189,16 @@ export function VoyageJourney({
     })();
 
     const cur = { p: 0, px: 0, py: 0, tx: 0, ty: 0 };
+    // Qualité adaptative : la définition du canevas baisse si l'appareil ne tient pas 40 i/s, et remonte s'il a de la marge.
+    const QKEY = "louloua-voyage-q";
+    let quality = 1;
+    try {
+      const saved = Number(localStorage.getItem(QKEY));
+      if (saved >= 0.55 && saved <= 1) quality = saved;
+    } catch {}
+    const perf = { n: 0, sum: 0, good: 0, last: 0 };
+    let lastActive = performance.now();
+    let skip = false;
     const progress = () => {
       const r = box.getBoundingClientRect();
       const total = r.height - innerHeight;
@@ -194,7 +209,7 @@ export function VoyageJourney({
 
     const size = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      const w = Math.min(1080, Math.round(cv.clientWidth * dpr));
+      const w = Math.min(1080, Math.round(cv.clientWidth * dpr * quality));
       const h = Math.round((cv.clientHeight / Math.max(1, cv.clientWidth)) * w);
       if (cv.width !== w || cv.height !== h) {
         cv.width = w;
@@ -211,6 +226,39 @@ export function VoyageJourney({
     const frame = (now: number) => {
       raf = 0;
       if (dead || !visible || document.hidden) return;
+      const dt = perf.last ? now - perf.last : 16;
+      perf.last = now;
+      if (Math.abs(target - cur.p) > 0.0004 || Math.abs(cur.px - cur.tx) > 0.01) lastActive = now;
+      // Au repos (rien ne bouge depuis 2,5 s) : une image sur deux suffit pour la respiration lente.
+      if (now - lastActive > 2500) {
+        skip = !skip;
+        if (skip) {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+      }
+      if (dt < 100 && now - lastActive < 2500) {
+        perf.n++;
+        perf.sum += dt;
+        if (perf.n >= 45) {
+          const avg = perf.sum / perf.n;
+          perf.n = 0;
+          perf.sum = 0;
+          if (avg > 25 && quality > 0.56) {
+            quality = Math.max(0.55, quality - 0.15);
+            perf.good = 0;
+            try {
+              localStorage.setItem(QKEY, quality.toFixed(2));
+            } catch {}
+          } else if (avg < 15 && quality < 1 && ++perf.good >= 4) {
+            quality = Math.min(1, quality + 0.15);
+            perf.good = 0;
+            try {
+              localStorage.setItem(QKEY, quality.toFixed(2));
+            } catch {}
+          } else if (avg >= 15) perf.good = 0;
+        }
+      }
       cur.p += (target - cur.p) * 0.09; // glisse amortie, sans rebond
       const t = cur.p * (N - 1);
       const i = Math.min(N - 2, Math.floor(t + 1e-6));

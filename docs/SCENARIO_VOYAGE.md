@@ -135,3 +135,22 @@ Ce que chaque skill a changé dans le scénario :
 4. Courbes de caméra et lumière cuite, export `.glb` + JSON, mesure du poids.
 5. Intégration, plans de secours, mesures CPU ×4, vérifications français et arabe, publication.
 À chaque étape je te montre l'image avant de continuer.
+
+## 13. Idées en plus (version 3)
+- **Le prénom de l'invité sur la carte finale** : « Pour Amel B. » (le lien WhatsApp contient déjà son nom). Personnel, et sans coût.
+- **Les lanternes s'allument une à une** quand la caméra passe devant : la lumière guide l'œil le long du chemin.
+- **Le nom écrit en lumière sur l'eau de la fontaine** (reflet) au chapitre du patio : un seul effet « waouh », au bon endroit.
+- **Date double** sur le linteau : grégorienne + hégirienne (déjà calculée par le site pour la plupart des fêtes).
+- **Aucune figure humaine ni animale** dans le décor (pas de risque religieux ou culturel), seulement architecture, lumière, fleurs.
+- **Cohérence avec le reste de l'invitation** : à la fin du voyage, la carte se prolonge sans coupure dans la section « Programme » (même papier, même or).
+- **Porte entrouverte dès le premier plan** : un trait de lumière chaude s'échappe, c'est l'invitation à avancer.
+
+## 14. Grille de contrôle avant toute présentation (je la passe moi-même)
+Je ne te montre une image qu'après avoir vérifié :
+1. **Composition** : un seul point d'intérêt (la porte), lignes de fuite vers elle, la porte dans le tiers central haut, de la place en haut pour le texte.
+2. **Lumière** : chaude sur la porte, froide ailleurs, jamais de noir bouché ni de blanc brûlé ; contraste du texte futur ≥ 4,5:1 sur la zone prévue.
+3. **Matières** : le bois, la chaux, la pierre, le laiton se distinguent ; aucune surface plate et lisse « jouet ».
+4. **Détails** : chaque clou, bord et joint est biseauté ou cassé ; rien ne flotte, rien ne se traverse.
+5. **Lisibilité mobile** : l'image reste claire réduite à 375 px de large.
+6. **Style** : deux couleurs dominantes (bleu nuit, or laiton) plus l'accent ; pas de dégradé violet, pas d'effet gratuit.
+7. **Culture** : décor reconnaissable comme la casbah d'Alger (porte cloutée, chaux blanche, zellige bas, encorbellement en bois).

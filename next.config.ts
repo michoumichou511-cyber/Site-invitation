@@ -23,8 +23,12 @@ const SECURITY_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Content-Security-Policy",
-    value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+    value:
+      "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests",
   },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+  // Nos fichiers ne peuvent pas être intégrés par un autre site (vol de bande passante, fuite).
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
 ];
 
 const nextConfig: NextConfig = {
