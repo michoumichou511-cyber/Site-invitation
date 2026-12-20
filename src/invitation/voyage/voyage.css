@@ -1,0 +1,287 @@
+/* « Le Voyage » : défilement façade → patio → salon → écrin → carte. Propriétés logiques (RTL), transform/opacité seulement. */
+.vy-root {
+  --inv-ground: #060a1a;
+  --inv-soft: #f7efe4;
+  --inv-accent: #d7c099;
+  --vy-ink: #2b140a;
+  background: #060a1a;
+  color: #f7efe4;
+}
+.vy-track {
+  position: relative;
+  height: calc((var(--vy-n) - 1) * 92svh + 100svh);
+  background: #060a1a;
+}
+.vy-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  max-width: calc(100svh * 0.62);
+  margin-inline: auto;
+  overflow: hidden;
+  background: #060a1a;
+  isolation: isolate;
+}
+.vy-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.vy-scrim {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.vy-scrim-top {
+  top: 0;
+  height: 34%;
+  background: linear-gradient(rgba(6, 10, 26, 0.62), transparent);
+}
+.vy-scrim-bottom {
+  bottom: 0;
+  height: 38%;
+  background: linear-gradient(transparent, rgba(6, 10, 26, 0.7));
+}
+.vy-load {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: opacity 0.5s ease;
+}
+.vy-load > div {
+  height: 100%;
+  background: var(--inv-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.4s ease-out;
+}
+.vy-root[dir="rtl"] .vy-load > div {
+  transform-origin: 100% 50%;
+}
+
+/* Blocs de texte : un seul visible à la fois, positionnés par chapitre. */
+.vy-text {
+  position: absolute;
+  inset-inline: 7%;
+  text-align: center;
+  color: #f7efe4;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  will-change: transform, opacity;
+}
+.vy-names,
+.vy-card {
+  margin: 0;
+}
+.vy-names {
+  font-family: var(--inv-script);
+  font-weight: 400;
+  font-size: clamp(46px, 15vw, 78px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.vy-root[dir="rtl"] .vy-names {
+  font-family: var(--inv-script-ar);
+  line-height: 1.5;
+}
+.vy-kicker {
+  margin: 0 0 6px;
+  font-size: 16px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+.vy-root[dir="rtl"] .vy-kicker {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 18px;
+}
+.vy-line {
+  margin: 0;
+  font-family: var(--inv-display);
+  font-size: clamp(22px, 6.4vw, 32px);
+  line-height: 1.35;
+}
+.vy-names:not(.vy-ink) {
+  text-wrap: balance;
+}
+.vy-text.vy-names {
+  top: calc(env(safe-area-inset-top, 0px) + 11svh);
+}
+.vy-text.vy-date,
+.vy-text.vy-place,
+.vy-text.vy-dinner,
+.vy-text.vy-welcome {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12svh);
+}
+.vy-text.vy-card {
+  top: 26svh;
+  color: var(--vy-ink);
+  text-shadow: none;
+}
+.vy-ink {
+  color: var(--vy-ink);
+}
+.vy-guest {
+  margin: 14px 0 22px;
+  font-size: 18px;
+}
+.vy-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--vy-ink);
+  color: #f7efe4;
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+  box-shadow: 0 8px 22px -10px rgba(43, 20, 10, 0.7);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+.vy-cta:active {
+  transform: scale(0.97);
+}
+
+/* Commandes toujours disponibles : passer, repères de chapitre, aide au début. */
+.vy-skip {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
+  inset-inline-end: 14px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(247, 239, 228, 0.55);
+  border-radius: 999px;
+  background: rgba(6, 10, 26, 0.45);
+  color: #f7efe4;
+  font-size: 16px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.vy-dots {
+  position: absolute;
+  inset-inline-end: 4px;
+  inset-block: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.vy-dots button {
+  all: unset;
+  box-sizing: border-box;
+  width: 48px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.vy-dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(247, 239, 228, 0.5);
+  box-shadow: 0 0 0 1px rgba(6, 10, 26, 0.5);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+    background 0.25s;
+}
+.vy-dots button[data-on="true"]::before {
+  background: var(--inv-accent);
+  transform: scale(1.6);
+}
+.vy-dots button:focus-visible {
+  outline: 3px solid var(--inv-accent);
+  outline-offset: -6px;
+  border-radius: 12px;
+}
+.vy-hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #f7efe4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.vy-hint i {
+  width: 2px;
+  height: 34px;
+  background: linear-gradient(#f7efe4, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vy-hint i {
+    animation: vy-drip 1.8s ease-in-out infinite;
+    transform-origin: top;
+  }
+}
+@keyframes vy-drip {
+  0% {
+    transform: scaleY(0);
+  }
+  60% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* Repli : photos empilées avec leur texte (sans WebGL ou « moins de mouvement »). */
+.vy-plain {
+  max-width: 560px;
+  margin-inline: auto;
+  display: grid;
+}
+.vy-plain figure {
+  margin: 0;
+  position: relative;
+}
+.vy-plain img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vy-plain figcaption {
+  position: absolute;
+  inset-inline: 7%;
+  bottom: 8%;
+  text-align: center;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+}
+.vy-plain .vy-ink {
+  text-shadow: none;
+}
+
+/* Les titres h1/h2 des invitations ont leurs propres règles : on reprend la main dans le voyage. */
+.vy-root h1.vy-names,
+.vy-root h2.vy-names {
+  font-family: var(--inv-script);
+  font-weight: 400;
+  font-size: clamp(46px, 15vw, 78px);
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+  color: inherit;
+}
+.vy-root[dir="rtl"] h1.vy-names,
+.vy-root[dir="rtl"] h2.vy-names {
+  font-family: var(--inv-script-ar);
+  line-height: 1.5;
+}
+.vy-root h2.vy-names.vy-ink {
+  color: var(--vy-ink);
+  font-size: clamp(42px, 13vw, 66px);
+}

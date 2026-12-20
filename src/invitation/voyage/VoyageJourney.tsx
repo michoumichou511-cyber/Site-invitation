@@ -1,0 +1,414 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * « Le Voyage » : la caméra entre dans la fête en faisant défiler. Sept photos (public/voyage/NN.webp)
+ * et leur carte de profondeur (NN-d.webp, Depth Anything V2) sont dessinées par un seul canevas WebGL :
+ * la scène courante avance vers un point de fuite (les objets proches grossissent plus vite que le fond),
+ * pendant que la suivante apparaît dans l'ouverture (porte, arche, table) à l'échelle qui prolonge le mouvement.
+ * Le texte est du HTML (lisible, traduisible, droite à gauche en arabe), lié à la position du défilement.
+ *
+ * Replis : sans WebGL, avec « moins de mouvement » ou si le chargement échoue, les photos s'empilent
+ * simplement avec leur texte. Rien n'est piloté hors écran (le rendu s'arrête).
+ */
+export type VoyageTexts = {
+  kicker: string;
+  names: string;
+  date: string;
+  place: string;
+  dinner: string;
+  welcome: string;
+  guest: string;
+  hint: string;
+  skip: string;
+  loading: string;
+  rsvp: string;
+  step: string;
+};
+
+type Scene = {
+  id: string;
+  focus: [number, number];
+  chapter: "names" | "date" | "place" | "dinner" | "welcome" | "card" | null;
+};
+
+/** Point de fuite (x, y en % de l'image, y vers le bas) et texte affiché pendant que la scène domine. */
+const SCENES: Scene[] = [
+  { id: "01", focus: [0.5, 0.56], chapter: "names" },
+  { id: "02", focus: [0.5, 0.5], chapter: null },
+  { id: "03", focus: [0.5, 0.46], chapter: "date" },
+  { id: "04", focus: [0.5, 0.6], chapter: "place" },
+  { id: "06", focus: [0.5, 0.72], chapter: "dinner" },
+  { id: "07", focus: [0.46, 0.66], chapter: "welcome" },
+  { id: "08", focus: [0.5, 0.5], chapter: "card" },
+];
+/** Grossissement de la scène qui part, à la fin de chaque transition (de la scène i vers i+1). */
+const A_END = [1.25, 1.9, 2.1, 1.8, 2.0, 1.6];
+const N = SCENES.length;
+const IMG_RATIO = 3 / 4;
+
+const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const FRAG = `precision mediump float;varying vec2 uv;
+uniform sampler2D imgA,depA,imgB,depB;
+uniform vec2 fA,fB,tilt,cover;
+uniform float sA,sB,kA,kB,mixB;
+vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,out float edge){
+  vec2 base=(uv-.5)*cover+.5;
+  float d=texture2D(dp,uv).r;
+  float sc=s*(1.+k*(d-.5));
+  vec2 q=f+(base-f)/sc+tilt*(d-.5);
+  edge=smoothstep(0.,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));
+  return texture2D(im,clamp(q,0.,1.)).rgb;
+}
+void main(){
+  float ea,eb;
+  vec3 a=view(imgA,depA,fA,sA,kA,ea);
+  vec3 b=view(imgB,depB,fB,sB,kB,eb);
+  gl_FragColor=vec4(mix(a,b,mixB*eb),1.);
+}`;
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function load(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+
+export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: string }) {
+  const track = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const layers = useRef<(HTMLElement | null)[]>([]);
+  const dots = useRef<(HTMLElement | null)[]>([]);
+  const hint = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<"pending" | "gl" | "plain">("pending");
+
+  useEffect(() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gl = reduce
+      ? null
+      : canvas.current?.getContext("webgl", { antialias: false, powerPreference: "low-power" });
+    if (!gl || !canvas.current || !track.current) {
+      setMode("plain");
+      return;
+    }
+    setMode("gl");
+    const cv = canvas.current;
+    const box = track.current;
+
+    let raf = 0;
+    let dead = false;
+    let visible = true;
+    const mk = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, mk(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      setMode("plain");
+      return;
+    }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    const u = {
+      fA: U("fA"),
+      fB: U("fB"),
+      tilt: U("tilt"),
+      cover: U("cover"),
+      sA: U("sA"),
+      sB: U("sB"),
+      kA: U("kA"),
+      kB: U("kB"),
+      mixB: U("mixB"),
+    };
+    [
+      ["imgA", 0],
+      ["depA", 1],
+      ["imgB", 2],
+      ["depB", 3],
+    ].forEach(([n, i]) => gl.uniform1i(U(n as string), i as number));
+
+    const tex: { img: WebGLTexture; dep: WebGLTexture }[] = [];
+    let ready = 0; // nombre de scènes consécutives prêtes depuis le début
+    const upload = (im: HTMLImageElement) => {
+      const t = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const setBar = () => {
+      if (bar.current) bar.current.style.transform = `scaleX(${ready / N})`;
+      if (bar.current?.parentElement)
+        bar.current.parentElement.style.opacity = ready >= N ? "0" : "1";
+    };
+    // Les deux premières scènes d'abord, puis les suivantes pendant que le visiteur regarde.
+    (async () => {
+      try {
+        for (let i = 0; i < N && !dead; i++) {
+          const [img, dep] = await Promise.all([
+            load(`/voyage/${SCENES[i].id}.webp`),
+            load(`/voyage/${SCENES[i].id}-d.webp`),
+          ]);
+          if (dead) return;
+          tex[i] = { img: upload(img), dep: upload(dep) };
+          ready = i + 1;
+          setBar();
+          if (i === 0) start();
+        }
+      } catch {
+        if (!dead && ready < 1) setMode("plain");
+      }
+    })();
+
+    const cur = { p: 0, px: 0, py: 0, tx: 0, ty: 0 };
+    const progress = () => {
+      const r = box.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      return total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+    };
+    let target = progress();
+    cur.p = target;
+
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.min(1080, Math.round(cv.clientWidth * dpr));
+      const h = Math.round((cv.clientHeight / Math.max(1, cv.clientWidth)) * w);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+    };
+
+    const bind = (unit: number, t: WebGLTexture) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      if (dead || !visible || document.hidden) return;
+      cur.p += (target - cur.p) * 0.09; // glisse amortie, sans rebond
+      const t = cur.p * (N - 1);
+      const i = Math.min(N - 2, Math.floor(t + 1e-6));
+      const k = Math.min(1, t - i);
+      // Scène suivante pas encore chargée : on reste sur la scène courante.
+      const haveB = !!tex[i + 1];
+      const aEnd = A_END[i];
+      const e = smooth(0.08, 1, k);
+      const sA = 1 + (aEnd - 1) * e;
+      const sB = sA / aEnd;
+      const mixB = haveB ? smooth(0.58, 0.92, k) : 0;
+      const dolly = 0.3;
+      cur.tx += (cur.px - cur.tx) * 0.06;
+      cur.ty += (cur.py - cur.ty) * 0.06;
+      const sec = now / 1000;
+      const tilt0 = cur.tx + Math.sin(sec * 0.5) * 0.3;
+      const tilt1 = cur.ty + Math.cos(sec * 0.4) * 0.2;
+      const ca = cv.width / cv.height;
+      const sx = ca < IMG_RATIO ? ca / IMG_RATIO : 1;
+      const sy = ca < IMG_RATIO ? 1 : IMG_RATIO / ca;
+      size();
+      const A = tex[i];
+      const B = tex[Math.min(N - 1, i + 1)] ?? A;
+      if (A) {
+        bind(0, A.img);
+        bind(1, A.dep);
+        bind(2, B.img);
+        bind(3, B.dep);
+        const fa = SCENES[i].focus,
+          fb = SCENES[Math.min(N - 1, i + 1)].focus;
+        gl.uniform2f(u.fA, fa[0], 1 - fa[1]);
+        gl.uniform2f(u.fB, fb[0], 1 - fb[1]);
+        gl.uniform2f(u.tilt, tilt0 * 0.012, -tilt1 * 0.009);
+        gl.uniform2f(u.cover, sx, sy);
+        gl.uniform1f(u.sA, sA);
+        gl.uniform1f(u.sB, sB);
+        gl.uniform1f(u.kA, dolly * e);
+        gl.uniform1f(u.kB, dolly * (1 - e));
+        gl.uniform1f(u.mixB, mixB);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      // Textes : un bloc visible à la fois, qui monte en entrant et s'efface plus vite qu'il n'est venu.
+      layers.current.forEach((el, c) => {
+        if (!el) return;
+        const d = t - c;
+        const o = 1 - smooth(0.22, d > 0 ? 0.5 : 0.6, Math.abs(d));
+        el.style.opacity = String(o);
+        el.style.transform = `translate3d(0,${(d > 0 ? -d : -d) * 26}px,0)`;
+        el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+        el.setAttribute("aria-hidden", o > 0.3 ? "false" : "true");
+      });
+      dots.current.forEach((el, c) => {
+        if (el) el.dataset.on = String(Math.round(t) === c);
+      });
+      if (hint.current) hint.current.style.opacity = String(1 - smooth(0.01, 0.06, cur.p));
+      raf = requestAnimationFrame(frame);
+    };
+    function start() {
+      if (!raf && !dead) raf = requestAnimationFrame(frame);
+    }
+
+    const onScroll = () => {
+      target = progress();
+      start();
+    };
+    const onMove = (e: PointerEvent) => {
+      cur.px = (e.clientX / innerWidth - 0.5) * 2;
+      cur.py = (e.clientY / innerHeight - 0.5) * 2;
+    };
+    const onVis = () => (document.hidden ? undefined : start());
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      dead = true;
+      setMode("plain");
+    };
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) start();
+    });
+    io.observe(box);
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll, { passive: true });
+    addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("visibilitychange", onVis);
+    cv.addEventListener("webglcontextlost", onLost);
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      removeEventListener("pointermove", onMove);
+      document.removeEventListener("visibilitychange", onVis);
+      cv.removeEventListener("webglcontextlost", onLost);
+    };
+  }, []);
+
+  const goTo = (c: number) => {
+    const box = track.current;
+    if (!box) return;
+    const total = box.offsetHeight - innerHeight;
+    const top = box.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (c / (N - 1)) * total, behavior: "smooth" });
+  };
+
+  const chapterText = (c: Scene["chapter"]) => {
+    switch (c) {
+      case "names":
+        return (
+          <>
+            <p className="vy-kicker">{texts.kicker}</p>
+            <h1 className="vy-names">{texts.names}</h1>
+          </>
+        );
+      case "date":
+        return <p className="vy-line">{texts.date}</p>;
+      case "place":
+        return <p className="vy-line">{texts.place}</p>;
+      case "dinner":
+        return <p className="vy-line">{texts.dinner}</p>;
+      case "welcome":
+        return <p className="vy-line">{texts.welcome}</p>;
+      case "card":
+        return (
+          <>
+            <h2 className="vy-names vy-ink">{texts.names}</h2>
+            <p className="vy-ink vy-guest">{texts.guest}</p>
+            <a className="vy-cta" href={onRsvp ?? "#"}>
+              {texts.rsvp}
+            </a>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (mode === "plain") {
+    return (
+      <main className="vy-plain">
+        {SCENES.filter((s) => s.chapter).map((s) => (
+          <figure key={s.id}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
+            <img src={`/voyage/${s.id}.webp`} alt="" width={1080} height={1440} loading="lazy" />
+            <figcaption>{chapterText(s.chapter)}</figcaption>
+          </figure>
+        ))}
+      </main>
+    );
+  }
+
+  return (
+    <div ref={track} className="vy-track" style={{ ["--vy-n" as string]: N }}>
+      <div className="vy-stage">
+        <canvas ref={canvas} className="vy-canvas" aria-hidden="true" />
+        <div className="vy-scrim vy-scrim-top" aria-hidden="true" />
+        <div className="vy-scrim vy-scrim-bottom" aria-hidden="true" />
+        <div className="vy-load" role="status" aria-label={texts.loading}>
+          <div ref={bar} />
+        </div>
+        {SCENES.map((s, c) => (
+          <section
+            key={s.id}
+            ref={(el) => {
+              layers.current[c] = el;
+            }}
+            className={`vy-text vy-${s.chapter ?? "none"}`}
+            style={{ opacity: c === 0 ? 1 : 0 }}
+          >
+            {chapterText(s.chapter)}
+          </section>
+        ))}
+        <button type="button" className="vy-skip" onClick={() => goTo(N - 1)}>
+          {texts.skip}
+        </button>
+        <nav
+          className="vy-dots"
+          aria-label={texts.step.replace("{n}", "").replace("{total}", String(N))}
+        >
+          {SCENES.map((s, c) => (
+            <button
+              key={s.id}
+              type="button"
+              ref={(el) => {
+                dots.current[c] = el;
+              }}
+              aria-label={texts.step.replace("{n}", String(c + 1)).replace("{total}", String(N))}
+              onClick={() => goTo(c)}
+            />
+          ))}
+        </nav>
+        <div ref={hint} className="vy-hint" aria-hidden="true">
+          <span>{texts.hint}</span>
+          <i />
+        </div>
+      </div>
+    </div>
+  );
+}
