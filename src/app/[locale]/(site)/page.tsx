@@ -2,6 +2,7 @@ import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { HeroCopy } from "@/components/hero/HeroStage";
 import { InvitationWall } from "@/components/home/InvitationWall";
+import { SiteVoyage } from "@/components/home/SiteVoyage";
 import { Ornament } from "@/components/home/Ornament";
 import { GemBand } from "@/components/home/GemBand";
 import { NameCard } from "@/components/home/NameCard";
@@ -99,6 +100,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main className="home aurora-page">
+      <SiteVoyage locale={locale} />
       <PhoneShowcase
         label={t("showLabel")}
         rtl={locale === "ar"}

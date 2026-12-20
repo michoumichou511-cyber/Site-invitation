@@ -1,5 +1,11 @@
 /* « Le Voyage » : défilement façade → patio → salon → écrin → carte. Propriétés logiques (RTL), transform/opacité seulement. */
 .vy-root {
+  --inv-display: var(--font-marcellus), Georgia, serif;
+  --inv-body: var(--font-tajawal), system-ui, sans-serif;
+  --inv-script: var(--font-pinyon), cursive;
+  --inv-script-ar: var(--font-aref-ruqaa), var(--font-reem-kufi), serif;
+  font-family: var(--inv-body);
+  line-height: 1.5;
   --inv-ground: #060a1a;
   --inv-soft: #f7efe4;
   --inv-accent: #d7c099;
@@ -284,4 +290,44 @@
 .vy-root h2.vy-names.vy-ink {
   color: var(--vy-ink);
   font-size: clamp(42px, 13vw, 66px);
+}
+
+.vy-root[dir="rtl"] {
+  --inv-display: var(--font-tajawal), system-ui, sans-serif;
+}
+.vy-sub {
+  margin: 10px 0 0;
+  font-size: 17px;
+  color: var(--inv-accent);
+}
+.vy-cta.is-light {
+  margin-top: 18px;
+  background: var(--inv-accent);
+  color: var(--vy-ink);
+}
+.vy-root .vy-text p,
+.vy-root .vy-text h1,
+.vy-root .vy-text h2 {
+  text-wrap: balance;
+}
+/* Dans le site : l'en-tête (haut) et la barre du bas (téléphone) restent visibles, rien ne passe dessous. */
+.vy-site .vy-skip {
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 78px);
+}
+.vy-site .vy-text.vy-names {
+  top: calc(env(safe-area-inset-top, 0px) + 17svh);
+}
+@media (max-width: 767px) {
+  .vy-site .vy-text.vy-date,
+  .vy-site .vy-text.vy-place,
+  .vy-site .vy-text.vy-dinner,
+  .vy-site .vy-text.vy-welcome {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  }
+  .vy-site .vy-hint {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+  .vy-site .vy-dots {
+    inset-block: 70px 80px;
+  }
 }

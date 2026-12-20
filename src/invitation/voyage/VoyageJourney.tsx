@@ -12,20 +12,9 @@ import { useEffect, useRef, useState } from "react";
  * Replis : sans WebGL, avec « moins de mouvement » ou si le chargement échoue, les photos s'empilent
  * simplement avec leur texte. Rien n'est piloté hors écran (le rendu s'arrête).
  */
-export type VoyageTexts = {
-  kicker: string;
-  names: string;
-  date: string;
-  place: string;
-  dinner: string;
-  welcome: string;
-  guest: string;
-  hint: string;
-  skip: string;
-  loading: string;
-  rsvp: string;
-  step: string;
-};
+export type VoyageSlot = "names" | "date" | "place" | "dinner" | "welcome" | "card";
+/** Contenu de chaque chapitre (nœuds React venus du serveur) et textes de l'interface. */
+export type VoyageUi = { hint: string; skip: string; loading: string; step: string };
 
 type Scene = {
   id: string;
@@ -83,7 +72,16 @@ function load(src: string) {
   });
 }
 
-export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: string }) {
+export function VoyageJourney({
+  chapters,
+  ui,
+  site = false,
+}: {
+  chapters: Partial<Record<VoyageSlot, React.ReactNode>>;
+  ui: VoyageUi;
+  /** Dans le site : réserve la place de l'en-tête et de la barre du bas. */
+  site?: boolean;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const layers = useRef<(HTMLElement | null)[]>([]);
@@ -318,41 +316,11 @@ export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: 
     scrollTo({ top: top + (c / (N - 1)) * total, behavior: "smooth" });
   };
 
-  const chapterText = (c: Scene["chapter"]) => {
-    switch (c) {
-      case "names":
-        return (
-          <>
-            <p className="vy-kicker">{texts.kicker}</p>
-            <h1 className="vy-names">{texts.names}</h1>
-          </>
-        );
-      case "date":
-        return <p className="vy-line">{texts.date}</p>;
-      case "place":
-        return <p className="vy-line">{texts.place}</p>;
-      case "dinner":
-        return <p className="vy-line">{texts.dinner}</p>;
-      case "welcome":
-        return <p className="vy-line">{texts.welcome}</p>;
-      case "card":
-        return (
-          <>
-            <h2 className="vy-names vy-ink">{texts.names}</h2>
-            <p className="vy-ink vy-guest">{texts.guest}</p>
-            <a className="vy-cta" href={onRsvp ?? "#"}>
-              {texts.rsvp}
-            </a>
-          </>
-        );
-      default:
-        return null;
-    }
-  };
+  const chapterText = (c: Scene["chapter"]) => (c ? (chapters[c] ?? null) : null);
 
   if (mode === "plain") {
     return (
-      <main className="vy-plain">
+      <div className="vy-plain">
         {SCENES.filter((s) => s.chapter).map((s) => (
           <figure key={s.id}>
             {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
@@ -360,17 +328,21 @@ export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: 
             <figcaption>{chapterText(s.chapter)}</figcaption>
           </figure>
         ))}
-      </main>
+      </div>
     );
   }
 
   return (
-    <div ref={track} className="vy-track" style={{ ["--vy-n" as string]: N }}>
+    <div
+      ref={track}
+      className={`vy-track ${site ? "vy-site" : ""}`}
+      style={{ ["--vy-n" as string]: N }}
+    >
       <div className="vy-stage">
         <canvas ref={canvas} className="vy-canvas" aria-hidden="true" />
         <div className="vy-scrim vy-scrim-top" aria-hidden="true" />
         <div className="vy-scrim vy-scrim-bottom" aria-hidden="true" />
-        <div className="vy-load" role="status" aria-label={texts.loading}>
+        <div className="vy-load" role="status" aria-label={ui.loading}>
           <div ref={bar} />
         </div>
         {SCENES.map((s, c) => (
@@ -386,11 +358,11 @@ export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: 
           </section>
         ))}
         <button type="button" className="vy-skip" onClick={() => goTo(N - 1)}>
-          {texts.skip}
+          {ui.skip}
         </button>
         <nav
           className="vy-dots"
-          aria-label={texts.step.replace("{n}", "").replace("{total}", String(N))}
+          aria-label={ui.step.replace("{n}", "").replace("{total}", String(N))}
         >
           {SCENES.map((s, c) => (
             <button
@@ -399,13 +371,13 @@ export function VoyageJourney({ texts, onRsvp }: { texts: VoyageTexts; onRsvp?: 
               ref={(el) => {
                 dots.current[c] = el;
               }}
-              aria-label={texts.step.replace("{n}", String(c + 1)).replace("{total}", String(N))}
+              aria-label={ui.step.replace("{n}", String(c + 1)).replace("{total}", String(N))}
               onClick={() => goTo(c)}
             />
           ))}
         </nav>
         <div ref={hint} className="vy-hint" aria-hidden="true">
-          <span>{texts.hint}</span>
+          <span>{ui.hint}</span>
           <i />
         </div>
       </div>

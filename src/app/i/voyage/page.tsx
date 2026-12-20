@@ -28,23 +28,45 @@ export default async function VoyagePage({
   const lang: Lang = sp.lang === "ar" ? "ar" : "fr";
   const t = translator(invitationDicts, lang);
   const [a, b] = DEMO.names[lang];
-  const texts = {
-    kicker: t("voyageKicker"),
-    names: `${a} ${t("and")} ${b}`,
-    date: `${formatLongDate(DEMO.startsAt, lang)} · ${formatTime(DEMO.startsAt, lang)}`,
-    place: DEMO.place[lang],
-    dinner: t("voyageDinner", { time: formatTime(DEMO.startsAt + 3_600_000, lang) }),
-    welcome: t("voyageWelcome"),
-    guest: t("voyageFor", { name: DEMO.guest }),
+  const names = `${a} ${t("and")} ${b}`;
+  const chapters = {
+    names: (
+      <>
+        <p className="vy-kicker">{t("voyageKicker")}</p>
+        <h1 className="vy-names">{names}</h1>
+      </>
+    ),
+    date: (
+      <p className="vy-line">
+        {formatLongDate(DEMO.startsAt, lang)} · {formatTime(DEMO.startsAt, lang)}
+      </p>
+    ),
+    place: <p className="vy-line">{DEMO.place[lang]}</p>,
+    dinner: (
+      <p className="vy-line">
+        {t("voyageDinner", { time: formatTime(DEMO.startsAt + 3_600_000, lang) })}
+      </p>
+    ),
+    welcome: <p className="vy-line">{t("voyageWelcome")}</p>,
+    card: (
+      <>
+        <h2 className="vy-names vy-ink">{names}</h2>
+        <p className="vy-ink vy-guest">{t("voyageFor", { name: DEMO.guest })}</p>
+        <a className="vy-cta" href="#">
+          {t("rsvpCta")}
+        </a>
+      </>
+    ),
+  };
+  const ui = {
     hint: t("voyageScroll"),
     skip: t("voyageSkip"),
     loading: t("voyageLoading"),
-    rsvp: t("rsvpCta"),
     step: invitationDicts[lang].voyageStep,
   };
   return (
     <div className="inv vy-root" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
-      <VoyageJourney texts={texts} />
+      <VoyageJourney chapters={chapters} ui={ui} />
     </div>
   );
 }
