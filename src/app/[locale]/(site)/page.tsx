@@ -14,11 +14,9 @@ import {
   BuildSteps,
   Compare,
   FaqList,
-  FeaturedModels,
   FinalCta,
   Packs,
   ReviewsList,
-  SealShowcase,
 } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
 import { Link } from "@/i18n/navigation";
@@ -139,8 +137,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         }}
       />
       <InvitationWall items={catalog} locale={locale} />
-      <FeaturedModels items={catalog} locale={locale} />
-      <SealShowcase />
       <OccasionsRail
         items={rail}
         title={t("railTitle")}
