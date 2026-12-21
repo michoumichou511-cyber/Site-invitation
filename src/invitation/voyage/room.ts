@@ -266,3 +266,23 @@ export const SALON: RoomDef = {
     { x: [HW - 0.16, HW], y: [0, 0.115], z: [-2.35, 0.8] },
   ],
 };
+
+/**
+ * Façade de la porte (photos 01 et 02) : mur à z = -1, pavés devant.
+ * Mesures sur l'image affichée à 1659 × 2212 : seuil à y = 1690, porte haute de ≈ 3,5 m sur 1090 px,
+ * donc l'horizon (œil à 1,5 m) tombe vers y = 1225.
+ */
+export const PORTE: RoomDef = {
+  w: 1659,
+  h: 2212,
+  cx: 830,
+  cy: 1225,
+  f: 1700,
+  camH: 0.275,
+  dolly: 0.5,
+  aim: [0, 0.3, -1],
+  boxes: [
+    { x: [-3, 3], y: [-0.01, 0], z: [-1, 1.6] },
+    { x: [-3, 3], y: [0, 3], z: [-1.02, -1] },
+  ],
+};

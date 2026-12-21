@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { makeRoom, PATIO, SALON, SEUIL, type RoomDef, type RoomRenderer } from "./room";
+import { makeRoom, PATIO, PORTE, SALON, SEUIL, type RoomDef, type RoomRenderer } from "./room";
 
 /**
  * « Le Voyage » : la caméra entre dans la fête en faisant défiler. Sept photos (public/voyage/NN.webp)
@@ -39,7 +39,7 @@ const N = SCENES.length;
 const IMG_RATIO = 3 / 4;
 
 /** Scènes dessinées en vraie 3D (photo projetée sur une pièce simple) : id → géométrie. */
-const ROOMS: Record<string, RoomDef> = { "03": SEUIL, "04": PATIO, "06": SALON };
+const ROOMS: Record<string, RoomDef> = { "01": PORTE, "02": PORTE, "03": SEUIL, "04": PATIO, "06": SALON };
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision mediump float;varying vec2 uv;
