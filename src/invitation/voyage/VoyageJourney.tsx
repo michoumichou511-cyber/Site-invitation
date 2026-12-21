@@ -184,14 +184,20 @@ export function VoyageJourney({
       try {
         for (let i = 0; i < N && !dead; i++) {
           const def = ROOMS[SCENES[i].id];
-          const [img, dep, big] = await Promise.all([
-            load(`/voyage/${SCENES[i].id}.webp`),
+          // Scène 3D : la photo carrée suffit (elle sert aussi de repli plat), on ne télécharge pas la version 2D en double.
+          const big = def ? await load(`/voyage/${SCENES[i].id}-3d.webp`).catch(() => null) : null;
+          const [img, dep] = await Promise.all([
+            big ? Promise.resolve(null) : load(`/voyage/${SCENES[i].id}.webp`),
             load(`/voyage/${SCENES[i].id}-d.webp`),
-            def ? load(`/voyage/${SCENES[i].id}-3d.webp`).catch(() => null) : null,
           ]);
           if (dead) return;
-          const room = def && big ? makeRoom(gl, def, upload(big, true)) : null;
-          tex[i] = { img: upload(img), dep: upload(dep), room: room ?? undefined };
+          const bigTex = def && big ? upload(big, true) : null;
+          const room = def && bigTex ? makeRoom(gl, def, bigTex) : null;
+          tex[i] = {
+            img: bigTex ?? upload(img as HTMLImageElement),
+            dep: upload(dep),
+            room: room ?? undefined,
+          };
           ready = i + 1;
           setBar();
           if (i === 0) start();
