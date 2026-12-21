@@ -257,7 +257,7 @@ export const SALON: RoomDef = {
   cy: 1106,
   f: 1700,
   camH: 0.309,
-  dolly: 0.8,
+  dolly: 0.5,
   aim: [0, 0.3, -2.5],
   boxes: [
     { x: [-HW, HW], y: [0, 1], z: [-2.576, 1.2], inside: true },
