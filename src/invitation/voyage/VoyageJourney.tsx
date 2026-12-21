@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { makeRoom, PATIO, SALON, SEUIL, type RoomDef, type RoomRenderer } from "./room";
 
 /**
  * « Le Voyage » : la caméra entre dans la fête en faisant défiler. Sept photos (public/voyage/NN.webp)
@@ -37,12 +38,15 @@ const A_END = [1.25, 1.9, 2.1, 1.8, 2.0, 1.6];
 const N = SCENES.length;
 const IMG_RATIO = 3 / 4;
 
+/** Scènes dessinées en vraie 3D (photo projetée sur une pièce simple) : id → géométrie. */
+const ROOMS: Record<string, RoomDef> = { "03": SEUIL, "04": PATIO, "06": SALON };
+
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision mediump float;varying vec2 uv;
 uniform sampler2D imgA,depA,imgB,depB;
-uniform vec2 fA,fB,tilt,cover;
+uniform vec2 fA,fB,tilt,cvA,cvB;
 uniform float sA,sB,kA,kB,mixB;
-vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,out float edge){
+vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,vec2 cover,out float edge){
   vec2 base=(uv-.5)*cover+.5;
   float d=texture2D(dp,uv).r;
   float sc=s*(1.+k*(d-.5));
@@ -52,8 +56,8 @@ vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,out float edge){
 }
 void main(){
   float ea,eb;
-  vec3 a=view(imgA,depA,fA,sA,kA,ea);
-  vec3 b=view(imgB,depB,fB,sB,kB,eb);
+  vec3 a=view(imgA,depA,fA,sA,kA,cvA,ea);
+  vec3 b=view(imgB,depB,fB,sB,kB,cvB,eb);
   float m=mixB*eb;
   float fl=sin(3.14159*clamp(mixB,0.,1.));
   vec3 c=mix(a,b,m);
@@ -138,7 +142,8 @@ export function VoyageJourney({
       fA: U("fA"),
       fB: U("fB"),
       tilt: U("tilt"),
-      cover: U("cover"),
+      cvA: U("cvA"),
+      cvB: U("cvB"),
       sA: U("sA"),
       sB: U("sB"),
       kA: U("kA"),
@@ -152,13 +157,18 @@ export function VoyageJourney({
       ["depB", 3],
     ].forEach(([n, i]) => gl.uniform1i(U(n as string), i as number));
 
-    const tex: { img: WebGLTexture; dep: WebGLTexture }[] = [];
+    const tex: { img: WebGLTexture; dep: WebGLTexture; room?: RoomRenderer }[] = [];
     let ready = 0; // nombre de scènes consécutives prêtes depuis le début
-    const upload = (im: HTMLImageElement) => {
+    const upload = (im: HTMLImageElement, mip = false) => {
       const t = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+      );
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -173,12 +183,15 @@ export function VoyageJourney({
     (async () => {
       try {
         for (let i = 0; i < N && !dead; i++) {
-          const [img, dep] = await Promise.all([
+          const def = ROOMS[SCENES[i].id];
+          const [img, dep, big] = await Promise.all([
             load(`/voyage/${SCENES[i].id}.webp`),
             load(`/voyage/${SCENES[i].id}-d.webp`),
+            def ? load(`/voyage/${SCENES[i].id}-3d.webp`).catch(() => null) : null,
           ]);
           if (dead) return;
-          tex[i] = { img: upload(img), dep: upload(dep) };
+          const room = def && big ? makeRoom(gl, def, upload(big, true)) : null;
+          tex[i] = { img: upload(img), dep: upload(dep), room: room ?? undefined };
           ready = i + 1;
           setBar();
           if (i === 0) start();
@@ -207,6 +220,29 @@ export function VoyageJourney({
     let target = progress();
     cur.p = target;
 
+    // Deux cibles hors écran : la pièce 3D qui part (A) et celle qui arrive (B).
+    const mkFbo = () => {
+      const t = gl.createTexture()!;
+      const rb = gl.createRenderbuffer()!;
+      const fb = gl.createFramebuffer()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { fb, t, rb };
+    };
+    const fbos = [mkFbo(), mkFbo()];
+    const flat = gl.createTexture()!; // profondeur « à plat » pour les scènes 3D
+    gl.bindTexture(gl.TEXTURE_2D, flat);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     const size = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const w = Math.min(1080, Math.round(cv.clientWidth * dpr * quality));
@@ -215,7 +251,28 @@ export function VoyageJourney({
         cv.width = w;
         cv.height = h;
         gl.viewport(0, 0, w, h);
+        for (const f of fbos) {
+          gl.bindTexture(gl.TEXTURE_2D, f.t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindRenderbuffer(gl.RENDERBUFFER, f.rb);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+        }
       }
+    };
+    const drawRoom = (
+      slot: number,
+      room: RoomRenderer,
+      o: Parameters<RoomRenderer["draw"]>[0],
+    ) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[slot].fb);
+      gl.viewport(0, 0, cv.width, cv.height);
+      room.draw(o);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     };
 
     const bind = (unit: number, t: WebGLTexture) => {
@@ -283,20 +340,30 @@ export function VoyageJourney({
       const A = tex[i];
       const B = tex[Math.min(N - 1, i + 1)] ?? A;
       if (A) {
-        bind(0, A.img);
-        bind(1, A.dep);
-        bind(2, B.img);
-        bind(3, B.dep);
         const fa = SCENES[i].focus,
           fb = SCENES[Math.min(N - 1, i + 1)].focus;
+        // Scène 3D : la caméra avance vraiment (parallaxe) et agrandit autour du point de fuite ;
+        // l'image obtenue passe ensuite telle quelle dans le mélange (sans grossissement ni relief en plus).
+        const aspect = cv.width / cv.height;
+        const sway: [number, number] = [tilt0 * 0.01, -tilt1 * 0.006];
+        const roomA = A.room;
+        const roomB = B !== A ? B.room : undefined;
+        if (roomA) drawRoom(0, roomA, { aspect, zoom: sA, focus: [fa[0], 1 - fa[1]], dolly: e, sway });
+        if (roomB && mixB > 0)
+          drawRoom(1, roomB, { aspect, zoom: 1, focus: [fb[0], 1 - fb[1]], dolly: 0, sway });
+        bind(0, roomA ? fbos[0].t : A.img);
+        bind(1, roomA ? flat : A.dep);
+        bind(2, roomB && mixB > 0 ? fbos[1].t : B.img);
+        bind(3, roomB && mixB > 0 ? flat : B.dep);
         gl.uniform2f(u.fA, fa[0], 1 - fa[1]);
         gl.uniform2f(u.fB, fb[0], 1 - fb[1]);
-        gl.uniform2f(u.tilt, tilt0 * 0.012, -tilt1 * 0.009);
-        gl.uniform2f(u.cover, sx, sy);
-        gl.uniform1f(u.sA, sA);
+        gl.uniform2f(u.tilt, roomA ? 0 : tilt0 * 0.012, roomA ? 0 : -tilt1 * 0.009);
+        gl.uniform2f(u.cvA, roomA ? 1 : sx, roomA ? 1 : sy);
+        gl.uniform2f(u.cvB, roomB && mixB > 0 ? 1 : sx, roomB && mixB > 0 ? 1 : sy);
+        gl.uniform1f(u.sA, roomA ? 1 : sA);
         gl.uniform1f(u.sB, sB);
-        gl.uniform1f(u.kA, dolly * e);
-        gl.uniform1f(u.kB, dolly * (1 - e));
+        gl.uniform1f(u.kA, roomA ? 0 : dolly * e);
+        gl.uniform1f(u.kB, roomB && mixB > 0 ? 0 : dolly * (1 - e));
         gl.uniform1f(u.mixB, mixB);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
