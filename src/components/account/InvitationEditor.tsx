@@ -20,6 +20,7 @@ import {
   Toggle,
 } from "@/components/order/fields";
 import { compressPhoto } from "@/components/order/image";
+import { PlacePicker } from "@/components/order/PlacePicker";
 import { previewViewModel } from "@/components/order/preview";
 import { PROGRAM_TYPES } from "@/db/schema";
 import { useRouter } from "@/i18n/navigation";
@@ -177,6 +178,7 @@ export function InvitationEditor({
                 maxLength={120}
                 onChange={(venueName) => set({ venueName })}
               />
+              <PlacePicker value={m} onPick={set} />
               <TextField
                 label={o("address")}
                 value={m.address}

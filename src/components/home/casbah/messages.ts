@@ -1,3 +1,4 @@
+import type { CartePartagee } from "./cartePartagee";
 import type { TextesCarte } from "./lettre";
 
 export const STYLES_CARTE = ["alger", "tlemcen", "constantine", "kabylie"] as const;
@@ -19,4 +20,4 @@ export type VersCasbah =
   | { cible: number; visible: boolean; saut?: boolean };
 
 /** Du fil vers la page : x est la position réellement dessinée, elle pilote les textes. */
-export type DeCasbah = "pret" | "perdu" | { x: number };
+export type DeCasbah = "pret" | "perdu" | { x: number } | CartePartagee;

@@ -8,7 +8,7 @@ import { creerCasbah, type Casbah, type Fichiers } from "./scene";
  */
 const fil = self as unknown as {
   onmessage: ((e: MessageEvent<VersCasbah>) => void) | null;
-  postMessage(m: DeCasbah): void;
+  postMessage(m: DeCasbah, z?: Transferable[]): void;
   requestAnimationFrame(f: (t: number) => void): number;
   fonts: FontFaceSet;
 };
@@ -23,6 +23,7 @@ let raf = 0;
 let avant = 0;
 let actif = 0;
 let paire = false;
+let aPartager = true;
 
 const charge = async (url: string) => {
   const r = await fetch(url);
@@ -66,6 +67,12 @@ const boucle = (t: number) => {
   if (Math.abs(cible - x) < 0.00005) x = cible;
   ville.dessine(x, t / 1000);
   fil.postMessage({ x });
+  // Une fois par prénom : le téléphone de la section suivante reçoit la carte du visiteur.
+  if (aPartager && x > 0.3) {
+    aPartager = false;
+    const a = ville.apercu();
+    fil.postMessage(a, [a.carte, a.ecran]);
+  }
 };
 const relancer = () => {
   if (raf || !ville || !visible) return;
@@ -106,6 +113,7 @@ fil.onmessage = async ({ data }) => {
     ville?.taille(data.w, data.h, data.dpr);
   } else if ("nom" in data) {
     carte = data;
+    aPartager = true;
     ville?.carte(data.nom, data.style);
     actif = performance.now();
   } else {

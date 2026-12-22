@@ -1,7 +1,7 @@
 import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { HeroCopy } from "@/components/hero/HeroStage";
-import { SiteCasbah } from "@/components/home/SiteCasbah";
+import { CreditCasbah, SiteCasbah } from "@/components/home/SiteCasbah";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { OrbitShowcase } from "@/components/home/OrbitShowcase";
@@ -132,6 +132,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <FaqList limit={4} />
       </section>
       <FinalCta />
+      <CreditCasbah />
     </main>
   );
 }

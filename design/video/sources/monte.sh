@@ -1,0 +1,3 @@
+# monte.sh <fr|ar> : images + musique -> mp4 pour Reels / TikTok / WhatsApp
+R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); l=$1
+ffmpeg -y -loglevel error -framerate 30 -i out-$l/%05d.jpg -ss 9.23 -t 29 -i $R/public/music/nuit-lanternes.mp3 -filter_complex "[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]afade=t=in:d=0.08,afade=t=out:st=27.2:d=1.8,loudnorm=I=-15:TP=-1.2:LRA=9,aresample=48000[a]" -map "[v]" -map "[a]" -t 29 -c:v libx264 -preset medium -crf 19 -maxrate 14M -bufsize 28M -profile:v high -level 4.2 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart $R/design/video/loulou-a-pub-$l.mp4

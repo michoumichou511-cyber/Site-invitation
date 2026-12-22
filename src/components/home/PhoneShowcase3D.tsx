@@ -1,9 +1,7 @@
 "use client";
 
-/* eslint-disable react-hooks/immutability -- scène three.js : objets mutés hors de React */
-
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
@@ -14,6 +12,19 @@ import {
   useGuard,
   brushedTexture,
 } from "../../invitation/openers/three-kit";
+
+import { lireCarte, suivreCarte } from "./casbah/cartePartagee";
+
+const rien = () => null;
+/** Texture d'une image du visiteur (déjà retournée par le fil de la ville). */
+function textureDe(im: ImageBitmap) {
+  const t = new THREE.Texture(im);
+  t.flipY = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
 
 /**
  * iPhone réaliste modélisé avec Sculta (scripts/iphone.sculta → public/models/iphone.glb), piloté
@@ -117,6 +128,7 @@ function studio(gl: THREE.WebGLRenderer, hdr?: THREE.Texture) {
 
 function Rig({
   progress,
+  chute,
   screens,
   rtl,
   narrow,
@@ -124,6 +136,7 @@ function Rig({
   onLost,
 }: {
   progress: React.RefObject<number>;
+  chute: React.RefObject<number>;
   screens: string[];
   rtl: boolean;
   narrow: boolean;
@@ -140,6 +153,23 @@ function Rig({
   const born = useRef(0);
   const viewport = useThree((st) => st.viewport);
   const planes = useRef<(THREE.Mesh | null)[]>([]);
+  const volante = useRef<THREE.Mesh>(null);
+  const lisse = useRef(0);
+  // La carte au prénom du visiteur, si la ville 3D l'a envoyée ; sinon la démo habituelle.
+  const partagee = useSyncExternalStore(suivreCarte, lireCarte, rien);
+  const sienne = useMemo(
+    () => partagee && { carte: textureDe(partagee.carte), ecran: textureDe(partagee.ecran) },
+    [partagee],
+  );
+  useEffect(() => {
+    if (!sienne) return;
+    gl.initTexture(sienne.carte);
+    gl.initTexture(sienne.ecran);
+    return () => {
+      sienne.carte.dispose();
+      sienne.ecran.dispose();
+    };
+  }, [sienne, gl]);
   const alpha = useMemo(() => {
     const m = document.createElement("canvas");
     m.width = 128;
@@ -153,15 +183,26 @@ function Rig({
     g.fill();
     return new THREE.CanvasTexture(m);
   }, []);
-  const maps = useMemo(() => {
-    const l = new THREE.TextureLoader();
-    return screens.map((u) =>
-      l.load(u, (t) => {
+  // Décodage hors du fil de la page (createImageBitmap) : 0,3 s d'arrêt en moins à l'arrivée du téléphone.
+  const maps = useMemo(
+    () =>
+      screens.map((u) => {
+        const t = new THREE.Texture<ImageBitmap>();
+        t.flipY = false;
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = gl.capabilities.getMaxAnisotropy();
+        fetch(u)
+          .then((r) => r.blob())
+          .then((b) => createImageBitmap(b, { imageOrientation: "flipY" }))
+          .then((im) => {
+            t.image = im;
+            t.needsUpdate = true;
+          })
+          .catch(() => {}); // l'écran reste noir, le reste de la scène continue
+        return t;
       }),
-    );
-  }, [screens, gl]);
+    [screens, gl],
+  );
   useEffect(() => {
     let env: THREE.Texture | null = null;
     let dead = false;
@@ -203,16 +244,20 @@ function Rig({
     (async () => {
       await gl.compileAsync(scene, camera).catch(() => {});
       for (const m of maps) {
-        for (let i = 0; i < 100 && !dead && !(m.image as HTMLImageElement | undefined)?.width; i++)
-          await pause();
+        for (let i = 0; i < 100 && !dead && !m.image?.width; i++) await pause();
         if (dead) return;
-        const im = m.image as HTMLImageElement | undefined;
-        if (!im?.width) continue;
-        await im.decode?.().catch(() => {});
-        if (dead) return;
+        if (!m.image?.width) continue;
         gl.initTexture(m);
         await pause();
       }
+      if (dead) return;
+      // Un premier dessin d'avance, avant que la section soit visible : la carte graphique est prête.
+      if (root.current) {
+        root.current.visible = true;
+        gl.render(scene, camera);
+        root.current.visible = false;
+      }
+      await pause();
       if (!dead) setCompile(true);
     })();
     return () => {
@@ -239,6 +284,20 @@ function Rig({
       r.rotation.set(k.rx, (k.ry + away * Math.PI * 2) * dir, k.rz * dir, "XYZ");
       r.scale.setScalar(k.s);
     }
+    // La carte du visiteur descend de la cour, se retourne et se pose dans l'écran, qui s'allume.
+    lisse.current += (chute.current - lisse.current) * (1 - Math.exp(-dt * 7));
+    const q = lisse.current;
+    const pose = sienne ? smooth(Math.min(1, Math.max(0, (q - 0.82) / 0.16))) : 1;
+    const v = volante.current;
+    if (v) {
+      const e = 1 - Math.pow(1 - Math.min(1, q / 0.86), 2.2);
+      const f = 1 - e;
+      v.visible = q > 0.01 && pose < 1;
+      v.position.set(Math.sin(e * Math.PI) * 0.7 * dir, f * 3.9, 0.09 + f * 1.5);
+      v.rotation.set(-f * 1.1, Math.sin(e * Math.PI) * 0.5 * dir, f * 0.45 * dir);
+      v.scale.setScalar(1 + f * 0.9);
+      (v.material as THREE.MeshBasicMaterial).opacity = 1 - pose;
+    }
     // Écran : une invitation par étape, qu'on voit défiler comme si on la lisait.
     let idx = 0;
     while (idx < BOUNDS.length - 2 && pr >= BOUNDS[idx + 1]) idx++;
@@ -247,9 +306,10 @@ function Rig({
     planes.current.forEach((m, i) => {
       if (!m) return;
       const mat = m.material as THREE.MeshBasicMaterial;
-      mat.opacity += ((i === idx ? 1 : 0) - mat.opacity) * (1 - Math.exp(-dt * 9));
+      const but = i === idx ? (i ? 1 : pose) : 0;
+      mat.opacity += (but - mat.opacity) * (1 - Math.exp(-dt * 9));
       const t = mat.map;
-      const img = t?.image as HTMLImageElement | undefined;
+      const img = t?.image as ImageBitmap | undefined;
       if (!t || !img?.height || i !== idx) return;
       const frac = Math.min(1, (img.width * (2.56 / 1.2)) / img.height);
       t.repeat.set(1, frac);
@@ -342,7 +402,7 @@ function Rig({
           >
             <planeGeometry args={[1.2, 2.56]} />
             <meshBasicMaterial
-              map={m}
+              map={i === 0 && sienne ? sienne.ecran : m}
               alphaMap={alpha}
               transparent
               opacity={0}
@@ -351,6 +411,17 @@ function Rig({
             />
           </mesh>
         ))}
+        {sienne && (
+          <mesh ref={volante} visible={false} renderOrder={2}>
+            <planeGeometry args={[1.128, 1.558]} />
+            <meshBasicMaterial
+              map={sienne.carte}
+              side={THREE.DoubleSide}
+              transparent
+              toneMapped={false}
+            />
+          </mesh>
+        )}
       </group>
     </>
   );
@@ -358,6 +429,7 @@ function Rig({
 
 export default function PhoneShowcase3D(props: {
   progress: React.RefObject<number>;
+  chute: React.RefObject<number>;
   screens: string[];
   rtl: boolean;
   narrow: boolean;
@@ -368,6 +440,8 @@ export default function PhoneShowcase3D(props: {
   const { active, ...rig } = props;
   return (
     <Canvas
+      // Sans cela, la 3D ne démarre que 50 ms après la fin du défilement : jamais d'avance.
+      resize={{ scroll: false, debounce: 0 }}
       dpr={[1, maxDpr()]}
       camera={{ position: [0, 0, 9], fov: 30 }}
       frameloop={active ? "always" : "never"}

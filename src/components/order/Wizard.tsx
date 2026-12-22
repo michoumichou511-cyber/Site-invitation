@@ -1,5 +1,6 @@
 "use client";
 
+import { PlacePicker } from "./PlacePicker";
 import { PhotoGrid } from "./PhotoGrid";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -325,6 +326,7 @@ export function Wizard({
                     error={err("venueName")}
                     onChange={(venueName) => set({ venueName })}
                   />
+                  <PlacePicker value={m} onPick={set} />
                   <TextField
                     label={t("address")}
                     value={m.address}

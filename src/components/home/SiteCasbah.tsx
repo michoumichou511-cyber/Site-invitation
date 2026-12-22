@@ -43,15 +43,23 @@ export async function SiteCasbah({ locale }: { locale: "fr" | "ar" }) {
           nuitL: `/casbah/nuit-${locale}-l.webp`,
         }}
       />
-      <p id="apres-intro" className="cb-credit">
-        {t.rich("casCredit", {
-          osm: (c) => (
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
-              {c}
-            </a>
-          ),
-        })}
-      </p>
+      <span id="apres-intro" />
     </div>
+  );
+}
+
+/** Sources de la ville 3D : mention obligatoire d'OpenStreetMap, en bas de la page d'accueil. */
+export async function CreditCasbah() {
+  const t = await getTranslations("home");
+  return (
+    <p className="cb-credit">
+      {t.rich("casCredit", {
+        osm: (c) => (
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+            {c}
+          </a>
+        ),
+      })}
+    </p>
   );
 }

@@ -588,6 +588,10 @@
             "Votre consentement, donné lors de la commande, conformément à la loi algérienne n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel."
           ],
           [
+            "Choix du lieu sur la carte",
+            "Quand vous cherchez un lieu, le texte tapé et le point touché sont envoyés au service de recherche Photon (komoot), et la carte vient d'OpenStreetMap. Votre position n'est utilisée que si vous touchez « Ma position »."
+          ],
+          [
             "Hébergement",
             "Les données sont hébergées chez Cloudflare (base D1 et stockage KV), dont les serveurs peuvent se trouver hors d'Algérie."
           ],
@@ -674,6 +678,25 @@
     "mapsUrl": "Lien Google Maps (facultatif)",
     "mapsHelp": "Dans Google Maps : Partager → Copier le lien.",
     "mapsError": "Collez un lien Google Maps ou Waze.",
+    "place": {
+      "open": "Chercher sur la carte",
+      "change": "Changer le lieu sur la carte",
+      "title": "Où se passe la fête ?",
+      "close": "Fermer",
+      "search": "Rechercher un lieu",
+      "placeholder": "Salle, quartier, rue, ville…",
+      "searching": "Recherche…",
+      "tip": "Touchez la carte ou déplacez le repère pour être précis.",
+      "error": "La recherche ne répond pas. Touchez la carte pour placer le repère.",
+      "noPosition": "Position indisponible. Autorisez-la ou touchez la carte.",
+      "none": "Aucun résultat. Cherchez le quartier, puis touchez la carte.",
+      "notListed": "Pas dans la liste ? Cherchez le quartier, puis touchez la carte.",
+      "google": "Voir dans Google Maps",
+      "mine": "Ma position",
+      "name": "Nom sur l'invitation",
+      "choose": "Choisissez un point sur la carte",
+      "confirm": "C'est ici"
+    },
     "addMoment": "Ajouter un moment (henné, fête des femmes…)",
     "removeMoment": "Retirer ce moment",
     "programTypes": {

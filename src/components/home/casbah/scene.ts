@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { ciel, etoiles, lanternes, lueur } from "./decor";
 import { quartiers } from "./decoupe";
 import { details, VUE } from "./details";
+import type { CartePartagee } from "./cartePartagee";
 import { lettre, type TextesCarte } from "./lettre";
+import { studio } from "./ornements";
 import { matiereVille, textures } from "./matiere";
 import type { StyleCarte } from "./messages";
 import type { Plan } from "./outils";
@@ -19,6 +21,7 @@ export type Fichiers = {
 };
 export type Casbah = {
   taille(w: number, h: number, dpr: number): void;
+  apercu(): CartePartagee;
   carte(nom: string, style: StyleCarte): void;
   /** Dessine la position x (0 → 1) du défilement au temps T (secondes). */
   dessine(x: number, T: number): void;
@@ -179,7 +182,7 @@ export function creerCasbah(
     s.scale.setScalar(t);
     return s;
   };
-  const L = lettre(o.textes);
+  const L = lettre(o.textes, studio(r));
   const lampe = new THREE.PointLight(0xffb866, 0, 9, 1.6);
   const aura = halo(0xffb060, 3.4);
   const porte = halo(0xffa445, 5);
@@ -354,20 +357,23 @@ export function creerCasbah(
       L.G.position.copy(loc).applyMatrix4(cam.matrixWorld);
     } else L.G.position.copy(o1);
     L.G.position.y += Math.sin(T * 1.3) * 0.02;
-    L.G.scale.setScalar(1 - z * 0.7 - ss(0.76, 0.85, t) * 0.17);
+    L.G.scale.setScalar(1 - z * 0.66 - ss(0.76, 0.85, t) * 0.2);
     q1.copy(cam.quaternion);
     M4.lookAt(o2.copy(o1).sub(dir), o1, HAUT);
     qe.setFromEuler(eu.set(-1.15 + Math.sin(T * 1.1) * 0.08, 0, Math.sin(T * 0.8) * 0.16));
     q2.setFromRotationMatrix(M4).multiply(qe);
     L.G.quaternion.slerpQuaternions(q1, q2, z);
+    L.flotte(T, z * (1 - c));
     if (z < 0.05) L.G.rotateY(Math.sin(T * 0.7) * 0.07);
     face.position.copy(cam.position).add(V(-4, 6, 0));
     face.target.position.copy(L.G.position);
     face.intensity = (0.25 + 0.5 * aube) * (1 - z) + 0.1;
-    L.lueur((0.62 - 0.4 * aube) * (1 - z) + z * nuit * 0.5);
-    lampe.position.copy(L.G.position).y -= 0.3;
-    lampe.intensity = 3.2 * z * nuit;
+    L.lueur((0.62 - 0.4 * aube) * (1 - z) + z * nuit * 0.26);
+    lampe.position.copy(L.G.position).y -= 0.9;
+    lampe.intensity = 4 * z * nuit;
     aura.position.copy(L.G.position);
+    // derrière l'enveloppe : le halo ne doit jamais couper le papier
+    aura.position.addScaledVector(cam.getWorldDirection(V(0, 0, 0)), 1.6 * L.G.scale.x);
     aura.material.opacity = 0.34 * z * nuit * (1 - c);
     porte.material.opacity = 0.35 * ss(0.68, 0.82, t);
     porte.scale.setScalar(3 + 3 * ss(0.74, 0.86, t));
@@ -397,6 +403,7 @@ export function creerCasbah(
     const ouvert = ss(0.9, 0.985, t);
     const entree = ss(COUPE, 0.905, t);
     const e = L.ouvre(ouvert);
+    L.flotte(T, 0.12);
     const k = ar < 1 ? Math.min(1, ar * 1.62) : 0.98;
     L.G.scale.setScalar(k);
     L.G.rotation.set(
@@ -422,6 +429,7 @@ export function creerCasbah(
       poser();
     },
     carte: L.dessine,
+    apercu: L.apercu,
     dessine(x, T) {
       u.uT.value = T;
       const f2 = x > COUPE;

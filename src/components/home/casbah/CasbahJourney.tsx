@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { couvreFond } from "@/lib/couvreFond";
 import { onFirstInteraction } from "@/lib/idle";
+import { partagerCarte } from "./cartePartagee";
 import type { TextesCarte } from "./lettre";
 import { STYLES_CARTE, type DeCasbah, type StyleCarte, type VersCasbah } from "./messages";
 
@@ -133,8 +134,10 @@ export function CasbahJourney({
         if (data === "pret") {
           direct = true;
           box.dataset.etat = "direct";
+          dispatchEvent(new Event("casbah-prete"));
           return;
         }
+        if ("carte" in data) return partagerCarte(data);
         pose(data.x);
       };
       const canvas = cv.transferControlToOffscreen();

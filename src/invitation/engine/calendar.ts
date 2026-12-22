@@ -1,3 +1,4 @@
+import { pointDuLien } from "@/lib/lieux";
 import type { I18n, Lang } from "./config";
 import type { ViewEvent } from "./types";
 
@@ -57,7 +58,11 @@ export function buildIcs(input: {
 export function mapsUrls(e: ViewEvent) {
   const query = eventLocation(e);
   const hasPoint = e.lat !== null && e.lng !== null;
-  const ll = hasPoint ? `${(e.lat as number) / 1e6},${(e.lng as number) / 1e6}` : null;
+  // Sans point enregistré, le lien choisi sur la carte contient déjà les coordonnées.
+  const point = hasPoint
+    ? { lat: (e.lat as number) / 1e6, lng: (e.lng as number) / 1e6 }
+    : pointDuLien(e.mapsUrl ?? "");
+  const ll = point && `${point.lat},${point.lng}`;
   return {
     google:
       e.mapsUrl ??

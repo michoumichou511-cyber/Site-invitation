@@ -182,6 +182,8 @@ export default function OrbitShowcase3D(props: {
   const { active, ...rig } = props;
   return (
     <Canvas
+      // Sans cela, la 3D ne démarre que 50 ms après la fin du défilement : jamais d'avance.
+      resize={{ scroll: false, debounce: 0 }}
       dpr={[1, maxDpr()]}
       camera={{ position: [0, 0.6, 10.5], fov: 30 }}
       frameloop={active ? "always" : "never"}

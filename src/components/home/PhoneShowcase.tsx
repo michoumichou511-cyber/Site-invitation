@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
+import { onIdle } from "@/lib/idle";
 import { use3d } from "../../invitation/openers/use3d";
 import { ShowcaseFrames } from "./ShowcaseFrames";
 
@@ -90,7 +91,7 @@ export function PhoneShowcase({
   // Le modèle et le premier écran sont demandés dès le HTML, avant la 3D : le téléphone arrive
   // plus tôt en 4G.
   preload("/models/iphone.glb", { as: "fetch", crossOrigin: "anonymous" });
-  if (screens[0]) preload(screens[0], { as: "image", crossOrigin: "anonymous" });
+  if (screens[0]) preload(screens[0], { as: "fetch", crossOrigin: "anonymous" });
   const narrow = useSyncExternalStore(
     subscribeNarrow,
     () => innerWidth < 768,
@@ -99,6 +100,8 @@ export function PhoneShowcase({
   const wrap = useRef<HTMLElement>(null);
   const puces = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
+  /** Chute de la carte du visiteur, de la cour jusque dans l'écran : 0 → 1. */
+  const chute = useRef(0);
   const [step, setStep] = useState(0);
   const [word, setWord] = useState(0);
   const [inView, setInView] = useState(false);
@@ -116,16 +119,25 @@ export function PhoneShowcase({
     });
     io.observe(el);
     const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), {
-      // Deux écrans d'avance : le modèle se prépare avant d'être visible, sans à-coup.
-      rootMargin: "200% 0px",
+      // Quatre écrans d'avance : le modèle se prépare avant d'être visible, sans à-coup.
+      rootMargin: "400% 0px",
     });
     nearIo.observe(el);
+    // Dès que la ville est prête, le visiteur écrit son prénom : le moment calme pour préparer le téléphone.
+    let annuler = () => {};
+    const tot = () => {
+      annuler = onIdle(() => setNear(true));
+    };
+    addEventListener("casbah-prete", tot, { once: true });
     const update = () => {
       const r = el.getBoundingClientRect();
       const top = 65; // hauteur de l'en-tête : la scène se fige juste dessous
       const span = r.height - (innerHeight - top);
       const p = span > 0 ? Math.min(1, Math.max(0, (top - r.top) / span)) : 0;
       progress.current = p;
+      const debut = innerHeight * 0.55;
+      const fin = top - span * 0.015;
+      chute.current = Math.min(1, Math.max(0, (debut - r.top) / (debut - fin)));
       // Posée sur les seules pastilles qui s'en servent : sur toute la section, le navigateur
       // recalculait le style de chaque élément à chaque image.
       puces.current?.style.setProperty("--p", p.toFixed(4));
@@ -138,6 +150,8 @@ export function PhoneShowcase({
     return () => {
       io.disconnect();
       nearIo.disconnect();
+      annuler();
+      removeEventListener("casbah-prete", tot);
       removeEventListener("scroll", update);
       removeEventListener("resize", update);
     };
@@ -165,6 +179,7 @@ export function PhoneShowcase({
           <div className="show3d-canvas" aria-hidden="true">
             <PhoneShowcase3D
               progress={progress}
+              chute={chute}
               screens={screens}
               rtl={rtl}
               narrow={narrow}
