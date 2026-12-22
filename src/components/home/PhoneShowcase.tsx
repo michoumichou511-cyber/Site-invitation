@@ -97,6 +97,7 @@ export function PhoneShowcase({
     () => false,
   );
   const wrap = useRef<HTMLElement>(null);
+  const puces = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const [step, setStep] = useState(0);
   const [word, setWord] = useState(0);
@@ -115,7 +116,8 @@ export function PhoneShowcase({
     });
     io.observe(el);
     const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), {
-      rootMargin: "60% 0px",
+      // Deux écrans d'avance : le modèle se prépare avant d'être visible, sans à-coup.
+      rootMargin: "200% 0px",
     });
     nearIo.observe(el);
     const update = () => {
@@ -124,7 +126,9 @@ export function PhoneShowcase({
       const span = r.height - (innerHeight - top);
       const p = span > 0 ? Math.min(1, Math.max(0, (top - r.top) / span)) : 0;
       progress.current = p;
-      el.style.setProperty("--p", p.toFixed(4));
+      // Posée sur les seules pastilles qui s'en servent : sur toute la section, le navigateur
+      // recalculait le style de chaque élément à chaque image.
+      puces.current?.style.setProperty("--p", p.toFixed(4));
       const s = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : p < STEPS[3] ? 3 : 4;
       setStep((prev) => (prev === s ? prev : s));
     };
@@ -180,7 +184,7 @@ export function PhoneShowcase({
             near={near}
           />
         )}
-        <div className="show3d-chips" aria-hidden="true">
+        <div ref={puces} className="show3d-chips" aria-hidden="true">
           {CHIP_PLAN.map((c, i) => {
             const chip = chips.find((x) => x.icon === c.icon);
             if (!chip) return null;

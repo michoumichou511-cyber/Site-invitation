@@ -8,9 +8,6 @@
 .cb-vue {
   --haut: calc(env(safe-area-inset-top, 0px) + 64px);
   --bas: calc(env(safe-area-inset-bottom, 0px) + 24px);
-  --x: 0;
-  --titre: 1;
-  --eclat: 0;
   position: sticky;
   top: 0;
   height: 100svh;
@@ -53,7 +50,6 @@
 }
 .cb-titre {
   top: calc(var(--haut) + 3svh);
-  opacity: var(--titre);
 }
 .cb-phrase {
   bottom: calc(var(--bas) + 5svh);
@@ -154,7 +150,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 50%, #fff3d6, #f0b765 60%, #c67c34);
-  opacity: var(--eclat);
+  opacity: 0;
   pointer-events: none;
 }
 .cb-fin {
@@ -212,7 +208,7 @@
   bottom: 0;
   height: 3px;
   background: #e2bd7c;
-  transform: scaleX(var(--x));
+  transform: scaleX(0);
   transform-origin: left;
 }
 [dir="rtl"] .cb-barre {

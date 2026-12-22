@@ -405,7 +405,15 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  /* Les teintes inactives ne sont plus dessinées du tout (elles coûtaient autant que l'active). */
+  visibility: hidden;
+  transition:
+    opacity 1.2s ease,
+    visibility 1.2s;
+}
+/* Recouverte par une scène plein écran (src/lib/couvreFond.ts). */
+:root[data-couvert]:has(.aurora-page) .aurora {
+  display: none;
 }
 html:not([data-hue]) .aurora-l[data-h="212"],
 html[data-hue="212"] .aurora-l[data-h="212"],
@@ -414,6 +422,7 @@ html[data-hue="40"] .aurora-l[data-h="40"],
 html[data-hue="330"] .aurora-l[data-h="330"],
 html[data-hue="190"] .aurora-l[data-h="190"] {
   opacity: 1;
+  visibility: visible;
 }
 .aurora i {
   position: absolute;

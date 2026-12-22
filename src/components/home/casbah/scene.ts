@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ciel, etoiles, lanternes, lueur } from "./decor";
-import { details } from "./details";
+import { quartiers } from "./decoupe";
+import { details, VUE } from "./details";
 import { lettre, type TextesCarte } from "./lettre";
 import { matiereVille, textures } from "./matiere";
 import type { StyleCarte } from "./messages";
@@ -22,6 +23,8 @@ export type Casbah = {
   /** Dessine la position x (0 → 1) du défilement au temps T (secondes). */
   dessine(x: number, T: number): void;
   /** Mesure une image ; baisse la définition si l'appareil ne suit pas. */
+  /** Vrai quand le défilement est arrêté : image plus fine. */
+  repos(oui: boolean): void;
   mesure(dt: number): void;
 };
 
@@ -120,20 +123,27 @@ export function creerCasbah(
   );
   for (let i = 0; i < ai.count; i++) ai.setZ(i, instant.get(au.getW(i)) ?? 0.5);
 
-  const { m, d, z: prof } = matiereVille(u);
-  const ville = new THREE.Mesh(g, m);
-  ville.customDepthMaterial = d;
-  ville.castShadow = ville.receiveShadow = true;
-  ville.frustumCulled = false;
-  const avant = new THREE.Mesh(g, prof);
-  avant.frustumCulled = false;
-  avant.renderOrder = -1;
+  const { m, d } = matiereVille(u);
+  const ville = quartiers(g, m);
+  for (const q of ville) {
+    q.customDepthMaterial = d;
+    q.castShadow = q.receiveShadow = true;
+  }
+  const vie = details(D, meta, u);
   sc.add(
-    avant,
-    ville,
+    ...ville,
     plateau(D, u, (x, z) => quand(x / 10, z / 10)),
-    details(D, meta, u),
+    vie,
   );
+  /** Quartiers proches d'abord (les façades cachées ne sont pas calculées), petits détails lointains ignorés. */
+  const trier = (toutes: boolean) => {
+    for (const q of ville)
+      q.renderOrder = q.geometry.boundingSphere!.center.distanceTo(cam.position) - 1000;
+    for (const o of vie.children as THREE.InstancedMesh[]) {
+      const s = o.boundingSphere!;
+      o.visible = toutes || s.center.distanceTo(cam.position) - s.radius < VUE;
+    }
+  };
 
   const lune = new THREE.DirectionalLight(0xffffff, 2);
   lune.position.set(38, 46, -30);
@@ -215,7 +225,7 @@ export function creerCasbah(
   p2.position.set(3, -2.5, 3);
   s2.add(fond, p1, p2, new THREE.AmbientLight(0xffe6cc, 0.55));
 
-  // Définition : une pour la ville, une (plus fine) pour la carte finale.
+  // Définition : une en mouvement (elle baisse jusqu'à tenir 60 images/s), une très fine à l'arrêt.
   let W0 = 1;
   let H0 = 1;
   let ecran = 1;
@@ -223,9 +233,11 @@ export function creerCasbah(
   let fin = false;
   let qVille = o.telephone ? 1.6 : 1.25;
   let qCarte = 2;
+  let qRepos = 2;
+  let calme = false;
   let ombre = true;
   const poser = () => {
-    r.setPixelRatio(Math.min(ecran, fin ? qCarte : qVille));
+    r.setPixelRatio(Math.min(ecran, calme ? qRepos : fin ? qCarte : qVille));
     r.setSize(W0, H0, false);
     ar = W0 / H0;
     cam.aspect = c2.aspect = ar;
@@ -237,7 +249,6 @@ export function creerCasbah(
     const im = F.cour.width / F.cour.height;
     const k = Math.max(H * ar, H * im) * 1.04;
     fond.scale.set(k, k / im, 1);
-    ombre = true;
   };
 
   // Hauteur des toits en grille, pour que la caméra ne traverse jamais une maison.
@@ -376,6 +387,7 @@ export function creerCasbah(
       }
       tg.attributes.position.needsUpdate = true;
     }
+    trier(r.shadowMap.needsUpdate && pousse === 1);
     r.render(sc, cam);
   };
 
@@ -406,6 +418,7 @@ export function creerCasbah(
       W0 = w;
       H0 = hh;
       ecran = dpr;
+      ombre = true;
       poser();
     },
     carte: L.dessine,
@@ -419,17 +432,26 @@ export function creerCasbah(
       if (f2) dansLaCour(x, T);
       else dansLaVille(x, T);
     },
+    repos(oui) {
+      if (oui === calme) return;
+      calme = oui;
+      images = duree = 0;
+      poser();
+    },
     mesure(dt) {
       if (dt > 200) return;
       duree += dt;
-      if (++images < 40) return;
+      if (++images < (calme ? 8 : 20)) return;
       const moyenne = duree / images;
       images = duree = 0;
-      if (moyenne < 24) return;
-      const avantQ = fin ? qCarte : qVille;
-      if (fin) qCarte = Math.max(1, Math.min(ecran, qCarte) * 0.85);
-      else qVille = Math.max(0.8, Math.min(ecran, qVille) * 0.88);
-      if ((fin ? qCarte : qVille) !== avantQ) poser();
+      if (moyenne < (calme ? 48 : 18.5)) return;
+      const q = calme ? qRepos : fin ? qCarte : qVille;
+      const n = Math.max(calme ? 1 : 0.8, Math.min(ecran, q) * 0.86);
+      if (n >= q) return;
+      if (calme) qRepos = n;
+      else if (fin) qCarte = n;
+      else qVille = n;
+      poser();
     },
   };
 }

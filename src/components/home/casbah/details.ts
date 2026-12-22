@@ -1,7 +1,11 @@
 // Vie des terrasses : paraboles, citernes, linge, plantes ; palmiers des places. Tout est instancié.
 import * as THREE from "three";
+import { parQuartier } from "./decoupe";
 import { POUSSE } from "./matiere";
 import { dansPoly, E, rnd, sol, type Bati, type Plan, type Uniformes, type V3 } from "./outils";
+
+/** Distance (unités de scène) au-delà de laquelle les petits détails ne sont plus dessinés. */
+export const VUE = 26;
 
 type Piece = [THREE.BufferGeometry, string];
 const fusion = (L: Piece[]) => {
@@ -210,7 +214,7 @@ export function details(D: Plan, meta: Bati[], u: Uniformes) {
       depthPacking: THREE.RGBADepthPacking,
       side: THREE.DoubleSide,
     }),
-    sub = (m: THREE.Material) => {
+    sub = (m: THREE.Material, loin: string) => {
       m.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, u);
         s.vertexShader = s.vertexShader
@@ -220,12 +224,16 @@ export function details(D: Plan, meta: Bati[], u: Uniformes) {
           )
           .replace(
             "#include <begin_vertex>",
-            `#include <begin_vertex>\n${POUSSE}q=clamp(q*3.-2.,0.,1.);transformed*=q;`,
+            `#include <begin_vertex>\n${POUSSE}q=clamp(q*3.-2.,0.,1.);transformed*=q${loin};`,
           );
       };
     };
-  sub(mat);
-  sub(prof);
+  // Au loin (plus de 260 m), ces détails font moins de 3 points : ils s'effacent en rétrécissant.
+  sub(
+    mat,
+    `*smoothstep(${VUE.toFixed(1)},${(VUE * 0.8).toFixed(1)},distance(cameraPosition,instanceMatrix[3].xyz))`,
+  );
+  sub(prof, "");
   const geo: Record<string, () => THREE.BufferGeometry> = {
       parabole,
       citerne,
@@ -235,25 +243,28 @@ export function details(D: Plan, meta: Bati[], u: Uniformes) {
     },
     O = new THREE.Object3D();
   for (const k in lots) {
-    const l = lots[k];
-    if (!l.length) continue;
-    const g = geo[k](),
-      a = new Float32Array(l.length * 4),
-      m = new THREE.InstancedMesh(g, mat, l.length);
-    l.forEach(([x, y, z, r, e, o, t], i) => {
-      O.position.set(x * E, y * E, z * E);
-      O.rotation.y = r;
-      O.scale.setScalar(e * E);
-      O.updateMatrix();
-      m.setMatrixAt(i, O.matrix);
-      a.set([o, 0, t, 0], i * 4);
-    });
-    g.setAttribute("aI", new THREE.InstancedBufferAttribute(a, 4));
-    m.customDepthMaterial = prof;
-    m.castShadow = k !== "plante";
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    G.add(m);
+    if (!lots[k].length) continue;
+    const base = geo[k]();
+    for (const l of parQuartier(lots[k])) {
+      const g = new THREE.BufferGeometry(),
+        a = new Float32Array(l.length * 4),
+        m = new THREE.InstancedMesh(g, mat, l.length);
+      for (const nom in base.attributes) g.setAttribute(nom, base.attributes[nom]);
+      l.forEach(([x, y, z, r, e, o, t], i) => {
+        O.position.set(x * E, y * E, z * E);
+        O.rotation.y = r;
+        O.scale.setScalar(e * E);
+        O.updateMatrix();
+        m.setMatrixAt(i, O.matrix);
+        a.set([o, 0, t, 0], i * 4);
+      });
+      g.setAttribute("aI", new THREE.InstancedBufferAttribute(a, 4));
+      m.computeBoundingSphere();
+      m.customDepthMaterial = prof;
+      m.castShadow = k !== "plante";
+      m.receiveShadow = true;
+      G.add(m);
+    }
   }
   return G;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { couvreFond } from "@/lib/couvreFond";
 import { onFirstInteraction } from "@/lib/idle";
 import type { TextesCarte } from "./lettre";
 import { STYLES_CARTE, type DeCasbah, type StyleCarte, type VersCasbah } from "./messages";
@@ -70,14 +71,25 @@ export function CasbahJourney({
       return;
     }
     const phrases = [...vue.querySelectorAll<HTMLElement>("[data-phrase]")];
+    const [titre, eclat, barre] = [".cb-titre", ".cb-eclat", ".cb-barre"].map((c) =>
+      vue.querySelector<HTMLElement>(c)!,
+    );
+    // On n'écrit que ce qui change : chaque écriture inutile coûte un recalcul de style par image.
+    const ecrit = new Map<string, string>();
+    const met = (n: HTMLElement, prop: "opacity" | "transform", id: string, v: string) => {
+      if (ecrit.get(id) === v) return;
+      ecrit.set(id, v);
+      n.style[prop] = v;
+    };
     const pose = (x: number) => {
-      vue.style.setProperty("--x", x.toFixed(4));
-      vue.style.setProperty("--titre", (1 - ss(0.03, 0.06, x)).toFixed(3));
-      vue.style.setProperty("--eclat", (ss(0.82, 0.862, x) * (1 - ss(0.868, 0.91, x))).toFixed(3));
+      met(barre, "transform", "b", `scaleX(${x.toFixed(4)})`);
+      met(titre, "opacity", "t", (1 - ss(0.03, 0.06, x)).toFixed(3));
+      met(eclat, "opacity", "e", (ss(0.82, 0.862, x) * (1 - ss(0.868, 0.91, x))).toFixed(3));
       phrases.forEach((n, i) => {
         const [a, b] = PHRASES[i];
-        n.style.opacity = (ss(a, a + 0.03, x) * (1 - ss(b - 0.03, b, x))).toFixed(3);
-        n.style.transform = `translateY(${((1 - ss(a, a + 0.04, x)) * 14).toFixed(1)}px)`;
+        const y = ((1 - ss(a, a + 0.04, x)) * 14).toFixed(1);
+        met(n, "opacity", `o${i}`, (ss(a, a + 0.03, x) * (1 - ss(b - 0.03, b, x))).toFixed(3));
+        met(n, "transform", `m${i}`, `translateY(${y}px)`);
       });
       const etape = x < 0.045 ? "debut" : x > 0.965 ? "fin" : "vol";
       if (vue.dataset.etape !== etape) vue.dataset.etape = etape;
@@ -142,6 +154,7 @@ export function CasbahJourney({
       envoyer.current = post;
     };
     const annuler = onFirstInteraction(lancer);
+    const decouvrir = couvreFond(box);
 
     const yeux = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -158,6 +171,7 @@ export function CasbahJourney({
     suivre();
     return () => {
       annuler();
+      decouvrir();
       yeux.disconnect();
       cadre.disconnect();
       removeEventListener("scroll", suivre);

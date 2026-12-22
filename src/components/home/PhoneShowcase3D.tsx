@@ -130,11 +130,12 @@ function Rig({
   onReady: () => void;
   onLost: () => void;
 }) {
-  const { gl, scene } = useThree();
+  const { gl, scene, camera } = useThree();
   const root = useRef<THREE.Group>(null);
   const [p, setP] = useState<Record<string, THREE.BufferGeometry> | null>(null);
   // Le HDRI (et son recalcul de reflets) est chargé avant de mesurer la fluidité.
   const [envReady, setEnvReady] = useState(false);
+  const [compile, setCompile] = useState(false);
   const smoothP = useRef(0);
   const born = useRef(0);
   const viewport = useThree((st) => st.viewport);
@@ -162,24 +163,17 @@ function Rig({
     );
   }, [screens, gl]);
   useEffect(() => {
-    let env = studio(gl);
-    scene.environment = env;
+    let env: THREE.Texture | null = null;
     let dead = false;
-    // Le HDRI se charge en arrière-plan : l'environnement procédural sert d'ici là.
-    new RGBELoader().load(
-      "/hdr/studio.hdr",
-      (hdr) => {
-        if (dead) return;
-        const next = studio(gl, hdr);
-        scene.environment = next;
-        env.dispose();
-        env = next;
-        hdr.dispose();
-        setEnvReady(true);
-      },
-      undefined,
-      () => !dead && setEnvReady(true),
-    );
+    // Reflets calculés une seule fois (opération lourde) : avec le HDRI, ou sans lui s'il ne vient pas.
+    const eclairer = (hdr?: THREE.DataTexture) => {
+      if (dead) return;
+      env = studio(gl, hdr);
+      scene.environment = env;
+      hdr?.dispose();
+      setEnvReady(true);
+    };
+    new RGBELoader().load("/hdr/studio.hdr", eclairer, undefined, () => eclairer());
     new GLTFLoader().load("/models/iphone.glb", (gltf) => {
       if (dead) return;
       const out: Record<string, THREE.BufferGeometry> = {};
@@ -196,11 +190,37 @@ function Rig({
     });
     return () => {
       dead = true;
-      env.dispose();
+      env?.dispose();
     };
   }, [gl, scene]);
 
-  useGuard(Boolean(p) && envReady, onReady, onLost);
+  // Avant de montrer le téléphone : images d'écran envoyées une par une, matériaux compilés sans
+  // bloquer la page. Sans cela, tout tombait sur une seule image (1 à 2 s d'arrêt).
+  useEffect(() => {
+    if (!p || !envReady) return;
+    let dead = false;
+    const pause = () => new Promise((ok) => setTimeout(ok, 30));
+    (async () => {
+      await gl.compileAsync(scene, camera).catch(() => {});
+      for (const m of maps) {
+        for (let i = 0; i < 100 && !dead && !(m.image as HTMLImageElement | undefined)?.width; i++)
+          await pause();
+        if (dead) return;
+        const im = m.image as HTMLImageElement | undefined;
+        if (!im?.width) continue;
+        await im.decode?.().catch(() => {});
+        if (dead) return;
+        gl.initTexture(m);
+        await pause();
+      }
+      if (!dead) setCompile(true);
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [p, envReady, maps, gl, scene, camera]);
+
+  useGuard(compile, onReady, onLost);
 
   useFrame((_, dt) => {
     smoothP.current += (progress.current - smoothP.current) * (1 - Math.exp(-dt * 6));
@@ -208,9 +228,7 @@ function Rig({
     const k = sample(narrow ? KEYS_M : KEYS, pr);
     const dir = rtl ? -1 : 1;
     // Arrivée : à l'ouverture, le téléphone entre par la droite en tournant sur lui-même.
-    // Dès que la forme et le premier écran sont là (les reflets du studio arrivent ensuite).
-    const ready = p && (maps[0]?.image as HTMLImageElement | undefined)?.width;
-    if (ready) born.current = Math.min(1, born.current + Math.min(dt, 0.05) / 1.6);
+    if (compile) born.current = Math.min(1, born.current + Math.min(dt, 0.05) / 1.6);
     const away = Math.pow(1 - born.current, 3) * Math.max(0, 1 - pr / 0.1);
     // Fenêtre étroite (tablette) : la traversée se resserre pour rester à l'écran.
     const reach = narrow ? 1 : Math.min(1, viewport.width / 10);
@@ -263,7 +281,7 @@ function Rig({
     <>
       <ambientLight intensity={0.12} />
       <directionalLight position={[3, 5, 6]} intensity={1.1} />
-      <group ref={root}>
+      <group ref={root} visible={false}>
         <mesh geometry={p.iph_frame}>{titanium}</mesh>
         <mesh geometry={p.iph_keys}>{titanium}</mesh>
         <mesh geometry={p.iph_front}>{glass}</mesh>

@@ -42,6 +42,6 @@ export function lancerEcrin(apres: HTMLCanvasElement, quandPret: () => void): Ec
   };
   fil.onerror = () => ecrin.arreter();
   const hors = cv.transferControlToOffscreen();
-  envoyer({ canvas: hors }, [hors]);
+  envoyer({ canvas: hors, w: apres.width, h: apres.height }, [hors]);
   return ecrin;
 }

@@ -53,11 +53,14 @@ const boucle = (t: number) => {
   raf = fil.requestAnimationFrame(boucle);
   const dt = avant ? t - avant : 16;
   if (cible !== x) actif = t;
-  // Au repos depuis 2,5 s : une image sur deux suffit pour la respiration lente.
-  if (t - actif > 2500) {
+  // À l'arrêt : image très fine, et une image sur deux suffit pour la respiration lente.
+  const calme = t - actif > 350;
+  if (calme) {
     paire = !paire;
     if (paire) return;
-  } else ville.mesure(dt);
+  }
+  ville.repos(calme);
+  ville.mesure(dt);
   avant = t;
   x += (cible - x) * (1 - Math.exp(-dt / 110));
   if (Math.abs(cible - x) < 0.00005) x = cible;
@@ -88,6 +91,8 @@ fil.onmessage = async ({ data }) => {
       const v = creerCasbah(canvas, F, { telephone, paysage, textes });
       if (taille) v.taille(taille.w, taille.h, taille.dpr);
       v.carte(carte.nom, carte.style);
+      // Chaque décor est dessiné une fois d'avance : aucun arrêt au moment où il apparaît.
+      for (const p of [0.5, 0.87, 0.95]) v.dessine(p, 0);
       x = cible;
       v.dessine(x, 0);
       ville = v;

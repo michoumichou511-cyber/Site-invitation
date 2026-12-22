@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { couvreFond } from "@/lib/couvreFond";
 import { lancerEcrin, type EcrinDistant } from "./ecrin3d-fil";
 import { makeRoom, PATIO, PORTE, SALON, SEUIL, type RoomDef, type RoomRenderer } from "./room";
 
@@ -95,13 +96,13 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function load(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const im = new Image();
-    im.decoding = "async";
-    im.onload = () => resolve(im);
-    im.onerror = reject;
-    im.src = src;
+/** Image décodée hors du fil de la page et déjà retournée pour WebGL : l'envoi ne bloque pas le défilement. */
+async function load(src: string): Promise<ImageBitmap> {
+  const r = await fetch(src);
+  if (!r.ok) throw new Error(src);
+  return createImageBitmap(await r.blob(), {
+    imageOrientation: "flipY",
+    premultiplyAlpha: "none",
   });
 }
 
@@ -122,6 +123,10 @@ export function VoyageJourney({
   const hint = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"pending" | "gl" | "plain">("pending");
+
+  useEffect(() => {
+    if (site && mode === "gl" && track.current) return couvreFond(track.current);
+  }, [site, mode]);
 
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -184,11 +189,15 @@ export function VoyageJourney({
     ].forEach(([n, i]) => gl.uniform1i(U(n as string), i as number));
 
     const tex: { img: WebGLTexture; dep: WebGLTexture; room?: RoomRenderer }[] = [];
+    const aChauffer: RoomRenderer[] = [];
     let ready = 0; // nombre de scènes consécutives prêtes depuis le début
-    const upload = (im: HTMLImageElement, mip = false) => {
+    const upload = (im: ImageBitmap, mip = false) => {
       const t = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      im.close();
       if (mip) gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(
         gl.TEXTURE_2D,
@@ -224,11 +233,12 @@ export function VoyageJourney({
           const room = i > 0 ? await piece : null;
           if (dead) return;
           tex[i] = {
-            img: bigTex ?? upload(img as HTMLImageElement),
+            img: bigTex ?? upload(img as ImageBitmap),
             dep: upload(dep),
             room: room ?? undefined,
           };
           if (i === 0) void piece?.then((r) => (tex[0].room = r ?? undefined));
+          if (room) aChauffer.push(room);
           ready = i + 1;
           setBar();
           if (i === 0) start();
@@ -238,13 +248,13 @@ export function VoyageJourney({
       }
     })();
 
-    // Écrin en direct : chargé une fois toutes les images prêtes, quand le visiteur approche du salon.
+    // Écrin en direct : préparé dès que toutes les images sont prêtes, pour ne rien figer plus tard.
     let ecrin: EcrinDistant | null = null;
     let demande = false;
     let enDirect = false;
 
     const cur = { p: 0, px: 0, py: 0, tx: 0, ty: 0 };
-    // Qualité adaptative : la définition du canevas baisse si l'appareil ne tient pas 40 i/s, et remonte s'il a de la marge.
+    // Qualité adaptative : la définition du canevas baisse si l'appareil ne tient pas 60 i/s, et remonte s'il a de la marge.
     const QKEY = "louloua-voyage-q";
     let quality = 1;
     try {
@@ -342,14 +352,15 @@ export function VoyageJourney({
           return;
         }
       }
-      if (dt < 100 && now - lastActive < 2500) {
+      // Mesurée une fois tout chargé : une saccade de chargement ne doit pas rendre l'image floue.
+      if (dt < 100 && now - lastActive < 2500 && ready >= N && (!demande || !ecrin || ecrin.pret)) {
         perf.n++;
         perf.sum += dt;
-        if (perf.n >= 45) {
+        if (perf.n >= 24) {
           const avg = perf.sum / perf.n;
           perf.n = 0;
           perf.sum = 0;
-          if (avg > 25 && quality > 0.56) {
+          if (avg > 18.5 && quality > 0.56) {
             quality = Math.max(0.55, quality - 0.15);
             perf.good = 0;
             try {
@@ -378,7 +389,7 @@ export function VoyageJourney({
       const avance = !porte ? e : i === 0 ? 0.3 * e : 0.3 + 0.7 * e;
       const sB = sA / aEnd;
       const fondu = haveB && !(porte && i === 0) ? smooth(0.58, 0.92, k) : 0;
-      if (!demande && ready >= N && t > 0.4) {
+      if (!demande && ready >= N) {
         demande = true;
         ecrin = lancerEcrin(cv, () => {
           lastActive = performance.now();
@@ -403,6 +414,17 @@ export function VoyageJourney({
       const sx = ca < IMG_RATIO ? ca / IMG_RATIO : 1;
       const sy = ca < IMG_RATIO ? 1 : IMG_RATIO / ca;
       size();
+      // Pièce dessinée une fois d'avance, hors écran : son premier affichage ne fige plus la page.
+      const neuve = aChauffer.shift();
+      if (neuve)
+        drawRoom(1, neuve, {
+          aspect: ca,
+          zoom: 1,
+          focus: [0.5, 0.5],
+          dolly: 0,
+          sway: [0, 0],
+          t: 0,
+        });
       if (ecrin?.pret) {
         const d = t - ECRIN; // -0,42 (arrive) → 0,92 (part)
         ecrin.montrer(vu, cv.width, cv.height, [

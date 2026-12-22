@@ -84,20 +84,5 @@ export function matiereVille(u: Uniformes) {
       .replace("#include <common>", "#include <common>\nattribute vec4 aI;uniform float uPousse;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${p}`);
   };
-  // passe de profondeur : la façade détaillée n'est calculée que là où elle se voit
-  const z = new THREE.MeshBasicMaterial({
-    colorWrite: false,
-    fog: false,
-    polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 2,
-  });
-  z.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec4 aI;uniform float uPousse;")
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${p}`)
-      .replace("#include <project_vertex>", CACHE);
-  };
-  return { m, d, z };
+  return { m, d };
 }
