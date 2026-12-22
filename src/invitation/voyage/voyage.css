@@ -36,6 +36,10 @@
   height: 100%;
   display: block;
 }
+.vy-ecrin {
+  opacity: 0;
+  pointer-events: none;
+}
 .vy-scrim {
   position: absolute;
   inset-inline: 0;

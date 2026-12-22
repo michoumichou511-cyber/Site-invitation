@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { lancerEcrin, type EcrinDistant } from "./ecrin3d-fil";
 import { makeRoom, PATIO, PORTE, SALON, SEUIL, type RoomDef, type RoomRenderer } from "./room";
 
 /**
@@ -39,7 +40,16 @@ const N = SCENES.length;
 const IMG_RATIO = 3 / 4;
 
 /** Scènes dessinées en vraie 3D (photo projetée sur une pièce simple) : id → géométrie. */
-const ROOMS: Record<string, RoomDef> = { "01": PORTE, "02": PORTE, "03": SEUIL, "04": PATIO, "06": SALON };
+const ROOMS: Record<string, RoomDef> = {
+  "01": PORTE,
+  "02": PORTE,
+  "03": SEUIL,
+  "04": PATIO,
+  "06": SALON,
+};
+
+/** Scène de l'écrin : modèle 3D en direct (ecrin3d.ts) posé sur un second canevas, image 07.webp en repli. */
+const ECRIN = SCENES.findIndex((s) => s.id === "07");
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision mediump float;varying vec2 uv;
@@ -207,6 +217,11 @@ export function VoyageJourney({
       }
     })();
 
+    // Écrin en direct : chargé une fois toutes les images prêtes, quand le visiteur approche du salon.
+    let ecrin: EcrinDistant | null = null;
+    let demande = false;
+    let enDirect = false;
+
     const cur = { p: 0, px: 0, py: 0, tx: 0, ty: 0 };
     // Qualité adaptative : la définition du canevas baisse si l'appareil ne tient pas 40 i/s, et remonte s'il a de la marge.
     const QKEY = "louloua-voyage-q";
@@ -246,7 +261,17 @@ export function VoyageJourney({
     const fbos = [mkFbo(), mkFbo()];
     const flat = gl.createTexture()!; // profondeur « à plat » pour les scènes 3D
     gl.bindTexture(gl.TEXTURE_2D, flat);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128]));
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGB,
+      1,
+      1,
+      0,
+      gl.RGB,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([128, 128, 128]),
+    );
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     const size = () => {
@@ -265,11 +290,7 @@ export function VoyageJourney({
         }
       }
     };
-    const drawRoom = (
-      slot: number,
-      room: RoomRenderer,
-      o: Parameters<RoomRenderer["draw"]>[0],
-    ) => {
+    const drawRoom = (slot: number, room: RoomRenderer, o: Parameters<RoomRenderer["draw"]>[0]) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[slot].fb);
       gl.viewport(0, 0, cv.width, cv.height);
       room.draw(o);
@@ -332,7 +353,21 @@ export function VoyageJourney({
       const e = smooth(0.08, 1, k);
       const sA = 1 + (aEnd - 1) * e;
       const sB = sA / aEnd;
-      const mixB = haveB ? smooth(0.58, 0.92, k) : 0;
+      const fondu = haveB ? smooth(0.58, 0.92, k) : 0;
+      if (!demande && ready >= N && t > 0.4) {
+        demande = true;
+        ecrin = lancerEcrin(cv, () => {
+          lastActive = performance.now();
+          start();
+        });
+      }
+      // On passe de la photo à la 3D (ou l'inverse) seulement quand cette scène est hors de vue.
+      if (!ecrin?.pret) enDirect = false;
+      else if (t < ECRIN - 0.45 || t > ECRIN + 0.95) enDirect = true;
+      // Avec l'écrin en direct, c'est lui qui se fond sur le salon puis sur la carte (pas la photo 07).
+      const live = enDirect && (i === ECRIN - 1 || i === ECRIN);
+      const vu = !live ? 0 : i === ECRIN ? 1 - fondu : fondu;
+      const mixB = !live ? fondu : i === ECRIN ? 1 : 0;
       const dolly = 0.3;
       cur.tx += (cur.px - cur.tx) * 0.06;
       cur.ty += (cur.py - cur.ty) * 0.06;
@@ -343,35 +378,49 @@ export function VoyageJourney({
       const sx = ca < IMG_RATIO ? ca / IMG_RATIO : 1;
       const sy = ca < IMG_RATIO ? 1 : IMG_RATIO / ca;
       size();
-      const A = tex[i];
-      const B = tex[Math.min(N - 1, i + 1)] ?? A;
-      if (A) {
-        const fa = SCENES[i].focus,
-          fb = SCENES[Math.min(N - 1, i + 1)].focus;
-        // Scène 3D : la caméra avance vraiment (parallaxe) et agrandit autour du point de fuite ;
-        // l'image obtenue passe ensuite telle quelle dans le mélange (sans grossissement ni relief en plus).
-        const aspect = cv.width / cv.height;
-        const sway: [number, number] = [tilt0 * 0.01, -tilt1 * 0.006];
-        const roomA = A.room;
-        const roomB = B !== A ? B.room : undefined;
-        if (roomA) drawRoom(0, roomA, { aspect, zoom: sA, focus: [fa[0], 1 - fa[1]], dolly: e, sway });
-        if (roomB && mixB > 0)
-          drawRoom(1, roomB, { aspect, zoom: 1, focus: [fb[0], 1 - fb[1]], dolly: 0, sway });
-        bind(0, roomA ? fbos[0].t : A.img);
-        bind(1, roomA ? flat : A.dep);
-        bind(2, roomB && mixB > 0 ? fbos[1].t : B.img);
-        bind(3, roomB && mixB > 0 ? flat : B.dep);
-        gl.uniform2f(u.fA, fa[0], 1 - fa[1]);
-        gl.uniform2f(u.fB, fb[0], 1 - fb[1]);
-        gl.uniform2f(u.tilt, roomA ? 0 : tilt0 * 0.012, roomA ? 0 : -tilt1 * 0.009);
-        gl.uniform2f(u.cvA, roomA ? 1 : sx, roomA ? 1 : sy);
-        gl.uniform2f(u.cvB, roomB && mixB > 0 ? 1 : sx, roomB && mixB > 0 ? 1 : sy);
-        gl.uniform1f(u.sA, roomA ? 1 : sA);
-        gl.uniform1f(u.sB, sB);
-        gl.uniform1f(u.kA, roomA ? 0 : dolly * e);
-        gl.uniform1f(u.kB, roomB && mixB > 0 ? 0 : dolly * (1 - e));
-        gl.uniform1f(u.mixB, mixB);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (ecrin?.pret) {
+        const d = t - ECRIN; // -0,42 (arrive) → 0,92 (part)
+        ecrin.montrer(vu, cv.width, cv.height, [
+          smooth(-0.22, 0.4, d),
+          0.24 - 0.42 * smooth(-0.4, 0.8, d) + tilt0 * 0.1,
+          0.12 - 0.35 * smooth(-0.3, 0.7, d) + tilt1 * 0.08,
+          sec,
+        ]);
+      }
+      if (vu > 0.998) {
+        // l'écrin couvre tout : inutile de dessiner la photo dessous
+      } else {
+        const A = tex[i];
+        const B = tex[Math.min(N - 1, i + 1)] ?? A;
+        if (A) {
+          const fa = SCENES[i].focus,
+            fb = SCENES[Math.min(N - 1, i + 1)].focus;
+          // Scène 3D : la caméra avance vraiment (parallaxe) et agrandit autour du point de fuite ;
+          // l'image obtenue passe ensuite telle quelle dans le mélange (sans grossissement ni relief en plus).
+          const aspect = cv.width / cv.height;
+          const sway: [number, number] = [tilt0 * 0.01, -tilt1 * 0.006];
+          const roomA = A.room;
+          const roomB = B !== A ? B.room : undefined;
+          if (roomA)
+            drawRoom(0, roomA, { aspect, zoom: sA, focus: [fa[0], 1 - fa[1]], dolly: e, sway });
+          if (roomB && mixB > 0)
+            drawRoom(1, roomB, { aspect, zoom: 1, focus: [fb[0], 1 - fb[1]], dolly: 0, sway });
+          bind(0, roomA ? fbos[0].t : A.img);
+          bind(1, roomA ? flat : A.dep);
+          bind(2, roomB && mixB > 0 ? fbos[1].t : B.img);
+          bind(3, roomB && mixB > 0 ? flat : B.dep);
+          gl.uniform2f(u.fA, fa[0], 1 - fa[1]);
+          gl.uniform2f(u.fB, fb[0], 1 - fb[1]);
+          gl.uniform2f(u.tilt, roomA ? 0 : tilt0 * 0.012, roomA ? 0 : -tilt1 * 0.009);
+          gl.uniform2f(u.cvA, roomA ? 1 : sx, roomA ? 1 : sy);
+          gl.uniform2f(u.cvB, roomB && mixB > 0 ? 1 : sx, roomB && mixB > 0 ? 1 : sy);
+          gl.uniform1f(u.sA, roomA ? 1 : sA);
+          gl.uniform1f(u.sB, sB);
+          gl.uniform1f(u.kA, roomA ? 0 : dolly * e);
+          gl.uniform1f(u.kB, roomB && mixB > 0 ? 0 : dolly * (1 - e));
+          gl.uniform1f(u.mixB, mixB);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
       }
       // Textes : un bloc visible à la fois, qui monte en entrant et s'efface plus vite qu'il n'est venu.
       layers.current.forEach((el, c) => {
@@ -426,6 +475,7 @@ export function VoyageJourney({
       removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", onVis);
       cv.removeEventListener("webglcontextlost", onLost);
+      ecrin?.arreter();
     };
   }, []);
 
