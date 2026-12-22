@@ -270,7 +270,7 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
         48,
       ),
       verre,
-      [x, y, 0],
+      [x, y, 0.004],
       [0, 0, 0],
       false,
     );

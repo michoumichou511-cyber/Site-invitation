@@ -1,11 +1,10 @@
-import { creerEcrin, type Ecrin } from "./ecrin3d";
+import { creerEcrin, type Ecrin, type Vue } from "./ecrin3d";
 
 /**
  * L'écrin est construit et dessiné dans ce fil séparé : la préparation des matières (plus d'une
  * seconde sur un petit appareil) ne bloque jamais le défilement de la page.
  */
-export type VersFil =
-  { canvas: OffscreenCanvas } | { w: number; h: number; vue: [number, number, number, number] };
+export type VersFil = { canvas: OffscreenCanvas } | { w: number; h: number; vue: Vue };
 export type DuFil = "pret" | "perdu";
 
 const fil = self as unknown as {

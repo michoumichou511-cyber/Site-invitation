@@ -163,7 +163,10 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
       return [p[0], p[1], k === 0 || k === 3 ? 0 : z];
     }).toNonIndexed();
   };
-  const etoile = (R: number, w: number, z: number, p: number[], r: number[]) => {
+  // plus foncé que la dorure du couvercle, pour rester lisible sur le satin clair
+  const orFonce = garde(dorure.clone());
+  orFonce.color.setRGB(0.5, 0.27, 0.09);
+  const etoile = (R: number, w: number, z: number, p: number[], r: number[], m = dorure) => {
     const cerc = (n: number, f: (k: number) => number, dec = 0) =>
       Array.from({ length: n }, (_, k): P2 => [
         f(k) * Math.cos((2 * Math.PI * k) / n + dec),
@@ -177,10 +180,10 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
     ] as [P2[], number][]) {
       const g = ruban(pts, l, z);
       g.computeVertexNormals();
-      pose(pivot, g, dorure, p, r, false);
+      pose(pivot, g, m, p, r, false);
     }
   };
-  etoile(0.135, 0.0065, 0.0025, [0, yc, HL - 0.048], [Math.PI, 0, 0]);
+  etoile(0.135, 0.0075, 0.0025, [0, yc, HL - 0.048], [Math.PI, 0, 0], orFonce);
   etoile(0.15, 0.007, 0.003, [0, yc, HL + 0.0015], [0, 0, 0]);
   pose(
     boite,
@@ -313,5 +316,9 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
     );
   }
 
-  return pivot;
+  return {
+    pivot,
+    boite,
+    eclats: [new THREE.Vector3(0, 0, Zd + 0.01)].map((p) => ({ p, sur: bague })),
+  };
 }

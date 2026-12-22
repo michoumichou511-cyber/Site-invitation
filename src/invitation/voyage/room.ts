@@ -118,7 +118,13 @@ function boxMesh(b: Box, v: number[], idx: number[]) {
 }
 
 const VERT = `attribute vec3 p;uniform mat4 mvp;varying vec3 w;void main(){w=p;gl_Position=mvp*vec4(p,1.);}`;
-const FRAG = `precision mediump float;varying vec3 w;uniform sampler2D map;uniform mat4 pv;
+// highp : en demi-précision, un vrai téléphone Android arrondit les coordonnées et la photo devient floue.
+const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 w;uniform sampler2D map;uniform mat4 pv;
 void main(){vec4 c=pv*vec4(w,1.);vec2 u=c.xy/c.w*.5+.5;gl_FragColor=vec4(texture2D(map,clamp(u,0.,1.)).rgb,1.);}`;
 
 export type RoomRenderer = {

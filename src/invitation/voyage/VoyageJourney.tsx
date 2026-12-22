@@ -52,24 +52,36 @@ const ROOMS: Record<string, RoomDef> = {
 const ECRIN = SCENES.findIndex((s) => s.id === "07");
 
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
-const FRAG = `precision mediump float;varying vec2 uv;
+const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv;
 uniform sampler2D imgA,depA,imgB,depB;
 uniform vec2 fA,fB,tilt,cvA,cvB;
-uniform float sA,sB,kA,kB,mixB;
+uniform float sA,sB,kA,kB,mixB,eclat;uniform vec2 px;
 vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,vec2 cover,out float edge){
   vec2 base=(uv-.5)*cover+.5;
   float d=texture2D(dp,uv).r;
   float sc=s*(1.+k*(d-.5));
   vec2 q=f+(base-f)/sc+tilt*(d-.5);
   edge=smoothstep(0.,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));
-  return texture2D(im,clamp(q,0.,1.)).rgb;
+  q=clamp(q,0.,1.);
+  // Netteté : renforce les détails d'un pixel d'écran, sans dépasser les voisins (pas de liseré blanc).
+  vec2 e=px*cover/sc;
+  vec3 c=texture2D(im,q).rgb;
+  vec3 n=texture2D(im,q+vec2(0.,e.y)).rgb,s2=texture2D(im,q-vec2(0.,e.y)).rgb;
+  vec3 o=texture2D(im,q+vec2(e.x,0.)).rgb,w=texture2D(im,q-vec2(e.x,0.)).rgb;
+  vec3 lo=min(c,min(min(n,s2),min(o,w))),hi=max(c,max(max(n,s2),max(o,w)));
+  return clamp(c+(c-(n+s2+o+w)*.25)*.75,lo-.03,hi+.03);
 }
 void main(){
   float ea,eb;
   vec3 a=view(imgA,depA,fA,sA,kA,cvA,ea);
   vec3 b=view(imgB,depB,fB,sB,kB,cvB,eb);
   float m=mixB*eb;
-  float fl=sin(3.14159*clamp(mixB,0.,1.));
+  float fl=max(eclat,sin(3.14159*clamp(mixB,0.,1.)));
   vec3 c=mix(a,b,m);
   c+=vec3(.11,.075,.03)*fl;
   c*=1.+.2*fl;
@@ -159,6 +171,8 @@ export function VoyageJourney({
       kA: U("kA"),
       kB: U("kB"),
       mixB: U("mixB"),
+      eclat: U("eclat"),
+      px: U("px"),
     };
     [
       ["imgA", 0],
@@ -275,7 +289,7 @@ export function VoyageJourney({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     const size = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 3);
       const w = Math.min(1080, Math.round(cv.clientWidth * dpr * quality));
       const h = Math.round((cv.clientHeight / Math.max(1, cv.clientWidth)) * w);
       if (cv.width !== w || cv.height !== h) {
@@ -366,7 +380,8 @@ export function VoyageJourney({
       else if (t < ECRIN - 0.45 || t > ECRIN + 0.95) enDirect = true;
       // Avec l'écrin en direct, c'est lui qui se fond sur le salon puis sur la carte (pas la photo 07).
       const live = enDirect && (i === ECRIN - 1 || i === ECRIN);
-      const vu = !live ? 0 : i === ECRIN ? 1 - fondu : fondu;
+      // Passage plus court, porté par un éclat doré : on ne voit pas deux images superposées longtemps.
+      const vu = !live ? 0 : i === ECRIN ? 1 - fondu : smooth(0.66, 0.86, k);
       const mixB = !live ? fondu : i === ECRIN ? 1 : 0;
       const dolly = 0.3;
       cur.tx += (cur.px - cur.tx) * 0.06;
@@ -385,6 +400,7 @@ export function VoyageJourney({
           0.24 - 0.42 * smooth(-0.4, 0.8, d) + tilt0 * 0.1,
           0.12 - 0.35 * smooth(-0.3, 0.7, d) + tilt1 * 0.08,
           sec,
+          i === ECRIN ? 1 : vu,
         ]);
       }
       if (vu > 0.998) {
@@ -419,6 +435,8 @@ export function VoyageJourney({
           gl.uniform1f(u.kA, roomA ? 0 : dolly * e);
           gl.uniform1f(u.kB, roomB && mixB > 0 ? 0 : dolly * (1 - e));
           gl.uniform1f(u.mixB, mixB);
+          gl.uniform1f(u.eclat, live ? Math.sin(Math.PI * vu) * 0.9 : 0);
+          gl.uniform2f(u.px, 1 / cv.width, 1 / cv.height);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
       }

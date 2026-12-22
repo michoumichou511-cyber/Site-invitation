@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { construireBoite } from "./ecrin3d-boite";
 import { construireDecor } from "./ecrin3d-decor";
+import { construireMagie } from "./ecrin3d-magie";
 import { pause, rad } from "./ecrin3d-outils";
 
 /**
@@ -8,9 +9,11 @@ import { pause, rad } from "./ecrin3d-outils";
  * Même modèle que scripts/ecrin_blender.py : 1 unité = 10 cm, Z vers le haut dans `racine`.
  * Le fond (table, bougies, roses) est dessiné en petit puis flouté : profondeur de champ à bas coût.
  */
+/** ouverture 0 → 1, angle de vue en radians, hauteur de vue, temps en s, arrivée à l'écran 0 → 1. */
+export type Vue = [ouverture: number, tour: number, haut: number, temps: number, arrivee: number];
+
 export type Ecrin = {
-  /** ouverture 0 → 1, angle de vue en radians, hauteur de vue. */
-  draw(ouverture: number, tour: number, haut: number, temps: number): void;
+  draw(...vue: Vue): void;
   size(w: number, h: number, dpr: number): void;
   dispose(): void;
 };
@@ -103,7 +106,8 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
     return o;
   };
   const atelier = { garde, pose, racine, arriere, ciel: cube.texture };
-  const pivot = await construireBoite(atelier);
+  const { pivot, boite, eclats } = await construireBoite(atelier);
+  const magie = construireMagie(atelier, boite, eclats);
   await pause();
   const { flammes, lueurs } = await construireDecor(atelier);
   await pause();
@@ -113,11 +117,11 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
     k.position.set(-2.3, 2.7, 0.5);
     k.target.position.set(0.05, 0.1, 0);
     k.castShadow = true;
-    k.shadow.mapSize.set(1024, 1024);
+    k.shadow.mapSize.set(1536, 1536);
     k.shadow.camera.near = 1.5;
     k.shadow.camera.far = 6;
     k.shadow.bias = -0.0006;
-    k.shadow.normalBias = 0.006;
+    k.shadow.normalBias = 0.012;
     k.shadow.radius = 5;
     const c = new THREE.DirectionalLight(0xffb878, 1.1);
     c.position.set(1.4, 2.2, -2.6);
@@ -136,7 +140,7 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
       uniforms: { im: { value: null }, ech: { value: 1 }, ratio: { value: 1 }, fin: { value: 0 } },
       vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `uniform sampler2D im;uniform float ech,ratio,fin;varying vec2 v;
-        void main(){float r=ech*mix(.0035,.0105,smoothstep(.42,.72,v.y));vec3 s=vec3(0.);float n=0.;
+        void main(){float r=ech*mix(.002,.0078,smoothstep(.42,.72,v.y));vec3 s=vec3(0.);float n=0.;
           for(int i=0;i<22;i++){float k=float(i)+.5,a=k*2.39996;vec2 o=vec2(cos(a),sin(a)*ratio)*sqrt(k/22.)*r;
             vec3 c=min(texture2D(im,v+o).rgb,vec3(9.));float w=1.+dot(c,vec3(.25));s+=c*w;n+=w;}
           gl_FragColor=vec4(s/n,1.);
@@ -172,21 +176,26 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
       // même cadre que le rendu 3:4 : on garde la largeur utile de l'écrin sur les écrans hauts
       cam.fov = w / h < 0.62 ? 40 : 36;
       cam.updateProjectionMatrix();
-      const bh = 420,
+      const bh = Math.min(h, 720),
         bw = Math.round(bh * Math.min(1.8, w / h));
       rtA.setSize(bw, bh);
       rtB.setSize(bw, bh);
       flou.uniforms.ratio.value = w / h;
     },
-    draw(o, tourne, haut, t) {
-      pivot.rotation.x = -rad(106) * o;
+    draw(o, tourne, haut, t, arrivee) {
+      // le couvercle dépasse un peu sa position puis se pose, comme une vraie charnière
+      pivot.rotation.x = -rad(106 * o + 5 * Math.sin(Math.PI * Math.max(0, (o - 0.6) / 0.4)));
+      // les reflets glissent sur l'or pendant que la boîte s'ouvre
+      scene.environmentRotation.y = 0.3 - 0.55 * o + tourne * 0.6;
+      const recul = 1 + 0.22 * (1 - arrivee) ** 2;
+      magie.animer(o, t, cam);
       const px = mel(-0.42, -0.3, o),
         py = mel(-3, -2.72, o),
         pz = mel(2, 1.72, o) + haut;
       const a = Math.atan2(py, px) + tourne,
         r = Math.hypot(px, py);
       vise.set(0.02 * o, mel(0.24, 0.3, o), -0.1);
-      cam.position.set(r * Math.cos(a), pz, -r * Math.sin(a));
+      cam.position.set(r * Math.cos(a), pz, -r * Math.sin(a)).multiplyScalar(recul);
       cam.lookAt(vise);
       flammes.forEach((f, i) =>
         f.scale.set(1, 1, 1 + 0.12 * Math.sin(t * 9 + i * 2) + 0.06 * Math.sin(t * 23 + i)),
@@ -219,12 +228,13 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
   };
   // Premier dessin invisible, objet par objet : ombres, formes et textures arrivent en petites étapes.
   const objets: THREE.Object3D[] = [];
-  for (const s of [fond, scene]) s.traverse((o) => o instanceof THREE.Mesh && objets.push(o));
+  for (const s of [fond, scene])
+    s.traverse((o) => (o instanceof THREE.Mesh || o instanceof THREE.Points) && objets.push(o));
   objets.forEach((o) => (o.visible = false));
   ecrin.size(64, 128, 1);
   for (const o of objets) {
     o.visible = true;
-    ecrin.draw(0, 0, 0, 0);
+    ecrin.draw(0.5, 0, 0, 0, 1);
     await pause();
   }
   return ecrin;

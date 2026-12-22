@@ -1,16 +1,21 @@
+import type { Vue } from "./ecrin3d";
 import type { DuFil, VersFil } from "./ecrin3d.worker";
 
 export type EcrinDistant = {
   pret: boolean;
   /** opacité 0 → 1 ; ne dessine que si l'écrin se voit. */
-  montrer(vu: number, w: number, h: number, vue: [number, number, number, number]): void;
+  montrer(vu: number, w: number, h: number, vue: Vue): void;
   arreter(): void;
 };
 
 /** Pose le canevas de l'écrin juste après `apres` et lance son fil. Renvoie null si l'appareil ne suit pas : l'image 07.webp reste. */
 export function lancerEcrin(apres: HTMLCanvasElement, quandPret: () => void): EcrinDistant | null {
   const memoire = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
-  if (memoire < 3 || !("transferControlToOffscreen" in HTMLCanvasElement.prototype) || typeof Worker === "undefined")
+  if (
+    memoire < 3 ||
+    !("transferControlToOffscreen" in HTMLCanvasElement.prototype) ||
+    typeof Worker === "undefined"
+  )
     return null;
   const cv = document.createElement("canvas");
   cv.className = "vy-canvas vy-ecrin";
