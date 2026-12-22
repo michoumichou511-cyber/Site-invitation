@@ -172,13 +172,13 @@ export function InvitationEditor({
               {hijri && (
                 <p className="text-sm text-ink-soft">{o("hijriPreview", { date: hijri })}</p>
               )}
+              <PlacePicker value={m} onPick={set} />
               <TextField
                 label={o("venue")}
                 value={m.venueName}
                 maxLength={120}
                 onChange={(venueName) => set({ venueName })}
               />
-              <PlacePicker value={m} onPick={set} />
               <TextField
                 label={o("address")}
                 value={m.address}
@@ -187,7 +187,7 @@ export function InvitationEditor({
               />
               <TextField
                 label={o("mapsUrl")}
-                help={o("mapsHelp")}
+                help={m.mapsUrl ? undefined : o("mapsHelp")}
                 type="url"
                 dir="ltr"
                 value={m.mapsUrl}

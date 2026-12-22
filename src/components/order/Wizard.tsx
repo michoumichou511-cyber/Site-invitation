@@ -319,6 +319,7 @@ export function Wizard({
                   {hijri && (
                     <p className="text-sm text-ink-soft">{t("hijriPreview", { date: hijri })}</p>
                   )}
+                  <PlacePicker value={m} onPick={set} />
                   <TextField
                     label={t("venue")}
                     value={m.venueName}
@@ -326,7 +327,6 @@ export function Wizard({
                     error={err("venueName")}
                     onChange={(venueName) => set({ venueName })}
                   />
-                  <PlacePicker value={m} onPick={set} />
                   <TextField
                     label={t("address")}
                     value={m.address}
@@ -335,7 +335,7 @@ export function Wizard({
                   />
                   <TextField
                     label={t("mapsUrl")}
-                    help={t("mapsHelp")}
+                    help={m.mapsUrl ? undefined : t("mapsHelp")}
                     type="url"
                     inputMode="url"
                     dir="ltr"

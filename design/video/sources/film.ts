@@ -48,11 +48,11 @@ async function telephone() {
   // lueurs flottantes hors foyer
   const rond = document.createElement("canvas"); rond.width = rond.height = 128; const rg = rond.getContext("2d")!, gr = rg.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,214,150,.9)"); gr.addColorStop(0.72, "rgba(255,190,110,.55)"); gr.addColorStop(1, "rgba(255,170,80,0)"); rg.fillStyle = gr; rg.fillRect(0, 0, 128, 128); const rt = new THREE.CanvasTexture(rond);
   const L = Array.from({ length: 26 }, (_, i) => { const h = (k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: rt, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.1 + h(4) * 0.22 })); s.scale.setScalar(0.1 + h(3) * 0.42); (s as any).h = h; sc.add(s); return s; });
-  return { c, async dessine(t: number) {
+  return { c, async dessine(t: number, t0 = t) { // t0 : l'écran affiche une seule image par image du film (sinon texte dédoublé)
     const u = t - T0, k = t < TB[1] ? 0 : t < TB[2] ? 1 : 2, v = t - TB[k], a = sortie(u / 1.1), tour = k === 0 ? 0 : sortie(v / 0.9), sg = AR ? -1 : 1;
     const rot = -0.34 + (1 - a) * -2.4 + (k + (k ? tour - 1 : 0)) * Math.PI * 2 + 0.3 * ss(0, TB[k + 1] - TB[k], v);
     G.rotation.set(0.05, rot * sg, 0.015 * sg); G.position.set(0, -0.62 - (1 - a) * 3.6 + ss(5.4, 5.95, u) * 0.2, 0); G.scale.setScalar(1.16 + 0.05 * (u / 6));
-    const montre = k > 0 && v < 0.12 ? k - 1 : k, nb = [80, 52, 52][montre], i = montre < k ? nb - 1 : Math.max(0, Math.min(nb - 1, Math.floor(v * 30 + 1e-3))), u0 = `/porte-ecran/${AR ? "ar" : "fr"}-${ECRANS[montre]}/${String(i).padStart(3, "0")}.jpg`;
+    const v0 = t0 - TB[k], montre = k > 0 && v0 < 0.12 ? k - 1 : k, nb = [80, 52, 52][montre], i = montre < k ? nb - 1 : Math.max(0, Math.min(nb - 1, Math.floor(v0 * 30 + 1e-3))), u0 = `/porte-ecran/${AR ? "ar" : "fr"}-${ECRANS[montre]}/${String(i).padStart(3, "0")}.jpg`;
     if (u0 !== vu0) { eg.drawImage(await im(u0), 0, 0, 720, 1560); et.needsUpdate = true; vu0 = u0; }
     L.forEach((s: any) => { const h = s.h; s.position.set((h(1) - 0.5) * 5.4 + Math.sin(t * 0.4 + h(5) * 9) * 0.2, ((h(2) + t * 0.018 * (0.5 + h(6))) % 1 - 0.5) * 7, -3 + h(7) * 5.4); });
     fond.position.x = Math.sin(t * 0.25) * 0.12; r.render(sc, cam); } };
@@ -76,15 +76,15 @@ let porte: (HTMLImageElement | null)[] = [];
   const a = +Q.get("a")!, b = +Q.get("b")!, sub = +(Q.get("s") || 4), fps = +(Q.get("f") || 30); const v = a < 16.6 ? await casbah() : null, tel = b > 16.4 && a < 22.6 ? await telephone() : null;
   const N = +(Q.get("n") || 0); const acc = new Float32Array(W * H * 3), tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; const tx = tmp.getContext("2d", { willReadFrequently: true })!;
   const LN = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2)), inv = new Uint8ClampedArray(4097).map((_, i) => Math.round(255 * Math.pow(i / 4096, 1 / 2.2)));
-  const source = async (t: number) => { if (t < T0) { v!.v.dessine(cl(avance(t)), t); return v!.c; } if (t < 22.4) { await tel!.dessine(t); return tel!.c; }
+  const source = async (t: number, t0 = t) => { if (t < T0) { v!.v.dessine(cl(avance(t)), t); return v!.c; } if (t < 22.4) { await tel!.dessine(t, t0); return tel!.c; }
     const i = Math.min(N, 1 + Math.floor((N - 1) * (1 - Math.pow(1 - cl((t - 22.4) / 6.6), 2.4)) + 1e-4)); if (!porte[i]) { const m = new Image(); m.src = `/porte/${String(i).padStart(4, "0")}.jpg`; await m.decode(); porte = []; porte[i] = m; } return porte[i]!; };
   if (v) { // la ville est rejouée jusqu'au premier instant (ombres à jour)
     const x0 = avance(Math.min(a, 12.4)); for (let i = 0; i < 6; i++) v.v.dessine(x0 * (0.9 + i * 0.02), a); }
   let nb = 0; const t00 = performance.now();
   for (let n = Math.round(a * fps); n < Math.round(b * fps); n++) {
-    const t = n / fps, s = t >= 22.4 || sub === 1 ? 1 : (t > 3 && t < 6) || (t > 9 && t < 12.5) ? sub * 2 : sub;
+    const t = n / fps, s = t >= 22.4 || sub === 1 ? 1 : TB.some((c) => t >= c && t < c + 0.55) ? 16 : (t > 3 && t < 6) || (t > 9 && t < 12.5) ? sub * 2 : sub;
     if (s === 1) x.drawImage(await source(t) as any, 0, 0, W, H);
-    else { acc.fill(0); for (let j = 0; j < s; j++) { const tj = t + (j / s) * 0.4 / fps; if (j && (tj >= T0) !== (t >= T0)) { tx.drawImage(await source(t) as any, 0, 0); } else tx.drawImage(await source(tj) as any, 0, 0); const d = tx.getImageData(0, 0, W, H).data; for (let i = 0, k = 0; i < d.length; i += 4) { acc[k++] += LN[d[i]]; acc[k++] += LN[d[i + 1]]; acc[k++] += LN[d[i + 2]]; } }
+    else { acc.fill(0); for (let j = 0; j < s; j++) { const tj = t + (j / s) * 0.4 / fps; if (j && (tj >= T0) !== (t >= T0)) { tx.drawImage(await source(t) as any, 0, 0); } else tx.drawImage(await source(tj, t) as any, 0, 0); const d = tx.getImageData(0, 0, W, H).data; for (let i = 0, k = 0; i < d.length; i += 4) { acc[k++] += LN[d[i]]; acc[k++] += LN[d[i + 1]]; acc[k++] += LN[d[i + 2]]; } }
       const o = x.createImageData(W, H), d = o.data, m = (4096 / s) * (1 + 0.55 * (1 - ss(3.4, 4.6, t))); for (let i = 0, k = 0; i < d.length; i += 4) { d[i] = inv[Math.min(4096, (acc[k++] * m + 0.5) | 0)]; d[i + 1] = inv[Math.min(4096, (acc[k++] * m + 0.5) | 0)]; d[i + 2] = inv[Math.min(4096, (acc[k++] * m + 0.5) | 0)]; d[i + 3] = 255; } x.putImageData(o, 0, 0); }
     // transitions : éclat doré (arrivée dans la cour, puis téléphone, puis portes)
     const eclat = (c: number, av: number, ap: number, k: number) => { const e = t < c ? ss(c - av, c, t) : 1 - ss(c, c + ap, t); if (e <= 0) return; const g = x.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H * 0.46, H * 0.75); g.addColorStop(0, `rgba(255,244,214,${e * k})`); g.addColorStop(0.55, `rgba(255,206,128,${e * k * 0.92})`); g.addColorStop(1, `rgba(214,140,60,${e * k * 0.8})`); x.fillStyle = g; x.fillRect(0, 0, W, H); };

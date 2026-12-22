@@ -686,7 +686,10 @@
       "search": "Rechercher un lieu",
       "placeholder": "Salle, quartier, rue, ville…",
       "searching": "Recherche…",
-      "tip": "Touchez la carte ou déplacez le repère pour être précis.",
+      "tip": "Écrivez le nom de la salle, ou touchez la carte.",
+      "adjust": "Pas exactement là ? Déplacez le repère avec le doigt.",
+      "intro": "Le nom, l'adresse et l'itinéraire se remplissent tout seuls.",
+      "saved": "✓ Lieu enregistré : vos invités auront l'itinéraire.",
       "error": "La recherche ne répond pas. Touchez la carte pour placer le repère.",
       "noPosition": "Position indisponible. Autorisez-la ou touchez la carte.",
       "none": "Aucun résultat. Cherchez le quartier, puis touchez la carte.",
@@ -694,8 +697,8 @@
       "google": "Voir dans Google Maps",
       "mine": "Ma position",
       "name": "Nom sur l'invitation",
-      "choose": "Choisissez un point sur la carte",
-      "confirm": "C'est ici"
+      "choose": "Choisissez d'abord un lieu",
+      "confirm": "Valider ce lieu"
     },
     "addMoment": "Ajouter un moment (henné, fête des femmes…)",
     "removeMoment": "Retirer ce moment",

@@ -33,6 +33,21 @@ const Epingle = () => (
   </svg>
 );
 
+const Viseur = () => (
+  <svg
+    viewBox="0 0 24 24"
+    className="size-5 shrink-0"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="6" />
+    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+  </svg>
+);
+
 /** Bouton « Chercher sur la carte » : ouvre la recherche, puis remplit nom, adresse et lien. */
 export function PlacePicker({
   value,
@@ -43,6 +58,7 @@ export function PlacePicker({
 }) {
   const t = useTranslations("order.place");
   const [ouvert, setOuvert] = useState(false);
+  const choisi = pointDuLien(value.mapsUrl);
   return (
     <div className="space-y-2">
       <button
@@ -51,8 +67,14 @@ export function PlacePicker({
         onClick={() => setOuvert(true)}
       >
         <Epingle />
-        {pointDuLien(value.mapsUrl) ? t("change") : t("open")}
+        {choisi ? t("change") : t("open")}
       </button>
+      <p
+        role="status"
+        className={`text-sm ${choisi ? "font-bold text-whatsapp" : "text-ink-soft"}`}
+      >
+        {choisi ? t("saved") : t("intro")}
+      </p>
       {ouvert && (
         <Fenetre
           value={value}
@@ -84,6 +106,7 @@ function Fenetre({
   const repere = useRef<Marker | null>(null);
   const attente = useRef<AbortController | null>(null);
   const [depart] = useState(() => pointDuLien(value.mapsUrl));
+  const dernier = useRef<Point | null>(depart);
   const [texte, setTexte] = useState(depart ? "" : value.venueName);
   const [liste, setListe] = useState<Lieu[] | null>(null);
   const [etat, setEtat] = useState<"" | "cherche" | "erreur" | "position">("");
@@ -96,10 +119,13 @@ function Fenetre({
 
   /** Pose le repère ; sans nom connu, on demande l'adresse du point touché. */
   const poser = useCallback((p: Point, connu?: Lieu, zoom?: number) => {
+    // Connexion lente : le choix compte même si la carte n'est pas encore chargée.
+    dernier.current = p;
     const m = carte.current;
-    if (!m || !repere.current) return;
-    repere.current.setLatLng(p).addTo(m);
-    if (zoom) m.setView(p, zoom);
+    if (m) {
+      repere.current?.setLatLng(p).addTo(m);
+      if (zoom) m.setView(p, zoom);
+    }
     setListe(null);
     setEtat("");
     attente.current?.abort();
@@ -122,7 +148,7 @@ function Fenetre({
     let fini = false;
     void import("leaflet").then(({ default: L }) => {
       if (fini || !zone.current) return;
-      const p = depart;
+      const p = dernier.current;
       const m = L.map(zone.current, { zoomControl: false, attributionControl: true }).setView(
         p ?? ALGER,
         p ? 16 : 11,
@@ -143,7 +169,8 @@ function Fenetre({
       carte.current = m;
       repere.current = r;
       if (p) r.addTo(m);
-      m.on("click", (e) => poser(e.latlng));
+      // De loin, un doigt couvre tout un quartier : on s'approche pour pouvoir corriger.
+      m.on("click", (e) => poser(e.latlng, undefined, m.getZoom() < 15 ? 16 : undefined));
       r.on("dragend", () => poser(r.getLatLng()));
     });
     return () => {
@@ -153,7 +180,7 @@ function Fenetre({
       carte.current = null;
       document.documentElement.style.overflow = avant;
     };
-  }, [poser, depart]);
+  }, [poser]);
 
   // Recherche pendant la frappe, un appel à la fois.
   useEffect(() => {
@@ -190,7 +217,7 @@ function Fenetre({
       ref={dialogue}
       aria-labelledby={titre}
       onClose={fermer}
-      className="bg-canvas m-0 h-dvh max-h-none w-full max-w-none text-ink backdrop:bg-ink/60 sm:m-auto sm:h-[min(46rem,92dvh)] sm:max-w-2xl sm:rounded-card"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-[#0b1230] text-ink backdrop:bg-ink/60 sm:m-auto sm:h-[min(46rem,92dvh)] sm:max-w-2xl sm:rounded-card"
     >
       <div className="flex h-full flex-col">
         <div className="relative z-20 space-y-3 p-4">
@@ -229,7 +256,7 @@ function Fenetre({
                   <li key={`${l.lat},${l.lng},${l.nom}`} className="border-b border-wall">
                     <button
                       type="button"
-                      className="hover:bg-canvas flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start"
+                      className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-white/10"
                       onClick={() => poser(l, l, 17)}
                     >
                       <span className="text-sea">
@@ -267,7 +294,9 @@ function Fenetre({
                 ? t("error")
                 : etat === "position"
                   ? t("noPosition")
-                  : t("tip")}
+                  : lieu
+                    ? t("adjust")
+                    : t("tip")}
           </p>
         </div>
         <div className="relative isolate z-0 min-h-0 flex-1">
@@ -277,7 +306,7 @@ function Fenetre({
             onClick={maPosition}
             className="absolute start-3 bottom-8 z-[1000] flex min-h-12 items-center gap-2 rounded-full border border-wall bg-[#0b1230] px-4 font-bold text-sea shadow-lg"
           >
-            <Epingle />
+            <Viseur />
             {t("mine")}
           </button>
         </div>
