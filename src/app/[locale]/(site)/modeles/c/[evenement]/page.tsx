@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TryNames } from "@/components/site/TryNames";
+import { WeddingJourney } from "@/components/site/WeddingJourney";
 import { CatalogGrid } from "@/components/site/CatalogGrid";
 import { EVENT_TYPES } from "@/db/schema";
 import { getCatalog } from "@/lib/catalog";
@@ -31,18 +33,26 @@ export default async function CategoryPage({
   const t = await getTranslations("catalog");
   const ev = await getTranslations("events");
   const items = await getCatalog();
+  const wedding = evenement === "mariage";
   return (
-    <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="285">
-      <h1 className="text-[36px] text-cedar md:text-[56px]">
-        {t("categoryTitle", { event: ev(evenement) })}
-      </h1>
-      <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
-      <CatalogGrid
-        items={items}
-        locale={locale as "fr" | "ar"}
-        event={evenement}
-        style={typeof sp.style === "string" ? sp.style : undefined}
-      />
+    <main className="aurora-page" data-hue="285">
+      {wedding && <WeddingJourney locale={locale as "fr" | "ar"} />}
+      <div
+        id={`modeles-${evenement}`}
+        className={`mx-auto max-w-site scroll-mt-20 px-4 ${wedding ? "py-16" : "py-10"}`}
+      >
+        <h1 className="text-[36px] text-cedar md:text-[56px]">
+          {t("categoryTitle", { event: ev(evenement) })}
+        </h1>
+        <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
+        <CatalogGrid
+          items={items}
+          locale={locale as "fr" | "ar"}
+          event={evenement}
+          style={typeof sp.style === "string" ? sp.style : undefined}
+        />
+      </div>
+      {wedding && <TryNames />}
     </main>
   );
 }

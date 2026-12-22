@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Seulement src : un fichier au nom bizarre à la racine du projet ne doit pas casser la compilation. */
+@import "tailwindcss" source("../");
 @import "../styles/tokens.css";
 @import "../styles/ux.css";
 

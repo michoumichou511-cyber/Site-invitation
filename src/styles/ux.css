@@ -12,6 +12,12 @@
   border-top: 1px solid var(--hairline);
   background: var(--paper);
 }
+/* Ces styles passent avant les classes Tailwind : md:hidden ne suffit pas à la cacher sur ordinateur. */
+@media (min-width: 768px), print {
+  .bnav {
+    display: none;
+  }
+}
 .bnav-item {
   display: flex;
   min-height: 56px;
@@ -264,4 +270,9 @@
 .foot-defer {
   content-visibility: auto;
   contain-intrinsic-size: auto 520px;
+}
+
+/* Entrées animées plein écran : elles commencent sous l'en-tête collant (64 px + trait), sans décaler la suite. */
+.sous-entete {
+  margin-top: calc(-65px - env(safe-area-inset-top, 0px));
 }

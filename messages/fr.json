@@ -52,17 +52,39 @@
       "un anniversaire",
       "une réussite"
     ],
-    "voyHint": "Faites défiler pour entrer",
-    "voyDoor": "Une invitation, c'est une porte qui s'ouvre.",
-    "voyPromise": "Dès 2 500 DA · livrée en 24 h · aperçu gratuit",
-    "voyModels": "Choisissez le décor de votre fête",
-    "voyFeatures": "Musique, itinéraire, confirmation de présence : tout tient dans un seul lien",
-    "voyPreview": "Aperçu gratuit avant de payer",
-    "voyYourTurn": "À vous de jouer",
-    "voyYourTurnLead": "Créez votre invitation en quelques minutes, nous la livrons en 24 h.",
-    "voySkip": "Passer l'intro",
-    "voyLoading": "Chargement du décor…",
-    "voyStep": "Étape {n} sur {total}",
+    "casTitle": "Chez nous, on invite quelqu'un par son nom.",
+    "casCity": "Toute une ville se prépare.",
+    "casFly": "Votre invitation passe, les maisons s'allument.",
+    "casDoor": "Elle arrive à la bonne porte.",
+    "casLabel": "Écrivez un prénom",
+    "casPlaceholder": "Amina, أمينة…",
+    "casSee": "Voir",
+    "casSample": "Amina",
+    "casAgain": "Autre prénom",
+    "casSkip": "Passer l'intro",
+    "casLoading": "La ville arrive…",
+    "casStyle": "Choisir le style de la région",
+    "casStyles": {
+      "alger": "Alger",
+      "tlemcen": "Tlemcen",
+      "constantine": "Constantine",
+      "kabylie": "Kabylie"
+    },
+    "casAlt": "Une enveloppe à votre nom survole la Casbah d'Alger, dont les maisons s'allument, puis s'ouvre dans une cour en fête",
+    "casCredit": "Plan de la Casbah : © contributeurs <osm>OpenStreetMap</osm>. Relief : Terrain Tiles (Mapzen). Monuments d'après photos, autres façades imaginées.",
+    "casCard": {
+      "pour": "Pour",
+      "ligne1": "Votre présence",
+      "ligne2": "fera notre joie",
+      "maries": "Yasmine & Amine",
+      "exemple": "Exemple d'invitation",
+      "lieux": {
+        "alger": "Alger",
+        "tlemcen": "Tlemcen",
+        "constantine": "Constantine",
+        "kabylie": "Tizi Ouzou"
+      }
+    },
     "wallEyebrow": "Nos invitations en mouvement",
     "wallTitle": "Elles s'ouvrent, elles défilent, elles font « waouh »",
     "wallLead": "Chaque modèle joue sa vraie démo : ouverture, programme, confirmation de présence. Touchez une invitation pour la voir en grand.",
@@ -1138,5 +1160,22 @@
     "p4": "Un humain répond",
     "p4p": "Une question ? Écrivez-nous sur WhatsApp : nous répondons en général dans la journée.",
     "cta": "Créer mon invitation"
+  },
+  "wedding": {
+    "kicker": "Invitations de mariage",
+    "title": "Votre mariage",
+    "door": "commence par une porte qui s'ouvre",
+    "enter": "Vos invités entrent dans votre fête avant le jour J.",
+    "promise": "Dès 2 500 DA · livrée en 24 h · aperçu gratuit",
+    "models": "Choisissez le décor de votre mariage",
+    "features": "Musique, itinéraire, confirmation de présence : tout tient dans un seul lien",
+    "preview": "Aperçu gratuit avant de payer",
+    "yourTurn": "À vous de jouer",
+    "steps": "Choisissez un modèle, écrivez vos prénoms et la date, puis envoyez le lien sur WhatsApp.",
+    "cta": "Créer mon invitation",
+    "hint": "Faites défiler pour entrer",
+    "skip": "Passer l'intro",
+    "loading": "Chargement du décor…",
+    "step": "Étape {n} sur {total}"
   }
 }

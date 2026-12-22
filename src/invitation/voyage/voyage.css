@@ -335,3 +335,32 @@
     inset-block: 70px 80px;
   }
 }
+/* Page Mariage : petite ligne lisible ; sur ordinateur, photo au centre et bords fondus dans un décor flou. */
+.vy-home .vy-kicker {
+  font-family: var(--font-body-family), sans-serif;
+  letter-spacing: 0.08em;
+}
+.vy-home[dir="rtl"] .vy-kicker {
+  letter-spacing: 0;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .vy-home .vy-stage {
+    max-width: none;
+  }
+  .vy-home .vy-stage::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    background: url("/voyage/02.webp") center 40% / cover;
+    filter: blur(28px) brightness(0.42);
+  }
+  .vy-home .vy-canvas {
+    inset-inline: calc(50% - 46svh);
+    width: 92svh;
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .vy-home .vy-text {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+}

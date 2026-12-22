@@ -1,0 +1,274 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { onFirstInteraction } from "@/lib/idle";
+import type { TextesCarte } from "./lettre";
+import { STYLES_CARTE, type DeCasbah, type StyleCarte, type VersCasbah } from "./messages";
+
+export type CasbahTextes = {
+  titre: string;
+  phrases: [string, string, string];
+  label: string;
+  placeholder: string;
+  voir: string;
+  exemple: string;
+  encore: string;
+  passer: string;
+  chargement: string;
+  alt: string;
+  style: string;
+  styles: Record<StyleCarte, string>;
+  creer: string;
+  creerHref: string;
+  carte: { fr: TextesCarte; ar: TextesCarte };
+};
+
+/** Moment où chaque phrase est visible (part du défilement). */
+const PHRASES = [
+  [0.13, 0.31],
+  [0.4, 0.55],
+  [0.6, 0.76],
+];
+const ss = (a: number, b: number, x: number) => {
+  const q = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return q * q * (3 - 2 * q);
+};
+
+/**
+ * Entrée du site : on écrit un prénom sur une enveloppe, puis on fait défiler. La ville 3D vit dans un fil
+ * séparé (casbah.worker.ts) ; ici, seulement le défilement, les textes et les boutons. Sans WebGL, avec
+ * « moins de mouvement » ou en économie de données : une image fixe, le titre et le bouton (casbah.css).
+ */
+export function CasbahJourney({
+  t,
+  posters,
+}: {
+  t: CasbahTextes;
+  /** Première image (portrait, paysage) et image fixe de nuit pour les appareils modestes. */
+  posters: { p: string; l: string; nuitP: string; nuitL: string };
+}) {
+  const racine = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  const envoyer = useRef<((m: VersCasbah) => void) | null>(null);
+  const choix = useRef<StyleCarte>("alger");
+  const [style, setStyle] = useState<StyleCarte>("alger");
+
+  useEffect(() => {
+    const box = racine.current!;
+    const vue = scene.current!;
+    const memoire = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+    const reseau = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      reseau?.saveData ||
+      memoire < 3 ||
+      typeof Worker === "undefined" ||
+      !("transferControlToOffscreen" in HTMLCanvasElement.prototype)
+    ) {
+      box.dataset.etat = "fixe";
+      return;
+    }
+    const phrases = [...vue.querySelectorAll<HTMLElement>("[data-phrase]")];
+    const pose = (x: number) => {
+      vue.style.setProperty("--x", x.toFixed(4));
+      vue.style.setProperty("--titre", (1 - ss(0.03, 0.06, x)).toFixed(3));
+      vue.style.setProperty("--eclat", (ss(0.82, 0.862, x) * (1 - ss(0.868, 0.91, x))).toFixed(3));
+      phrases.forEach((n, i) => {
+        const [a, b] = PHRASES[i];
+        n.style.opacity = (ss(a, a + 0.03, x) * (1 - ss(b - 0.03, b, x))).toFixed(3);
+        n.style.transform = `translateY(${((1 - ss(a, a + 0.04, x)) * 14).toFixed(1)}px)`;
+      });
+      const etape = x < 0.045 ? "debut" : x > 0.965 ? "fin" : "vol";
+      if (vue.dataset.etape !== etape) vue.dataset.etape = etape;
+    };
+    const position = () => {
+      const r = box.getBoundingClientRect();
+      const total = r.height - vue.clientHeight;
+      return total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+    };
+
+    let fil: Worker | null = null;
+    let direct = false;
+    let visible = true;
+    const post = (m: VersCasbah, z: Transferable[] = []) => fil?.postMessage(m, z);
+    const suivre = () => {
+      const cible = position();
+      if (!direct) pose(cible);
+      post({ cible, visible: visible && !document.hidden });
+    };
+    const mesurer = () =>
+      post({ w: vue.clientWidth, h: vue.clientHeight, dpr: devicePixelRatio || 1 });
+    /** L'appareil ne suit pas : image fixe si on est encore en haut, sinon les textes continuent sur l'image. */
+    const abandonner = () => {
+      direct = false;
+      fil?.terminate();
+      fil = null;
+      envoyer.current = null;
+      vue.querySelector("canvas")?.remove();
+      box.dataset.etat = position() < 0.02 ? "fixe" : "repli";
+      suivre();
+    };
+    const lancer = () => {
+      const cv = document.createElement("canvas");
+      cv.className = "cb-canvas";
+      cv.setAttribute("aria-hidden", "true");
+      vue.insertBefore(cv, vue.firstChild);
+      fil = new Worker(new URL("./casbah.worker.ts", import.meta.url), { type: "module" });
+      fil.onerror = abandonner;
+      fil.onmessage = ({ data }: MessageEvent<DeCasbah>) => {
+        if (data === "perdu") return abandonner();
+        if (data === "pret") {
+          direct = true;
+          box.dataset.etat = "direct";
+          return;
+        }
+        pose(data.x);
+      };
+      const canvas = cv.transferControlToOffscreen();
+      mesurer();
+      post(
+        {
+          canvas,
+          telephone: vue.clientWidth < 768,
+          paysage: vue.clientWidth > vue.clientHeight,
+          textes: t.carte,
+          nom: champ.current?.value.trim() || t.exemple,
+          style: choix.current,
+        },
+        [canvas],
+      );
+      suivre();
+      envoyer.current = post;
+    };
+    const annuler = onFirstInteraction(lancer);
+
+    const yeux = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      suivre();
+    });
+    yeux.observe(box);
+    const cadre = new ResizeObserver(() => {
+      mesurer();
+      suivre();
+    });
+    cadre.observe(vue);
+    addEventListener("scroll", suivre, { passive: true });
+    document.addEventListener("visibilitychange", suivre);
+    suivre();
+    return () => {
+      annuler();
+      yeux.disconnect();
+      cadre.disconnect();
+      removeEventListener("scroll", suivre);
+      document.removeEventListener("visibilitychange", suivre);
+      fil?.terminate();
+      envoyer.current = null;
+      vue.querySelector("canvas")?.remove();
+      delete box.dataset.etat;
+    };
+  }, [t]);
+
+  const ecrire = (s: StyleCarte = choix.current) =>
+    envoyer.current?.({ nom: champ.current?.value.trim() || t.exemple, style: s });
+  const aller = (ecrans: number, doux: boolean) => {
+    const haut = racine.current!.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: haut + innerHeight * ecrans, behavior: doux ? "smooth" : "auto" });
+  };
+
+  return (
+    <div
+      ref={racine}
+      className="cb-piste"
+      style={
+        {
+          "--nuit-p": `url(${posters.nuitP})`,
+          "--nuit-l": `url(${posters.nuitL})`,
+        } as CSSProperties
+      }
+    >
+      <div ref={scene} className="cb-vue" data-etape="debut">
+        <picture>
+          <source media="(orientation: landscape)" srcSet={posters.l} />
+          <img className="cb-poster" src={posters.p} alt={t.alt} fetchPriority="high" />
+        </picture>
+        <div className="cb-ombre" />
+        <p className="cb-texte cb-titre">{t.titre}</p>
+        {t.phrases.map((p) => (
+          <p key={p} data-phrase="" className="cb-texte cb-phrase">
+            {p}
+          </p>
+        ))}
+        <a className="cb-passer" href="#apres-intro">
+          {t.passer}
+        </a>
+        <form
+          className="cb-saisie"
+          onSubmit={(e) => {
+            e.preventDefault();
+            champ.current?.blur();
+            aller(1.1, true);
+          }}
+        >
+          <label htmlFor="cb-nom">{t.label}</label>
+          <div className="cb-ligne">
+            <input
+              ref={champ}
+              id="cb-nom"
+              maxLength={22}
+              autoComplete="off"
+              dir="auto"
+              enterKeyHint="done"
+              placeholder={t.placeholder}
+              onInput={() => ecrire()}
+            />
+            <button className="cb-or">{t.voir}</button>
+          </div>
+        </form>
+        <div className="cb-eclat" />
+        <div className="cb-fin">
+          <div className="cb-styles" role="group" aria-label={t.style}>
+            {STYLES_CARTE.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={style === s}
+                onClick={() => {
+                  choix.current = s;
+                  setStyle(s);
+                  ecrire(s);
+                }}
+              >
+                {t.styles[s]}
+              </button>
+            ))}
+          </div>
+          <div className="cb-actions">
+            <a className="cb-or" href={t.creerHref}>
+              {t.creer}
+            </a>
+            <button
+              type="button"
+              className="cb-encore"
+              onClick={() => {
+                aller(0, false);
+                envoyer.current?.({ cible: 0, visible: true, saut: true });
+                // Le champ redevient visible une fois la page revenue en haut.
+                setTimeout(() => champ.current?.focus({ preventScroll: true }), 350);
+              }}
+            >
+              {t.encore}
+            </button>
+          </div>
+        </div>
+        <a className="cb-or cb-fixe" href={t.creerHref}>
+          {t.creer}
+        </a>
+        <p className="cb-attente" aria-hidden="true">
+          {t.chargement}
+        </p>
+        <div className="cb-barre" />
+      </div>
+    </div>
+  );
+}

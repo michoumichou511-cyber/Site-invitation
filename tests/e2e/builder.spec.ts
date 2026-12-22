@@ -7,7 +7,7 @@ for (const locale of ["fr", "ar"] as const) {
   test(`regarde-la naître : six étapes, sans débordement (${locale})`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(`/${locale}`);
+    await page.goto(`/${locale}/comment-ca-marche`);
     const sec = page.locator("#creation");
     await expect
       .poll(
@@ -48,7 +48,7 @@ test("« moins de mouvement » : la liste des six étapes reste, pas de scène",
     viewport: { width: 375, height: 812 },
   });
   const page = await ctx.newPage();
-  await page.goto("/fr");
+  await page.goto("/fr/comment-ca-marche");
   for (let i = 0; i < 6; i++) {
     await page.mouse.wheel(0, 20);
     await page.waitForTimeout(400);

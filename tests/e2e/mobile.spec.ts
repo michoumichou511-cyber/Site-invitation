@@ -14,6 +14,8 @@ for (const [w, h] of [
     });
     const page = await ctx.newPage();
     await page.goto("/fr");
+    // Le téléphone 3D est après la ville : il ne se charge qu'à son approche.
+    await page.locator("section[data-hue='212'] h1").scrollIntoViewIfNeeded();
     await page.waitForTimeout(2500);
     // Même animation que sur ordinateur : la 3D en direct, ou la séquence si l'appareil ne suit pas.
     await expect(

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FaqList } from "@/components/home/Sections";
+import { BuildStory } from "@/components/site/BuildStory";
 import { PageHero } from "@/components/site/PageHero";
 import { Link } from "@/i18n/navigation";
 
@@ -111,6 +112,8 @@ export default async function HowPage({ params }: PageProps<"/[locale]/comment-c
           ))}
         </ol>
       </section>
+
+      <BuildStory />
 
       <section className="mx-auto max-w-3xl px-4 pb-16">
         <h2 className="h-section">{t("faqTitle")}</h2>

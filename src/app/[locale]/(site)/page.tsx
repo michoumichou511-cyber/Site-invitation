@@ -1,29 +1,16 @@
 import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { HeroCopy } from "@/components/hero/HeroStage";
-import { InvitationWall } from "@/components/home/InvitationWall";
-import { SiteVoyage } from "@/components/home/SiteVoyage";
-import { Ornament } from "@/components/home/Ornament";
-import { GemBand } from "@/components/home/GemBand";
-import { NameCard } from "@/components/home/NameCard";
-import { InviteBuilder } from "@/components/home/InviteBuilder";
+import { SiteCasbah } from "@/components/home/SiteCasbah";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
 import { OrbitShowcase } from "@/components/home/OrbitShowcase";
-import {
-  BuildSteps,
-  Compare,
-  FaqList,
-  FinalCta,
-  Packs,
-  ReviewsList,
-} from "@/components/home/Sections";
+import { FaqList, FinalCta, Packs } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
 import { Link } from "@/i18n/navigation";
 import { EVENT_TYPES } from "@/db/schema";
-import { getCatalog, getPublishedReviews } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { demoMedia } from "@/lib/demoMedia";
-import { SITE, waLink } from "@/config/site";
 
 /** Modèles du tour du téléphone 3D, dans l'ordre des écrans (mariage, anniversaire, naissance). */
 const TOUR = ["karakou", "ciel", "baie-alger"];
@@ -47,12 +34,13 @@ export const metadata = {
   alternates: { canonical: "./", languages: { fr: "/fr", ar: "/ar", "x-default": "/fr" } },
 };
 
+/** Six blocs, un par question : la ville, le téléphone, les fêtes, les étapes, les prix, les réponses. */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = (await params) as { locale: "fr" | "ar" };
   setRequestLocale(locale);
   const t = await getTranslations("home");
   const c = await getTranslations("common");
-  const [catalog, reviews] = await Promise.all([getCatalog(), getPublishedReviews(3)]);
+  const catalog = await getCatalog();
   const occ = await getTranslations("occ");
   const ev = await getTranslations("events");
   // Chaque fête montre d'abord des modèles qu'aucune autre fête n'a encore montrés.
@@ -98,7 +86,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main className="home aurora-page">
-      <SiteVoyage locale={locale} />
+      <SiteCasbah locale={locale} />
       <PhoneShowcase
         label={t("showLabel")}
         rtl={locale === "ar"}
@@ -121,64 +109,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ),
         ]}
       />
-      <NameCard
-        waHref={waLink(SITE.whatsapp)}
-        labels={{
-          title: t("tryTitle"),
-          lead: t("tryLead"),
-          first: t("tryFirst"),
-          second: t("trySecond"),
-          sample1: t("trySample1"),
-          sample2: t("trySample2"),
-          kicker: t("tryKicker"),
-          order: t("tryOrder"),
-          wa: t("tryWa"),
-          waMessage: t.raw("tryWaMessage") as string,
-        }}
-      />
-      <InvitationWall items={catalog} locale={locale} />
       <OccasionsRail
         items={rail}
         title={t("railTitle")}
         lead={t("railLead")}
         arrow={locale === "ar" ? "←" : "→"}
       />
-      <GemBand title={t("gemTitle")} lead={t("gemLead")} />
-      <InviteBuilder
-        title={t("buildTitle")}
-        hint={t("buildHint")}
-        steps={[1, 2, 3, 4, 5, 6].map((n) => ({
-          title: t(`buildStep${n}`),
-          text: t(`buildStep${n}p`),
-        }))}
-        labels={[1, 2, 3, 4, 5, 6].map((n) => t(`buildLab${n}`))}
-        card={{
-          kicker: t("buildCardKicker"),
-          names: t("buildCardNames"),
-          date: t("buildCardDate"),
-          place: t("buildCardPlace"),
-        }}
-        example={t("buildExample")}
-      >
-        <BuildSteps />
-      </InviteBuilder>
       <OrbitShowcase
         title={t("howTitle")}
         rtl={locale === "ar"}
         steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
         cards={ORBIT.map((slug) => demoMedia(slug, locale)?.cardHd ?? "").filter(Boolean)}
       />
-      <Compare />
       <Packs />
-      <section data-hue="40" className="band-paper">
-        <div className="mx-auto max-w-site px-4 py-20 md:py-28">
-          <div className="flex flex-col items-center text-center">
-            <Ornament className="text-brass-ink" />
-            <SplitTitle className="h-section mt-5 max-w-[18ch]">{t("reviewsTitle")}</SplitTitle>
-          </div>
-          <ReviewsList reviews={reviews} />
-        </div>
-      </section>
       <section data-hue="212" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SplitTitle className="h-section max-w-[14ch]">{t("faqTitle")}</SplitTitle>
