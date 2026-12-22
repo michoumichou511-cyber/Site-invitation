@@ -67,6 +67,8 @@ vec3 view(sampler2D im,sampler2D dp,vec2 f,float s,float k,vec2 cover,out float 
   float sc=s*(1.+k*(d-.5));
   vec2 q=f+(base-f)/sc+tilt*(d-.5);
   edge=smoothstep(0.,.05,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));
+  // image presque plein cadre : plus de bord à fondre
+  edge=mix(edge,1.,smoothstep(.93,1.,s));
   q=clamp(q,0.,1.);
   // Netteté : renforce les détails d'un pixel d'écran, sans dépasser les voisins (pas de liseré blanc).
   vec2 e=px*cover/sc;
@@ -216,12 +218,17 @@ export function VoyageJourney({
           ]);
           if (dead) return;
           const bigTex = def && big ? upload(big, true) : null;
-          const room = def && bigTex ? makeRoom(gl, def, bigTex) : null;
+          // La première photo s'affiche tout de suite ; sa version 3D, identique au repos, la remplace ensuite.
+          const piece =
+            def && bigTex ? makeRoom(gl, def, bigTex, i === 1 ? tex[0].img : undefined) : null;
+          const room = i > 0 ? await piece : null;
+          if (dead) return;
           tex[i] = {
             img: bigTex ?? upload(img as HTMLImageElement),
             dep: upload(dep),
             room: room ?? undefined,
           };
+          if (i === 0) void piece?.then((r) => (tex[0].room = r ?? undefined));
           ready = i + 1;
           setBar();
           if (i === 0) start();
@@ -365,9 +372,12 @@ export function VoyageJourney({
       const haveB = !!tex[i + 1];
       const aEnd = A_END[i];
       const e = smooth(0.08, 1, k);
-      const sA = 1 + (aEnd - 1) * e;
+      // La porte (scènes 1 et 2) est un seul mouvement : elle s'ouvre, puis la caméra entre.
+      const porte = i < 2 ? tex[1]?.room : undefined;
+      const sA = !porte ? 1 + (aEnd - 1) * e : i === 0 ? 1 + 0.15 * e : 1.15 * (aEnd / 1.15) ** e;
+      const avance = !porte ? e : i === 0 ? 0.3 * e : 0.3 + 0.7 * e;
       const sB = sA / aEnd;
-      const fondu = haveB ? smooth(0.58, 0.92, k) : 0;
+      const fondu = haveB && !(porte && i === 0) ? smooth(0.58, 0.92, k) : 0;
       if (!demande && ready >= N && t > 0.4) {
         demande = true;
         ecrin = lancerEcrin(cv, () => {
@@ -409,18 +419,33 @@ export function VoyageJourney({
         const A = tex[i];
         const B = tex[Math.min(N - 1, i + 1)] ?? A;
         if (A) {
-          const fa = SCENES[i].focus,
+          const fa = SCENES[porte ? 1 : i].focus,
             fb = SCENES[Math.min(N - 1, i + 1)].focus;
           // Scène 3D : la caméra avance vraiment (parallaxe) et agrandit autour du point de fuite ;
           // l'image obtenue passe ensuite telle quelle dans le mélange (sans grossissement ni relief en plus).
           const aspect = cv.width / cv.height;
           const sway: [number, number] = [tilt0 * 0.01, -tilt1 * 0.006];
-          const roomA = A.room;
+          const roomA = porte ?? A.room;
           const roomB = B !== A ? B.room : undefined;
           if (roomA)
-            drawRoom(0, roomA, { aspect, zoom: sA, focus: [fa[0], 1 - fa[1]], dolly: e, sway });
+            drawRoom(0, roomA, {
+              aspect,
+              zoom: sA,
+              focus: [fa[0], 1 - fa[1]],
+              dolly: avance,
+              sway,
+              t: sec,
+              ouvre: i === 0 ? smooth(0.1, 0.94, k) : 1,
+            });
           if (roomB && mixB > 0)
-            drawRoom(1, roomB, { aspect, zoom: 1, focus: [fb[0], 1 - fb[1]], dolly: 0, sway });
+            drawRoom(1, roomB, {
+              aspect,
+              zoom: 1,
+              focus: [fb[0], 1 - fb[1]],
+              dolly: 0,
+              sway,
+              t: sec,
+            });
           bind(0, roomA ? fbos[0].t : A.img);
           bind(1, roomA ? flat : A.dep);
           bind(2, roomB && mixB > 0 ? fbos[1].t : B.img);

@@ -5,6 +5,19 @@
  * Unités : la hauteur de la pièce vaut 1. L'appareil regarde vers -Z ; Y vers le haut.
  */
 
+import { creerPorte } from "./room-porte";
+import {
+  animer,
+  GLSL_VIE,
+  programme,
+  semer,
+  VIE_PATIO,
+  VIE_PORTE,
+  VIE_SALON,
+  VIE_SEUIL,
+  type Vie,
+} from "./room-vie";
+
 export type Box = {
   x: [number, number];
   y: [number, number];
@@ -23,6 +36,8 @@ export type RoomDef = {
   f: number;
   camH: number;
   boxes: Box[];
+  /** Lanternes, eau, plantes, pétales. */
+  vie: Vie;
   /** Recul maximal de la caméra (avance vers -Z), balancement et hauteur du point visé. */
   dolly: number;
   /** Point visé en fin d'avance (x, y, z). */
@@ -104,7 +119,32 @@ function boxMesh(b: Box, v: number[], idx: number[]) {
     [y0, y1] = b.y,
     [z0, z1] = b.z;
   const base = v.length / 3;
-  v.push(x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+  v.push(
+    x0,
+    y0,
+    z0,
+    x1,
+    y0,
+    z0,
+    x1,
+    y1,
+    z0,
+    x0,
+    y1,
+    z0,
+    x0,
+    y0,
+    z1,
+    x1,
+    y0,
+    z1,
+    x1,
+    y1,
+    z1,
+    x0,
+    y1,
+    z1,
+  );
   const f = [
     [0, 1, 2, 3], // z0
     [5, 4, 7, 6], // z1
@@ -114,7 +154,8 @@ function boxMesh(b: Box, v: number[], idx: number[]) {
     [4, 5, 1, 0], // y0
   ];
   void b.inside;
-  for (const q of f) idx.push(base + q[0], base + q[1], base + q[2], base + q[0], base + q[2], base + q[3]);
+  for (const q of f)
+    idx.push(base + q[0], base + q[1], base + q[2], base + q[0], base + q[2], base + q[3]);
 }
 
 const VERT = `attribute vec3 p;uniform mat4 mvp;varying vec3 w;void main(){w=p;gl_Position=mvp*vec4(p,1.);}`;
@@ -125,7 +166,9 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 w;uniform sampler2D map;uniform mat4 pv;
-void main(){vec4 c=pv*vec4(w,1.);vec2 u=c.xy/c.w*.5+.5;gl_FragColor=vec4(texture2D(map,clamp(u,0.,1.)).rgb,1.);}`;
+${GLSL_VIE}
+void main(){vec4 c=pv*vec4(w,1.);vec2 u=c.xy/c.w*.5+.5;
+gl_FragColor=vec4(photo(map,vec2(u.x*1659.,(1.-u.y)*2212.)),1.);}`;
 
 export type RoomRenderer = {
   /** Dessine la pièce dans la cible courante. `zoom` agrandit autour du point (fx, fy) de l'écran (0..1, y vers le haut). */
@@ -135,22 +178,26 @@ export type RoomRenderer = {
     focus: [number, number];
     dolly: number;
     sway: [number, number];
+    /** Secondes, et ouverture de la porte (0 à 1). */
+    t: number;
+    ouvre?: number;
   }) => void;
   dispose: () => void;
 };
 
-export function makeRoom(gl: WebGLRenderingContext, def: RoomDef, tex: WebGLTexture): RoomRenderer | null {
-  const mk = (t: number, s: string) => {
-    const sh = gl.createShader(t)!;
-    gl.shaderSource(sh, s);
-    gl.compileShader(sh);
-    return sh;
-  };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, mk(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+/** `fermee` : photo de la porte fermée ; la pièce devient alors la porte qui s'ouvre. */
+export async function makeRoom(
+  gl: WebGLRenderingContext,
+  def: RoomDef,
+  tex: WebGLTexture,
+  fermee?: WebGLTexture,
+): Promise<RoomRenderer | null> {
+  const porte = fermee ? await creerPorte(gl, fermee, tex) : null;
+  // la porte a son propre programme : inutile d'en préparer un second
+  const prog = porte ? null : await programme(gl, VERT, FRAG);
+  if (!porte && !prog) return null;
+  const vivre = prog && animer(gl, prog, def.vie);
+  const pluie = await semer(gl, def.vie);
 
   const v: number[] = [];
   const idx: number[] = [];
@@ -161,10 +208,10 @@ export function makeRoom(gl: WebGLRenderingContext, def: RoomDef, tex: WebGLText
   const ib = gl.createBuffer()!;
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, "p");
-  const uMvp = gl.getUniformLocation(prog, "mvp");
-  const uPv = gl.getUniformLocation(prog, "pv");
-  const uMap = gl.getUniformLocation(prog, "map");
+  const loc = prog ? gl.getAttribLocation(prog, "p") : 0;
+  const uMvp = prog && gl.getUniformLocation(prog, "mvp");
+  const uPv = prog && gl.getUniformLocation(prog, "pv");
+  const uMap = prog && gl.getUniformLocation(prog, "map");
 
   // Caméra de la photo (le projecteur)
   const photoP = proj(def.f, def.w, def.h, def.cx, def.cy);
@@ -172,7 +219,7 @@ export function makeRoom(gl: WebGLRenderingContext, def: RoomDef, tex: WebGLText
   const pv = mul(photoP, photoV);
 
   return {
-    draw({ aspect, zoom, focus, dolly, sway }) {
+    draw({ aspect, zoom, focus, dolly, sway, t, ouvre = 0 }) {
       // Même hauteur de champ que la photo ; on garde la hauteur et on ajuste la largeur à l'écran.
       const H = def.h;
       const Wv = H * aspect;
@@ -185,26 +232,33 @@ export function makeRoom(gl: WebGLRenderingContext, def: RoomDef, tex: WebGLText
       const P = proj(f, Wv, H, cx, cy);
       const eye = [sway[0], def.camH + sway[1], -dolly * def.dolly];
       const V = lookAt(eye, [eye[0], eye[1], eye[2] - 1]);
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-      gl.activeTexture(gl.TEXTURE4);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(uMap, 4);
-      gl.uniformMatrix4fv(uMvp, false, mul(P, V));
-      gl.uniformMatrix4fv(uPv, false, pv);
+      const mvp = mul(P, V);
       gl.disable(gl.CULL_FACE);
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      if (porte) porte.dessiner(mvp, eye, t, ouvre);
+      else {
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(uMap, 4);
+        vivre?.(t);
+        gl.uniformMatrix4fv(uMvp, false, mvp);
+        gl.uniformMatrix4fv(uPv, false, pv);
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      }
+      pluie?.dessiner(mvp, t, gl.drawingBufferHeight);
       gl.disable(gl.DEPTH_TEST);
     },
     dispose() {
       gl.deleteBuffer(vb);
       gl.deleteBuffer(ib);
-      gl.deleteProgram(prog);
+      porte?.dispose();
+      pluie?.dispose();
     },
   };
 }
@@ -214,6 +268,7 @@ export function makeRoom(gl: WebGLRenderingContext, def: RoomDef, tex: WebGLText
  * pas au centre de l'image. Façade du fond : sol à y = 1525, toit à y = 520. Focale supposée 1700 px.
  */
 export const PATIO: RoomDef = {
+  vie: VIE_PATIO,
   w: 1659,
   h: 2212,
   cx: 830,
@@ -234,6 +289,7 @@ export const PATIO: RoomDef = {
  * Horizon estimé à y = 1250 px.
  */
 export const SEUIL: RoomDef = {
+  vie: VIE_SEUIL,
   w: 1659,
   h: 2212,
   cx: 830,
@@ -257,6 +313,7 @@ export const SEUIL: RoomDef = {
 /** Salon (photo 06) : mesures prises sur l'image affichée à 1659 × 2212. */
 const HW = 0.6215;
 export const SALON: RoomDef = {
+  vie: VIE_SALON,
   w: 1659,
   h: 2212,
   cx: 830,
@@ -279,6 +336,7 @@ export const SALON: RoomDef = {
  * donc l'horizon (œil à 1,5 m) tombe vers y = 1225.
  */
 export const PORTE: RoomDef = {
+  vie: VIE_PORTE,
   w: 1659,
   h: 2212,
   cx: 830,

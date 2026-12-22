@@ -1,8 +1,18 @@
 import * as THREE from "three";
-import { alea, gravure, greffe, grille, pause, rad, tour, type Atelier } from "./ecrin3d-outils";
+import {
+  alea,
+  cuire,
+  gravure,
+  greffe,
+  grille,
+  pause,
+  rad,
+  tour,
+  type Atelier,
+} from "./ecrin3d-outils";
 
 /** Le plateau gravé, les fleurs, puis le fond flou : table, bougies, roses. */
-export async function construireDecor({ garde, pose, racine, arriere }: Atelier) {
+export async function construireDecor({ garde, pose, racine, arriere, commun }: Atelier) {
   const hz = alea(7);
   const entre = (a: number, b: number) => a + (b - a) * hz();
   // ---------- plateau ----------
@@ -17,6 +27,7 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
         envMapIntensity: 1.15,
         side: THREE.DoubleSide,
       }),
+      commun,
       `vec3 gv=texture2D(grav,vO.xy/${(2 * RT).toFixed(3)}+.5).rgb;
        float pat=fbm(vO*4.);
        diffuseColor.rgb*=mix(.62,1.12,smoothstep(.3,.68,pat));
@@ -25,9 +36,10 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
       `vec2 gn=(gv.rg-.5)*2.;
        normal=normalize(normal+mat3(viewMatrix)*vec3(gn.x,0.,-gn.y)*.75+(vec3(vn(vO*46.),vn(vO*46.+5.),vn(vO*46.+9.))-.5)*.05);`,
       { grav: { value: grav } },
+      true,
     ),
   );
-  pose(
+  const plateau = pose(
     racine,
     tour(
       [
@@ -53,6 +65,11 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
     ),
     laiton,
   );
+  // vu de dessus : l'ombre de contact de la boîte garde ainsi toute sa finesse
+  const uv = plateau.geometry.getAttribute("uv") as THREE.BufferAttribute;
+  const ps = plateau.geometry.getAttribute("position");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) / 2.2 + 0.5, ps.getY(i) / 2.2 + 0.5);
+  cuire(plateau, 5);
 
   await pause();
   // ---------- pétales et feuilles ----------
@@ -151,6 +168,7 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
         clearcoat: 0.12,
         side: THREE.DoubleSide,
       }),
+      commun,
       `diffuseColor.rgb*=.75+.5*fbm(vO*22.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.5,.36),(1.-smoothstep(.0,.004,abs(vO.x)))*.5);`,
     ),
   );
@@ -192,13 +210,14 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
   const bois = garde(
     greffe(
       new THREE.MeshStandardMaterial({ color: 0x4a2412, roughness: 0.5 }),
+      commun,
       `vec3 wp=vec3(vO.x*1.1,vO.y*14.,0.);float ve=fbm(wp+fbm(vec3(vO.xy*1.6,2.))*3.);
        float pl=abs(fract(vO.y*1.5+.2)-.5);
        diffuseColor.rgb*=mix(.35,1.7,ve)*mix(.35,1.,smoothstep(0.,.012,.5-pl));`,
     ),
   );
   pose(arriere, new THREE.PlaneGeometry(30, 30), bois).castShadow = false;
-  pose(
+  const plateau2 = pose(
     arriere,
     tour(
       [
@@ -211,6 +230,8 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
     ),
     laiton,
   );
+  const uv2 = plateau2.geometry.getAttribute("uv") as THREE.BufferAttribute;
+  for (let i = 0; i < uv2.count; i++) uv2.setXY(i, 0.3, 0.3);
   const cire = garde(
     greffe(
       new THREE.MeshStandardMaterial({
@@ -219,6 +240,7 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
         emissive: 0xff8a3a,
         emissiveIntensity: 0.35,
       }),
+      commun,
       `diffuseColor.rgb*=.9+.1*vO.z;`,
     ),
   );
@@ -328,6 +350,7 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
   const rosee = garde(
     greffe(
       fleur(0xffe2bc),
+      commun,
       `diffuseColor.rgb*=mix(vec3(.2,.11,.05),vec3(1.),smoothstep(.03,.27,vO.y));`,
     ),
   );
@@ -346,5 +369,81 @@ export async function construireDecor({ garde, pose, racine, arriere }: Atelier)
     ),
     () => entre(0.6, 1.1),
   );
-  return { flammes, lueurs };
+
+  // Mèche, cire fondue et coulures ; halo doux autour de chaque flamme
+  const halo = garde(
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 v;void main(){v=position.xy*2.;vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.);m.xy+=position.xy*1.3;gl_Position=projectionMatrix*m;}`,
+      fragmentShader: `varying vec2 v;void main(){float r=length(v);gl_FragColor=vec4(vec3(1.,.5,.18)*.34*max(0.,exp(-r*r*7.)-.001),1.);}`,
+    }),
+  );
+  const noir = garde(new THREE.MeshStandardMaterial({ color: 0x1a0d08, roughness: 0.9 }));
+  for (const f of flammes) {
+    const { x, y, z } = f.position;
+    pose(
+      arriere,
+      new THREE.CylinderGeometry(0.004, 0.004, 0.034, 6),
+      noir,
+      [x, y, z - 0.006],
+      [Math.PI / 2, 0, 0],
+    );
+    pose(
+      arriere,
+      new THREE.PlaneGeometry(1, 1),
+      halo,
+      [x, y, z + 0.05],
+      [0, 0, 0],
+      false,
+    ).renderOrder = 4;
+    for (let k = 0; k < 4; k++) {
+      const a = -1.9 + k * 0.62,
+        h = entre(0.05, 0.15);
+      pose(
+        arriere,
+        new THREE.CapsuleGeometry(0.013, h, 4, 8),
+        cire,
+        [x + 0.2 * Math.cos(a), y + 0.2 * Math.sin(a), z - h / 2 - 0.02],
+        [Math.PI / 2, 0, 0],
+      );
+    }
+  }
+
+  // Pétales de jasmin qui tombent en tournoyant
+  const N = 12;
+  const pluie = garde(
+    new THREE.InstancedMesh(
+      garde(petale(0.075, 0.042, 0.007, 0.75, -0.014, 4, 6)),
+      fleur(0xfaf5ea),
+      N,
+    ),
+  );
+  pluie.frustumCulled = false;
+  racine.add(pluie);
+  const graines = Array.from({ length: N }, () => [
+    entre(-1, 1),
+    entre(-0.9, 0.7),
+    hz(),
+    hz() * 6.28,
+    entre(0.6, 1),
+  ]);
+  const o3 = new THREE.Object3D();
+  const tomber = (t: number) => {
+    graines.forEach(([x, y, k0, a, v], i) => {
+      const k = (k0 + t * 0.045 * v) % 1;
+      o3.position.set(
+        x + 0.13 * Math.sin(t * 0.9 * v + a),
+        y + 0.1 * Math.cos(t * 0.7 * v + a),
+        1.75 * (1 - k) + 0.03,
+      );
+      o3.rotation.set(t * 0.9 * v + a, t * 0.6 + a * 2, t * 0.5 * v);
+      o3.scale.setScalar(Math.min(1, k * 9, (1 - k) * 9));
+      o3.updateMatrix();
+      pluie.setMatrixAt(i, o3.matrix);
+    });
+    pluie.instanceMatrix.needsUpdate = true;
+  };
+  return { flammes, lueurs, tomber };
 }

@@ -1,5 +1,14 @@
 import * as THREE from "three";
-import { balayage, greffe, grille, pause, rad, type Atelier, type P2 } from "./ecrin3d-outils";
+import {
+  balayage,
+  cuire,
+  greffe,
+  grille,
+  pause,
+  rad,
+  type Atelier,
+  type P2,
+} from "./ecrin3d-outils";
 
 const W = 0.72,
   D = 0.62,
@@ -10,7 +19,7 @@ const W = 0.72,
   FENTE = 0.045;
 
 /** La boîte de velours, son couvercle et les deux alliances. Renvoie la charnière à faire tourner. */
-export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
+export async function construireBoite({ garde, pose, racine, ciel, commun }: Atelier) {
   // ---------- matières ----------
   const velours = (a: number, b: number) =>
     garde(
@@ -25,14 +34,13 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
           envMapIntensity: 0.9,
           side: THREE.DoubleSide,
         }),
-        `float nap=smoothstep(.3,.7,fbm(vO*6.+fbm(vO*4.)*1.6));
-         vec3 cl=vec3(${new THREE.Color(b)
-           .toArray()
-           .map((v) => v.toFixed(4))
-           .join(",")});
+        commun,
+        `float nap=smoothstep(.12,.8,fbm(vO*6.+fbm(vO*4.)*1.6));
          float poil=vn(vO*420.)*.5+vn(vO*900.)*.5;
-         diffuseColor.rgb=mix(diffuseColor.rgb,cl,nap)*(.62+.76*poil);`,
-        `normal=normalize(normal+(vec3(vn(vO*380.),vn(vO*380.+9.),vn(vO*380.+21.))-.5)*.2+(vec3(vn(vO*11.),vn(vO*11.+5.),vn(vO*11.+8.))-.5)*.16);`,
+         diffuseColor.rgb=mix(diffuseColor.rgb,clair,nap)*(.62+.76*poil);`,
+        `normal=normalize(normal+(vn3(vO*380.)-.5)*.2+(vn3(vO*11.)-.5)*.16);`,
+        { clair: { value: new THREE.Color(b) } },
+        true,
       ),
     );
   const vel = velours(0x33030e, 0x680b22),
@@ -72,8 +80,11 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
         sheenColor: 0xffffff,
         side: THREE.DoubleSide,
       }),
+      commun,
       "",
       `normal=normalize(normal+(vec3(fbm(vO*9.),fbm(vO*9.+4.),0.)-.5)*.16);`,
+      {},
+      true,
     ),
   );
 
@@ -98,7 +109,7 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
       ],
       0.016,
     );
-  pose(boite, coque(HB, 0.12), vel);
+  cuire(pose(boite, coque(HB, 0.12), vel), 0);
   const coussin = (y0: number, y1: number, z1: number) =>
     grille(56, 26, (u0, v0) => {
       const u = u0 * 2 - 1,
@@ -114,17 +125,17 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
         0.0022 * Math.sin(u * 9 + v * 3) * b;
       return [(u * (W - 2 * EP + 0.004)) / 2, (y0 + y1) / 2 + (v * (y1 - y0)) / 2, z];
     });
-  pose(boite, coussin(-D / 2 + EP, FENTE - 0.006, HB - 0.022), vel2);
-  pose(boite, coussin(FENTE + 0.006, D / 2 - EP, HB - 0.016), vel2);
+  cuire(pose(boite, coussin(-D / 2 + EP, FENTE - 0.006, HB - 0.022), vel2), 1);
+  cuire(pose(boite, coussin(FENTE + 0.006, D / 2 - EP, HB - 0.016), vel2), 2);
 
   const pivot = new THREE.Group();
   pivot.position.set(0, D / 2 - 0.004, HB + 0.003);
   boite.add(pivot);
   const yc = -D / 2 + 0.004;
-  pose(pivot, coque(HL, HL - 0.034), vel, [0, yc, HL + 0.002], [Math.PI, 0, 0]);
+  cuire(pose(pivot, coque(HL, HL - 0.034), vel, [0, yc, HL + 0.002], [Math.PI, 0, 0]), 3);
   const wd = W - 2 * EP - 0.03,
     dd = D - 2 * EP - 0.03;
-  pose(
+  const doublure = pose(
     pivot,
     balayage(
       wd,
@@ -141,6 +152,7 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
     [0, yc, HL - 0.032],
     [Math.PI, 0, 0],
   );
+  cuire(doublure, 4);
 
   const ruban = (pts: P2[], w: number, z: number) => {
     const n = pts.length,
@@ -164,8 +176,18 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
     }).toNonIndexed();
   };
   // plus foncé que la dorure du couvercle, pour rester lisible sur le satin clair
-  const orFonce = garde(dorure.clone());
+  const passe = { value: 0 };
+  const orFonce = garde(greffe(dorure.clone(), commun, "", "", { passe }));
   orFonce.color.setRGB(0.5, 0.27, 0.09);
+  // un trait de lumière traverse l'étoile quand le couvercle finit de s'ouvrir
+  const base = orFonce.onBeforeCompile;
+  orFonce.onBeforeCompile = (sh, rd) => {
+    base.call(orFonce, sh, rd);
+    sh.fragmentShader = sh.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "float tr=vO.x+vO.y*.6-(passe*.8-.4);outgoingLight+=vec3(1.,.72,.34)*2.6*exp(-tr*tr*900.);\n#include <opaque_fragment>",
+    );
+  };
   const etoile = (R: number, w: number, z: number, p: number[], r: number[], m = dorure) => {
     const cerc = (n: number, f: (k: number) => number, dec = 0) =>
       Array.from({ length: n }, (_, k): P2 => [
@@ -319,6 +341,12 @@ export async function construireBoite({ garde, pose, racine, ciel }: Atelier) {
   return {
     pivot,
     boite,
-    eclats: [new THREE.Vector3(0, 0, Zd + 0.01)].map((p) => ({ p, sur: bague })),
+    bague,
+    yc,
+    or,
+    diamant,
+    pierre: dg,
+    eclat: { p: new THREE.Vector3(0, 0, Zd + 0.01), sur: bague },
+    passe,
   };
 }

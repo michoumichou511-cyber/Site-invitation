@@ -58,7 +58,7 @@ export function grille(
 }
 
 /** Contour rectangulaire à angles ronds, rentré de `r` ; t fait le tour de 0 à 1. */
-function contour(w: number, d: number, rc: number, r: number, t: number): P2 {
+export function contour(w: number, d: number, rc: number, r: number, t: number): P2 {
   const seg = 12,
     n = 4 * (seg + 1),
     k = Math.round(t * n) % n;
@@ -95,7 +95,7 @@ export function balayage(w: number, d: number, rc: number, prof: P2[], b: number
     }
     pts.push([B[0] + ((s[0] - p[0]) / lb) * 0.001, B[1] + ((s[1] - p[1]) / lb) * 0.001]);
   });
-  return grille(
+  const g = grille(
     52,
     pts.length - 1,
     (t, v) => {
@@ -105,6 +105,34 @@ export function balayage(w: number, d: number, rc: number, prof: P2[], b: number
     },
     true,
   );
+  // uv à la longueur réelle : la lumière cuite se répartit bien sur les grandes faces
+  const cumul = (n: number, l: (i: number) => number) => {
+    const c = [0];
+    for (let i = 0; i < n; i++) c.push(c[i] + l(i));
+    return c.map((x) => x / c[n]);
+  };
+  const bord = Array.from({ length: 53 }, (_, i) => contour(w, d, rc, 0, i / 52));
+  const us = cumul(52, (i) => Math.hypot(bord[i + 1][0] - bord[i][0], bord[i + 1][1] - bord[i][1]));
+  const vs = cumul(pts.length - 1, (i) =>
+    Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]),
+  );
+  const uv = g.getAttribute("uv") as THREE.BufferAttribute;
+  for (let i = 0; i <= 52; i++)
+    for (let j = 0; j < pts.length; j++) uv.setXY(i * pts.length + j, us[i], vs[j]);
+  return g;
+}
+
+/** Range les uv d'une surface dans sa case (0 à 7) de l'image de lumière calculée par Blender. */
+export function cuire(m: THREE.Mesh, c: number) {
+  const uv = m.geometry.getAttribute("uv") as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(
+      i,
+      ((c % 4) + 0.02 + uv.getX(i) * 0.96) / 4,
+      (Math.floor(c / 4) + 0.02 + uv.getY(i) * 0.96) / 4,
+    );
+  m.userData.cuisson = c;
+  return m;
 }
 
 export const tour = (prof: P2[], seg = 64) =>
@@ -185,35 +213,76 @@ export async function gravure(n: number) {
   return t;
 }
 
+/** Bruit rangé dans une petite texture 3D : une lecture au lieu de huit calculs par point. */
+export function textureBruit() {
+  const n = 64,
+    px = new Uint8Array(n * n * n * 4),
+    hz = alea(4242);
+  for (let i = 0; i < px.length; i++) px[i] = hz() * 256;
+  const t = new THREE.Data3DTexture(px, n, n, n);
+  t.format = THREE.RGBAFormat;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
 const BRUIT = `
-float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
-return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
-mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+uniform highp sampler3D bruit;
+vec3 vn3(vec3 x){vec3 i=floor(x),f=x-i;return texture(bruit,(i+f*f*(3.-2.*f)+.5)/64.).rgb;}
+float vn(vec3 x){return vn3(x).r;}
 const mat3 TR=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
 float fbm(vec3 p){p=TR*p;float a=vn(p)*.5;p=TR*p*2.1+3.;a+=vn(p)*.27;p=TR*p*2.05+7.;a+=vn(p)*.15;return a+vn(TR*p*2.1)*.08;}`;
 
-/** Ajoute à un matériau standard la position locale (vO), le bruit, et deux morceaux de code. */
+/** Valeurs communes à toutes les matières : bruit, lumière cuite, ouverture du couvercle. */
+export type Commun = Record<"bruit" | "cuisson" | "ouvert", THREE.IUniform>;
+
+/**
+ * Ajoute à une matière standard la position locale (vO), le bruit, et deux morceaux de code.
+ * `cuite` : la lumière d'ambiance est multipliée par celle que Blender a calculée (rebonds, ombres de contact).
+ */
 export function greffe<T extends THREE.Material>(
   m: T,
+  commun: Commun,
   couleur: string,
   normale = "",
   uniforms: Record<string, THREE.IUniform> = {},
+  cuite = false,
 ) {
+  const decl = Object.entries(uniforms)
+    .map(([k, { value: v }]) => {
+      const type =
+        v instanceof THREE.Color ? "vec3" : typeof v === "number" ? "float" : "sampler2D";
+      return `uniform ${type} ${k};`;
+    })
+    .join("");
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniforms);
+    Object.assign(s.uniforms, commun, uniforms);
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vO;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=position;");
-    const decl = Object.keys(uniforms)
-      .map((k) => `uniform sampler2D ${k};`)
-      .join("");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vO;varying vec2 vC;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=position;vC=uv;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vO;${decl}${BRUIT}`)
+      .replace(
+        "#include <common>",
+        `#include <common>\nvarying vec3 vO;varying vec2 vC;uniform sampler2D cuisson;uniform float ouvert;${decl}${BRUIT}`,
+      )
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${couleur}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${normale}`);
+    if (cuite)
+      s.fragmentShader = s.fragmentShader.replace(
+        "#include <aomap_fragment>",
+        `vec3 cu=min(mix(texture2D(cuisson,vC).rgb,texture2D(cuisson,vC+vec2(0.,.5)).rgb,ouvert)*1.45,vec3(1.2));
+         float cg=dot(cu,vec3(.3,.5,.2));
+         reflectedLight.indirectDiffuse*=cu;reflectedLight.indirectSpecular*=mix(vec3(cg),cu,.6);
+         #ifdef USE_SHEEN
+         sheenSpecularIndirect*=cg;
+         #endif`,
+      );
   };
-  m.customProgramCacheKey = () => couleur + normale;
+  m.customProgramCacheKey = () => couleur + normale + decl + cuite;
   return m;
 }
 
@@ -232,4 +301,5 @@ export type Atelier = {
   racine: THREE.Group;
   arriere: THREE.Group;
   ciel: THREE.CubeTexture;
+  commun: Commun;
 };

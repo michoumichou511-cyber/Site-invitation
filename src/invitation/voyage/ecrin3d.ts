@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { construireBoite } from "./ecrin3d-boite";
 import { construireDecor } from "./ecrin3d-decor";
+import { construireDetails } from "./ecrin3d-details";
 import { construireMagie } from "./ecrin3d-magie";
-import { pause, rad } from "./ecrin3d-outils";
+import { pause, rad, textureBruit, type Commun } from "./ecrin3d-outils";
 
 /**
  * L'écrin en 3D en direct, entièrement fabriqué par le code (aucune photo, aucun fichier 3D).
@@ -18,7 +19,27 @@ export type Ecrin = {
   dispose(): void;
 };
 
-export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): Promise<Ecrin> {
+/** Lumière calculée par Blender (scripts/ecrin_lumiere.py) ; blanc uni si l'image ne se charge pas. */
+async function chargerLumiere(url: string) {
+  let t: THREE.Texture;
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(String(r.status));
+    t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: "flipY" }));
+    t.flipY = false;
+  } catch {
+    t = new THREE.DataTexture(new Uint8Array([176, 176, 176, 255]), 1, 1);
+  }
+  t.generateMipmaps = false;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+export async function creerEcrin(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  lumiere = "/voyage/ecrin-lumiere.webp",
+): Promise<Ecrin> {
   const rd = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -105,13 +126,21 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
     parent.add(o);
     return o;
   };
-  const atelier = { garde, pose, racine, arriere, ciel: cube.texture };
-  const { pivot, boite, eclats } = await construireBoite(atelier);
-  const magie = construireMagie(atelier, boite, eclats);
+  const commun: Commun = {
+    bruit: { value: garde(textureBruit()) },
+    cuisson: { value: garde(await chargerLumiere(lumiere)) },
+    ouvert: { value: 0 },
+  };
+  const atelier = { garde, pose, racine, arriere, ciel: cube.texture, commun };
+  const piece = await construireBoite(atelier);
+  const { pivot, bague } = piece;
+  const { languette } = construireDetails(atelier, piece);
+  const magie = construireMagie(atelier, piece.boite, piece.eclat);
   await pause();
-  const { flammes, lueurs } = await construireDecor(atelier);
+  const { flammes, lueurs, tomber } = await construireDecor(atelier);
   await pause();
   // ---------- lumières ----------
+  const cles: THREE.SpotLight[] = [];
   for (const s of [scene, fond]) {
     const k = new THREE.SpotLight(0xffdcb0, 34, 9, rad(24), 0.8, 2);
     k.position.set(-2.3, 2.7, 0.5);
@@ -126,6 +155,10 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
     const c = new THREE.DirectionalLight(0xffb878, 1.1);
     c.position.set(1.4, 2.2, -2.6);
     s.add(k, k.target, c);
+    // ombres recalculées seulement quand le couvercle bouge
+    k.shadow.autoUpdate = false;
+    k.shadow.needsUpdate = true;
+    cles.push(k);
     garde(k);
   }
 
@@ -168,6 +201,8 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
   rd.setRenderTarget(null);
   await rd.compileAsync(scene, cam);
   await rd.compileAsync(ecran, plat);
+  const doux = (x: number) => THREE.MathUtils.smoothstep(x, 0, 1);
+  let ombre = -1;
   const ecrin: Ecrin = {
     size(w, h, dpr) {
       rd.setPixelRatio(dpr);
@@ -183,8 +218,21 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
       flou.uniforms.ratio.value = w / h;
     },
     draw(o, tourne, haut, t, arrivee) {
-      // le couvercle dépasse un peu sa position puis se pose, comme une vraie charnière
-      pivot.rotation.x = -rad(106 * o + 5 * Math.sin(Math.PI * Math.max(0, (o - 0.6) / 0.4)));
+      // la languette du fermoir se soulève d'abord, puis le couvercle s'ouvre, dépasse un peu et se pose
+      languette.rotation.x = -3.05 * doux(o / 0.2);
+      const c = doux((o - 0.08) / 0.92);
+      pivot.rotation.x = -rad(106 * c + 5 * Math.sin(Math.PI * Math.max(0, (o - 0.6) / 0.4)));
+      commun.ouvert.value = c;
+      // la bague se présente : elle monte et tourne vers le visiteur
+      const p = doux((o - 0.55) / 0.45);
+      bague.position.z = 0.246 + 0.034 * p;
+      bague.rotation.z = rad(-5 + 16 * p);
+      piece.passe.value = Math.max(0, (o - 0.5) / 0.5);
+      if (Math.abs(o - ombre) > 0.0008) {
+        ombre = o;
+        cles[0].shadow.needsUpdate = true;
+      }
+      tomber(t);
       // les reflets glissent sur l'or pendant que la boîte s'ouvre
       scene.environmentRotation.y = 0.3 - 0.55 * o + tourne * 0.6;
       const recul = 1 + 0.22 * (1 - arrivee) ** 2;
@@ -234,6 +282,7 @@ export async function creerEcrin(canvas: HTMLCanvasElement | OffscreenCanvas): P
   ecrin.size(64, 128, 1);
   for (const o of objets) {
     o.visible = true;
+    cles.forEach((k) => (k.shadow.needsUpdate = true));
     ecrin.draw(0.5, 0, 0, 0, 1);
     await pause();
   }

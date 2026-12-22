@@ -5,7 +5,7 @@ import { alea, type Atelier } from "./ecrin3d-outils";
 export function construireMagie(
   { garde, pose }: Atelier,
   boite: THREE.Group,
-  eclats: { p: THREE.Vector3; sur: THREE.Object3D }[],
+  eclat: { p: THREE.Vector3; sur: THREE.Object3D },
 ) {
   const lueur = new THREE.PointLight(0xffb45a, 0, 1.3, 1.6);
   lueur.position.set(0, 0.02, 0.42);
@@ -29,13 +29,18 @@ export function construireMagie(
         gl_FragColor=vec4(vec3(1.,.93,.8)*i*f,1.);}`,
     }),
   );
-  for (const { p, sur } of eclats) {
-    const m = pose(sur, new THREE.PlaneGeometry(1, 1), etoile, p.toArray(), [0, 0, 0], false);
-    m.frustumCulled = false;
-    m.renderOrder = 5;
-  }
+  const m = pose(
+    eclat.sur,
+    new THREE.PlaneGeometry(1, 1),
+    etoile,
+    eclat.p.toArray(),
+    [0, 0, 0],
+    false,
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 5;
 
-  const N = 46,
+  const N = 70,
     hz = alea(23),
     pos = new Float32Array(N * 3),
     g = new Float32Array(N);
