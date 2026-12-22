@@ -1,8 +1,31 @@
-import { describe, expect, it } from "vitest";
-import { lienGoogle, lireLieu, pointDuLien } from "@/lib/lieux";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { chercherLieux, lienGoogle, lireLieu, pointDuLien } from "@/lib/lieux";
 import { draftEventSchema } from "@/lib/orders/draft";
 
 describe("choix du lieu sur la carte", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("propose la salle avant le parc et le téléphérique du même nom", async () => {
+    const f = (name: string, osm_key: string, osm_value: string, extent?: number[]) => ({
+      geometry: { coordinates: [2.97, 36.74] },
+      properties: { name, osm_key, osm_value, extent },
+    });
+    const features = [
+      f("Téléphérique", "aerialway", "station"),
+      f("Dounia Parc", "tourism", "attraction"),
+      f("Salle Dounia Parc", "amenity", "community_centre", [2.982, 36.7468, 2.983, 36.7463]),
+      f("Grand domaine", "tourism", "hotel", [2.97, 36.75, 2.98, 36.74]),
+    ];
+    vi.stubGlobal("fetch", async () => Response.json({ features }));
+    const l = await chercherLieux("dounia", { lat: 36, lng: 3 }, new AbortController().signal);
+    expect(l.map((x) => [x.nom, x.zone])).toEqual([
+      ["Salle Dounia Parc", false],
+      ["Grand domaine", true],
+      ["Dounia Parc", true],
+      ["Téléphérique", false],
+    ]);
+  });
+
   it("lit les coordonnées des liens de carte", () => {
     const p = { lat: 36.722222, lng: 2.984222 };
     expect(pointDuLien(lienGoogle(p))).toEqual(p);
@@ -38,6 +61,7 @@ describe("choix du lieu sur la carte", () => {
       lng: 3.04,
       nom: "Salle Besma",
       adresse: "Rue des Oliviers, Alger",
+      zone: false,
     });
     expect(lireLieu({})).toBeNull();
   });

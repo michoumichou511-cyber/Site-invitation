@@ -69,10 +69,7 @@ export function PlacePicker({
         <Epingle />
         {choisi ? t("change") : t("open")}
       </button>
-      <p
-        role="status"
-        className={`text-sm ${choisi ? "font-bold text-whatsapp" : "text-ink-soft"}`}
-      >
+      <p role="status" className={`text-sm ${choisi ? "font-bold text-zellige" : "text-ink-soft"}`}>
         {choisi ? t("saved") : t("intro")}
       </p>
       {ouvert && (
@@ -287,7 +284,10 @@ function Fenetre({
               </ul>
             )}
           </div>
-          <p role="status" className="min-h-6 text-sm text-ink-soft">
+          <p
+            role="status"
+            className={`min-h-6 text-sm ${lieu?.zone && !etat ? "font-bold text-sea" : "text-ink-soft"}`}
+          >
             {etat === "cherche"
               ? t("searching")
               : etat === "erreur"
@@ -295,7 +295,7 @@ function Fenetre({
                 : etat === "position"
                   ? t("noPosition")
                   : lieu
-                    ? t("adjust")
+                    ? t(lieu.zone ? "wide" : "adjust")
                     : t("tip")}
           </p>
         </div>
@@ -327,6 +327,14 @@ function Fenetre({
               <p className="line-clamp-2 text-sm text-ink-soft" dir="auto">
                 {lieu.adresse || `${lieu.lat.toFixed(5)}, ${lieu.lng.toFixed(5)}`}
               </p>
+              <a
+                className="inline-flex min-h-12 items-center text-sm font-bold text-sea underline"
+                href={lienGoogle(lieu)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("check")}
+              </a>
             </div>
           )}
           <button

@@ -136,7 +136,7 @@ export function PhoneShowcase({
       const p = span > 0 ? Math.min(1, Math.max(0, (top - r.top) / span)) : 0;
       progress.current = p;
       const debut = innerHeight * 0.55;
-      const fin = top - span * 0.015;
+      const fin = top - span * 0.011;
       chute.current = Math.min(1, Math.max(0, (debut - r.top) / (debut - fin)));
       // Posée sur les seules pastilles qui s'en servent : sur toute la section, le navigateur
       // recalculait le style de chaque élément à chaque image.
@@ -171,7 +171,7 @@ export function PhoneShowcase({
       ref={wrap}
       aria-label={label}
       data-hue="212"
-      className={`show3d ${mode3d ? "show3d-live" : ""}`}
+      className={`show3d show3d-lent ${mode3d ? "show3d-live" : ""}`}
     >
       <div className="show3d-stick">
         <div className="show3d-beam" aria-hidden="true" />

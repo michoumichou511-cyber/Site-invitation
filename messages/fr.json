@@ -688,6 +688,8 @@
       "searching": "Recherche…",
       "tip": "Écrivez le nom de la salle, ou touchez la carte.",
       "adjust": "Pas exactement là ? Déplacez le repère avec le doigt.",
+      "wide": "Grand endroit : placez le repère juste devant l'entrée.",
+      "check": "Vérifier le lien que recevront vos invités",
       "intro": "Le nom, l'adresse et l'itinéraire se remplissent tout seuls.",
       "saved": "✓ Lieu enregistré : vos invités auront l'itinéraire.",
       "error": "La recherche ne répond pas. Touchez la carte pour placer le repère.",

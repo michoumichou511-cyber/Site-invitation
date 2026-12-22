@@ -3,7 +3,8 @@
  * Le lien enregistré reste un lien Google Maps, celui que les invités connaissent.
  */
 export type Point = { lat: number; lng: number };
-export type Lieu = Point & { nom: string; adresse: string };
+/** `zone` : endroit étendu (parc, ville, rue), dont le centre n'est pas l'entrée de la fête. */
+export type Lieu = Point & { nom: string; adresse: string; zone?: boolean };
 
 const PHOTON = "https://photon.komoot.io";
 export const ALGER: Point = { lat: 36.7538, lng: 3.0588 };
@@ -12,8 +13,26 @@ const ALGERIE = "-8.7,18.9,12,37.4";
 
 type Trait = {
   geometry?: { coordinates?: [number, number] };
-  properties?: Record<string, string | undefined>;
+  properties?: Record<string, string | undefined> & { extent?: number[] };
 };
+
+const PARCS = /^(leisure=(park|garden|nature_reserve)|tourism=(attraction|theme_park))$/;
+const TRANSPORT =
+  /^(aerialway|railway|public_transport)=|^highway=bus_stop$|^amenity=(parking|parking_entrance|atm|fuel|taxi|bus_station)$/;
+const type = (f: Trait) => `${f.properties?.osm_key}=${f.properties?.osm_value}`;
+
+/** Les salles d'abord ; le parc du même nom ensuite ; téléphériques, arrêts et parkings à la fin. */
+const rang = (f: Trait) => (TRANSPORT.test(type(f)) ? 2 : PARCS.test(type(f)) ? 1 : 0);
+
+/** Vrai si le point renvoyé peut être loin de l'entrée (type étendu, ou plus de 300 m de large). */
+function etendu(f: Trait) {
+  const [o, n, e, s] = f.properties?.extent ?? [];
+  const metres =
+    o === undefined || n === undefined || e === undefined || s === undefined
+      ? 0
+      : 111_000 * Math.max(Math.abs(n - s), Math.abs(e - o) * Math.cos((n * Math.PI) / 180));
+  return PARCS.test(type(f)) || /^(place|boundary|highway)=/.test(type(f)) || metres > 300;
+}
 
 export function lireLieu(f: Trait): Lieu | null {
   const [lng, lat] = f.geometry?.coordinates ?? [];
@@ -24,7 +43,13 @@ export function lireLieu(f: Trait): Lieu | null {
     (x, i, tous): x is string => !!x && x !== p.name && tous.indexOf(x) === i,
   );
   const nom = p.name ?? (rue || suite[0] || "");
-  return { lat, lng, nom: nom.slice(0, 120), adresse: suite.join(", ").slice(0, 200) };
+  return {
+    lat,
+    lng,
+    nom: nom.slice(0, 120),
+    adresse: suite.join(", ").slice(0, 200),
+    zone: etendu(f),
+  };
 }
 
 async function demander(chemin: string, signal: AbortSignal): Promise<Lieu[]> {
@@ -32,16 +57,19 @@ async function demander(chemin: string, signal: AbortSignal): Promise<Lieu[]> {
   if (!r.ok) throw new Error(`photon ${r.status}`);
   const { features = [] } = (await r.json()) as { features?: Trait[] };
   const vus = new Set<string>();
-  return features.map(lireLieu).filter((l): l is Lieu => {
-    const cle = l && `${l.nom}|${l.adresse}`; // la base contient parfois le même lieu en double
-    return !!cle && !vus.has(cle) && !!vus.add(cle);
-  });
+  return [...features]
+    .sort((a, b) => rang(a) - rang(b))
+    .map(lireLieu)
+    .filter((l): l is Lieu => {
+      const cle = l && `${l.nom}|${l.adresse}`; // la base contient parfois le même lieu en double
+      return !!cle && !vus.has(cle) && !!vus.add(cle);
+    });
 }
 
 export function chercherLieux(texte: string, pres: Point, signal: AbortSignal) {
   const q = new URLSearchParams({
     q: texte.slice(0, 120),
-    limit: "7",
+    limit: "10",
     lang: "fr",
     bbox: ALGERIE,
     lat: pres.lat.toFixed(3),

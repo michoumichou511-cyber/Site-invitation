@@ -2625,6 +2625,12 @@ table,
   height: 520svh;
   background: #04050d;
 }
+/* Téléphone de l'accueil : tours plus lents, plus de temps pour lire chaque invitation. */
+@media (prefers-reduced-motion: no-preference) {
+  .show3d-lent {
+    height: 700svh;
+  }
+}
 .show3d-stick {
   position: sticky;
   top: 65px;

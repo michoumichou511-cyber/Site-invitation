@@ -302,7 +302,8 @@ function Rig({
     let idx = 0;
     while (idx < BOUNDS.length - 2 && pr >= BOUNDS[idx + 1]) idx++;
     const local = (pr - BOUNDS[idx]) / (BOUNDS[idx + 1] - BOUNDS[idx]);
-    const read = Math.min(1, Math.max(0, local * 1.35 - 0.2));
+    // Elle ne défile que téléphone de face : on ne lit rien pendant qu'il tourne.
+    const read = Math.min(1, Math.max(0, (local - 0.24) / 0.52));
     planes.current.forEach((m, i) => {
       if (!m) return;
       const mat = m.material as THREE.MeshBasicMaterial;
