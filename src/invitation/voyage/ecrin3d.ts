@@ -46,7 +46,7 @@ export async function creerEcrin(
     powerPreference: "high-performance",
   });
   rd.toneMapping = THREE.ACESFilmicToneMapping;
-  rd.toneMappingExposure = 0.82;
+  rd.toneMappingExposure = 0.72;
   rd.shadowMap.enabled = true;
   rd.shadowMap.type = THREE.PCFShadowMap;
   rd.autoClear = false;
@@ -101,9 +101,9 @@ export async function creerEcrin(
     fond = new THREE.Scene();
   scene.environment = fond.environment = env.texture;
   scene.environmentIntensity = 0.85;
-  fond.environmentIntensity = 0.6;
-  fond.background = new THREE.Color(0x120604);
-  fond.fog = new THREE.Fog(0x120604, 4.6, 8.5);
+  fond.environmentIntensity = 0.8;
+  fond.background = new THREE.Color(0x24150c);
+  fond.fog = new THREE.Fog(0x24150c, 4.6, 9);
   const racine = new THREE.Group(),
     arriere = new THREE.Group();
   racine.rotation.x = arriere.rotation.x = -Math.PI / 2;
@@ -154,7 +154,10 @@ export async function creerEcrin(
     k.shadow.radius = 5;
     const c = new THREE.DirectionalLight(0xffb878, 1.1);
     c.position.set(1.4, 2.2, -2.6);
-    s.add(k, k.target, c);
+    // appoint doux de face : la boîte ne tombe plus dans le noir
+    const f = new THREE.DirectionalLight(0xffe2d0, 1.5);
+    f.position.set(0.5, 1, 3);
+    s.add(k, k.target, c, f);
     // ombres recalculées seulement quand le couvercle bouge
     k.shadow.autoUpdate = false;
     k.shadow.needsUpdate = true;

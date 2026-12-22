@@ -28,8 +28,8 @@ export async function construireBoite({ garde, pose, racine, ciel, commun }: Ate
           color: a,
           roughness: 0.92,
           sheen: 1,
-          sheenRoughness: 0.38,
-          sheenColor: 0x7c1626,
+          sheenRoughness: 0.32,
+          sheenColor: 0x8a3044,
           specularIntensity: 0.12,
           envMapIntensity: 0.9,
           side: THREE.DoubleSide,
@@ -38,13 +38,16 @@ export async function construireBoite({ garde, pose, racine, ciel, commun }: Ate
         `float nap=smoothstep(.12,.8,fbm(vO*6.+fbm(vO*4.)*1.6));
          float poil=vn(vO*420.)*.5+vn(vO*900.)*.5;
          diffuseColor.rgb=mix(diffuseColor.rgb,clair,nap)*(.62+.76*poil);`,
-        `normal=normalize(normal+(vn3(vO*380.)-.5)*.2+(vn3(vO*11.)-.5)*.16);`,
+        `normal=normalize(normal+(vn3(vO*380.)-.5)*.2+(vn3(vO*11.)-.5)*.16);
+         // duvet : les fibres prennent la lumière sur les bords, comme un vrai velours
+         float bo=1.-abs(dot(normal,normalize(vViewPosition)));
+         totalEmissiveRadiance+=vec3(.15,.02,.035)*(bo*bo*bo+.1*nap)*(.3+1.4*poil);`,
         { clair: { value: new THREE.Color(b) } },
         true,
       ),
     );
-  const vel = velours(0x33030e, 0x680b22),
-    vel2 = velours(0x3c0411, 0x740f29);
+  const vel = velours(0x2b0511, 0x560f26),
+    vel2 = velours(0x2a0511, 0x521026);
   const or = garde(
     new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(1, 0.65, 0.3),

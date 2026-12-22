@@ -21,20 +21,20 @@ export async function construireDecor({ garde, pose, racine, arriere, commun }: 
   const laiton = garde(
     greffe(
       new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(0.72, 0.5, 0.24),
+        color: new THREE.Color(0.56, 0.47, 0.3),
         metalness: 1,
-        roughness: 0.3,
-        envMapIntensity: 1.15,
+        roughness: 0.4,
+        envMapIntensity: 1.05,
         side: THREE.DoubleSide,
       }),
       commun,
       `vec3 gv=texture2D(grav,vO.xy/${(2 * RT).toFixed(3)}+.5).rgb;
        float pat=fbm(vO*4.);
        diffuseColor.rgb*=mix(.62,1.12,smoothstep(.3,.68,pat));
-       diffuseColor.rgb*=mix(vec3(.2,.13,.07),vec3(1.),smoothstep(.2,.95,gv.b));
-       roughnessFactor=mix(.44,.24,smoothstep(.3,.7,pat));`,
+       diffuseColor.rgb*=mix(vec3(.3,.22,.13),vec3(1.),smoothstep(.2,.95,gv.b));
+       roughnessFactor=mix(.58,.36,smoothstep(.3,.7,pat));`,
       `vec2 gn=(gv.rg-.5)*2.;
-       normal=normalize(normal+mat3(viewMatrix)*vec3(gn.x,0.,-gn.y)*.75+(vec3(vn(vO*46.),vn(vO*46.+5.),vn(vO*46.+9.))-.5)*.05);`,
+       normal=normalize(normal+mat3(viewMatrix)*vec3(gn.x,0.,-gn.y)*.6+(vec3(vn(vO*46.),vn(vO*46.+5.),vn(vO*46.+9.))-.5)*.05);`,
       { grav: { value: grav } },
       true,
     ),
@@ -163,7 +163,7 @@ export async function construireDecor({ garde, pose, racine, arriere, commun }: 
   const feuille = garde(
     greffe(
       new THREE.MeshPhysicalMaterial({
-        color: 0x5f8374,
+        color: 0x647f62,
         roughness: 0.55,
         clearcoat: 0.12,
         side: THREE.DoubleSide,
@@ -232,13 +232,34 @@ export async function construireDecor({ garde, pose, racine, arriere, commun }: 
   );
   const uv2 = plateau2.geometry.getAttribute("uv") as THREE.BufferAttribute;
   for (let i = 0; i < uv2.count; i++) uv2.setXY(i, 0.3, 0.3);
+  // Fond de la pièce : mur chaud et lumières de fête hors de la zone nette
+  const mur = new THREE.ShaderMaterial({
+    depthWrite: false,
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 v;
+      float h(float n){return fract(sin(n*91.7)*4375.5);}
+      void main(){vec2 p=(v-.5)*vec2(12.,6.);
+        vec3 c=mix(vec3(.05,.03,.018),vec3(.17,.095,.045),exp(-dot(p*vec2(.3,.42),p*vec2(.3,.42))));
+        for(int i=0;i<40;i++){float k=float(i);vec2 q=p-vec2((h(k)-.5)*5.,(h(k+40.)-.5)*2.4-.2);
+          float r=.06+.1*h(k+80.),l=length(q);
+          c+=mix(vec3(1.,.4,.1),vec3(1.,.62,.28),h(k+120.))*(.1+.5*h(k+160.))*(1.-smoothstep(r*.86,r,l))*(.7+.3*l/r);}
+        gl_FragColor=vec4(c,1.);}`,
+  });
+  pose(
+    arriere,
+    new THREE.PlaneGeometry(12, 6),
+    garde(mur),
+    [0.3, 4.2, 1.6],
+    [Math.PI / 2, 0, 0],
+    false,
+  );
   const cire = garde(
     greffe(
       new THREE.MeshStandardMaterial({
         color: 0xffeed6,
         roughness: 0.5,
-        emissive: 0xff8a3a,
-        emissiveIntensity: 0.35,
+        emissive: 0xffb878,
+        emissiveIntensity: 0.4,
       }),
       commun,
       `diffuseColor.rgb*=.9+.1*vO.z;`,
@@ -349,9 +370,9 @@ export async function construireDecor({ garde, pose, racine, arriere, commun }: 
   // le bas de chaque pétale est dans l'ombre de la fleur : sans ça, la rose fond en une masse claire
   const rosee = garde(
     greffe(
-      fleur(0xffe2bc),
+      fleur(0xffeac8),
       commun,
-      `diffuseColor.rgb*=mix(vec3(.2,.11,.05),vec3(1.),smoothstep(.03,.27,vO.y));`,
+      `diffuseColor.rgb*=mix(vec3(.45,.33,.2),vec3(1.),smoothstep(.03,.27,vO.y));`,
     ),
   );
   essaim(arriere, petale(0.3, 0.34, 0.1, 0.42, 0.05, 6, 8), rosee, pr, () => entre(0.8, 1.05));
