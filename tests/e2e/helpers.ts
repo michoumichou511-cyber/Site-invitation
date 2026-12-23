@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 /** Remplit l'assistant de commande (6 étapes) jusqu'à l'aperçu. */
 export async function fillWizard(page: Page, names = { first: "Yacine", second: "Nour" }) {
@@ -51,4 +51,9 @@ export async function orderToPayment(page: Page, pack = "Premium") {
 export async function sendReceipt(page: Page) {
   await page.getByLabel(/Photo ou PDF du reçu/).setInputFiles("tests/fixtures/recu.png");
   await page.getByRole("button", { name: "Envoyer mon reçu" }).click();
+}
+
+/** Accueil déjà visité : la porte « 3, 2, 1, bienvenue » ne s'affiche pas (elle a son propre test). */
+export async function sansPorte(cible: Page | BrowserContext) {
+  await cible.addInitScript(() => sessionStorage.setItem("louloua-bienvenue", "1"));
 }

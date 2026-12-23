@@ -8,7 +8,7 @@ export type Cour = { x: number; z: number; y: number; top: number; S: number };
  * La Casbah d'Alger : contours et relief réels (© contributeurs OpenStreetMap, Terrain Tiles) ;
  * hauteurs et façades reconstituées, monuments d'après photos (monuments.ts).
  */
-export function batiments(D: Plan) {
+export function batiments(D: Plan, habillees: ReadonlySet<number> = new Set()) {
   const alt = sol(D),
     A = atelier(420000),
     palais: Record<number, Cour> = {},
@@ -35,7 +35,7 @@ export function batiments(D: Plan) {
       f: Fiche = { r: rnd(n + 1), o: 0, b: bas, l: 0, k: immeuble ? 0.5 : k };
     f.o = Math.min(
       1,
-      Math.max(0, ((cx * -0.55 + cz * 0.2) / D.r) * 0.42 + 0.5 + (f.r - 0.5) * 0.16),
+      Math.max(0, 1.02 - Math.hypot(cx, cz) / D.r + (f.r - 0.5) * 0.14), // du bord vers le cœur
     );
     let H = niv
       ? niv * 3.4
@@ -48,6 +48,9 @@ export function batiments(D: Plan) {
             : 7 + rnd(n + 9) * 5;
     if (immeuble) H = Math.max(H, 11.4 + 3.4 * Math.floor(rnd(n + 4) * 2.2));
     if (k === 3) H = 11.6;
+    // maison habillée de pièces en relief : ses fenêtres peintes ne servent plus que de loin
+    const nue = habillees.has(n);
+    if (nue) f.k += 0.05;
     if (M?.H) {
       H = M.H;
       f.k = M.k ?? f.k;
@@ -225,7 +228,7 @@ export function batiments(D: Plan) {
       dz = (b[1] - a[1]) / L,
       inx = -dz,
       inz = dx;
-    if (k === 0 && S > 45) {
+    if (k === 0 && S > 45 && !nue) {
       // édicule d'escalier et encorbellement sur rondins (kbou)
       const t = 0.2 + f.r * 0.6,
         x = a[0] + dx * L * t + inx * 2.4,

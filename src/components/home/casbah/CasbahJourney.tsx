@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { couvreFond } from "@/lib/couvreFond";
-import { onFirstInteraction } from "@/lib/idle";
-import { partagerCarte } from "./cartePartagee";
+import { onFirstInteraction, onIdle } from "@/lib/idle";
+import { partagerCarte, partagerPrenom } from "./cartePartagee";
 import type { TextesCarte } from "./lettre";
 import { STYLES_CARTE, type DeCasbah, type StyleCarte, type VersCasbah } from "./messages";
 
@@ -69,6 +69,7 @@ export function CasbahJourney({
       !("transferControlToOffscreen" in HTMLCanvasElement.prototype)
     ) {
       box.dataset.etat = "fixe";
+      dispatchEvent(new Event("casbah-repli"));
       return;
     }
     const phrases = [...vue.querySelectorAll<HTMLElement>("[data-phrase]")];
@@ -120,6 +121,7 @@ export function CasbahJourney({
       envoyer.current = null;
       vue.querySelector("canvas")?.remove();
       box.dataset.etat = position() < 0.02 ? "fixe" : "repli";
+      dispatchEvent(new Event("casbah-repli"));
       suivre();
     };
     const lancer = () => {
@@ -138,6 +140,8 @@ export function CasbahJourney({
           return;
         }
         if ("carte" in data) return partagerCarte(data);
+        if ("part" in data)
+          return dispatchEvent(new CustomEvent("casbah-charge", { detail: data.part }));
         pose(data.x);
       };
       const canvas = cv.transferControlToOffscreen();
@@ -156,7 +160,11 @@ export function CasbahJourney({
       suivre();
       envoyer.current = post;
     };
-    const annuler = onFirstInteraction(lancer);
+    // Derrière la porte d'accueil, la ville se prépare tout de suite ; sinon, au premier geste.
+    const annuler =
+      document.documentElement.dataset.bienvenue === "oui"
+        ? onIdle(lancer, 400)
+        : onFirstInteraction(lancer);
     const decouvrir = couvreFond(box);
 
     const yeux = new IntersectionObserver(([e]) => {
@@ -186,8 +194,11 @@ export function CasbahJourney({
     };
   }, [t]);
 
-  const ecrire = (s: StyleCarte = choix.current) =>
-    envoyer.current?.({ nom: champ.current?.value.trim() || t.exemple, style: s });
+  const ecrire = (s: StyleCarte = choix.current) => {
+    const nom = champ.current?.value.trim() ?? "";
+    partagerPrenom(nom);
+    envoyer.current?.({ nom: nom || t.exemple, style: s });
+  };
   const aller = (ecrans: number, doux: boolean) => {
     const haut = racine.current!.getBoundingClientRect().top + scrollY;
     scrollTo({ top: haut + innerHeight * ecrans, behavior: doux ? "smooth" : "auto" });

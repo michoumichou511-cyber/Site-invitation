@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import type { EVENT_TYPES } from "@/db/schema";
+import { demoDate } from "@/invitation/engine/rules";
 import type { DraftEvent, OrderDraft } from "@/lib/orders/draft";
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -30,10 +31,8 @@ export type WizardDraft = {
 
 const KEY = "louloua-draft-v1";
 
-const in60days = () => {
-  const d = new Date(Date.now() + 60 * 86_400_000);
-  return d.toISOString().slice(0, 10);
-};
+/** Date proposée au départ : dans 60 jours, jamais pendant le Ramadan. */
+const in60days = () => new Date(demoDate(Date.now())).toISOString().slice(0, 10);
 
 export function emptyDraft(templateSlug = "", eventType: EventType = "mariage"): WizardDraft {
   return {

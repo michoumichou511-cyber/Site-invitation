@@ -20,4 +20,4 @@ export type VersCasbah =
   | { cible: number; visible: boolean; saut?: boolean };
 
 /** Du fil vers la page : x est la position réellement dessinée, elle pilote les textes. */
-export type DeCasbah = "pret" | "perdu" | { x: number } | CartePartagee;
+export type DeCasbah = "pret" | "perdu" | { x: number } | { part: number } | CartePartagee;

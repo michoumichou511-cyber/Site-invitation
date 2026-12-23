@@ -67,7 +67,7 @@ Turnstile, Cron Triggers, zod.
 - WhatsApp : uniquement des liens wa.me pré-remplis ouverts par l'utilisateur.
   Aucun envoi automatique (pas d'API WhatsApp au MVP).
 - Invitations en noindex. Codes invités aléatoires (10 caractères).
-- Démos du catalogue : date = aujourd'hui + 60 jours, calculée à l'affichage.
+- Démos du catalogue : date = aujourd'hui + 60 jours (hors Ramadan : une semaine après l'Aïd), calculée à l'affichage.
 - Jamais de faux avis ni de faux chiffres dans le site.
 
 ## Performance (bloquant)

@@ -447,7 +447,10 @@ export default function PhoneShowcase3D(props: {
       camera={{ position: [0, 0, 9], fov: 30 }}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+      onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
+        gl.debug.checkShaderErrors = false;
+      }}
     >
       <AdaptiveQuality max={maxDpr()} />
       <Rig {...rig} />

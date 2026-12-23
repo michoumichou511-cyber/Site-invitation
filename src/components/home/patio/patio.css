@@ -1,0 +1,314 @@
+/* « Quelle fête préparez-vous ? » : patio 3D de l'accueil. Transform et opacity seulement, propriétés logiques. */
+.patio {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  background: #0b1024;
+  color: #fff3dc;
+}
+.patio-vue {
+  position: relative;
+  height: calc(100svh - 65px);
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Téléphone : la barre du bas ne cache ni la carte ni les boutons. */
+@media (max-width: 767px) {
+  .patio-vue {
+    height: calc(100svh - 130px - env(safe-area-inset-bottom, 0px));
+  }
+}
+.patio-3d {
+  height: 560svh;
+}
+.patio-3d .patio-vue {
+  position: sticky;
+  top: 65px;
+  min-height: 0;
+}
+.patio-photo,
+.patio-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.patio-photo {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.patio-toile {
+  opacity: 0;
+  transition: opacity 0.6s var(--sortie);
+}
+.patio:not([data-phase="image"]) .patio-toile {
+  opacity: 1;
+}
+/* Fondu haut et bas : le texte reste lisible et le patio se raccorde à la nuit de la page. */
+.patio-vue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(#060a1a, #0b102400 18%, #0b102400 70%, #060a1a);
+  pointer-events: none;
+}
+.patio-titre,
+.patio-aide,
+.patio-carte,
+.patio-retour {
+  position: absolute;
+  z-index: 2;
+}
+.patio-titre {
+  inset: 0 0 auto;
+  padding: clamp(28px, 6svh, 64px) 20px clamp(56px, 11svh, 110px);
+  text-align: center;
+  background: linear-gradient(#0b1024f5, #0b1024d9 60%, #0b102400);
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--sortie),
+    transform 0.45s var(--sortie);
+}
+.patio-titre h2 {
+  margin-inline: auto;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.patio-titre p {
+  margin: 12px auto 0;
+  max-width: 34ch;
+  font-size: 18px;
+}
+.patio:is([data-phase="choix"], [data-phase="entre"], [data-phase="salle"]) .patio-titre {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+.patio-aide {
+  inset: auto 20px 4svh;
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--sortie);
+}
+.patio[data-phase="choix"] .patio-aide {
+  opacity: 1;
+}
+
+/* Portes : liens en grille sur la photo ; en 3D, la scène les pose sur chaque porte.
+   La liste couvre toujours toute la vue : rien ne bouge quand la 3D prend le relais (CLS). */
+.patio-portes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: end;
+  gap: 12px;
+  margin: 0;
+  padding: 0 max(16px, 50% - 230px) 5svh;
+  list-style: none;
+  pointer-events: none;
+}
+/* Cinq portes : la dernière prend toute la ligne. */
+.patio-portes li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.patio-porte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 20px;
+  border: 1px solid #e9c98d99;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024d9;
+  font-family: var(--font-display-family), serif;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.patio-porte:active,
+.patio-autres a:active,
+.patio-retour:active {
+  scale: 0.97;
+}
+.patio-3d:not([data-phase="image"]) .patio-portes {
+  display: block;
+}
+/* Coin haut gauche dans les deux langues : la position vient de la projection 3D. */
+.patio-3d:not([data-phase="image"]) .patio-porte {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s var(--sortie),
+    visibility 0.25s,
+    scale 0.16s var(--sortie),
+    background-color 0.16s ease;
+}
+/* Passage de la photo à la 3D : cachées d'un coup, sinon leur déplacement compte comme un saut. */
+.patio-3d[data-phase="titre"] .patio-porte {
+  transition: none;
+}
+.patio-3d[data-phase="choix"] .patio-porte {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) and (pointer: fine) {
+  .patio .patio-porte:hover,
+  .patio .patio-autres a:hover {
+    color: #22140a;
+    background: #e9c98d;
+  }
+}
+.patio :focus-visible {
+  outline: 3px solid #e9c98d;
+  outline-offset: 3px;
+}
+
+.patio-retour {
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid #fff3dc66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024cc;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s var(--sortie),
+    visibility 0.25s,
+    scale 0.16s var(--sortie);
+}
+.patio:is([data-phase="entre"], [data-phase="salle"]) .patio-retour {
+  opacity: 1;
+  visibility: visible;
+}
+.patio-son {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #fff3dc66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024cc;
+  cursor: pointer;
+  transition: scale 0.16s var(--sortie);
+}
+.patio-son[aria-pressed="true"] {
+  color: #22140a;
+  background: #e9c98d;
+}
+.patio-son:active {
+  scale: 0.95;
+}
+.patio[data-phase="image"] .patio-son {
+  visibility: hidden;
+}
+/* Petits écrans : trois portes tiennent côte à côte en bas. */
+@media (max-width: 480px) {
+  .patio-3d:not([data-phase="image"]) .patio-porte {
+    padding: 6px 10px;
+    font-size: 16px;
+  }
+}
+.patio-carte {
+  inset-inline: 12px;
+  inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid #e9c98d40;
+  border-radius: 22px;
+  background: #0b1024eb;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition:
+    opacity 0.2s var(--sortie),
+    transform 0.2s var(--sortie),
+    visibility 0.2s;
+}
+.patio[data-phase="salle"] .patio-carte {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 0.45s;
+}
+.patio-carte h3 {
+  font-family: var(--font-display-family), serif;
+  font-size: 25px;
+  line-height: 1.2;
+}
+.patio-carte p {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.patio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.patio-autres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.patio-autres a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: #f0d9ae;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (min-width: 900px) {
+  .patio-carte {
+    inset-inline: auto 6vw;
+    inset-block: auto;
+    top: 50%;
+    max-width: 350px;
+    margin: 0;
+    padding: 26px;
+    text-align: start;
+    transform: translateY(calc(-50% + 20px));
+  }
+  .patio[data-phase="salle"] .patio-carte {
+    transform: translateY(-50%);
+  }
+  .patio-actions,
+  .patio-autres {
+    justify-content: flex-start;
+  }
+  .patio-autres {
+    margin-inline-start: -14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patio * {
+    transition: none !important;
+  }
+}

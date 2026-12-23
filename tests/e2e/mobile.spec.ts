@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sansPorte } from "./helpers";
 
 // Téléphone : mêmes animations que sur ordinateur (demande du 13/12/2026), sans débordement.
 
@@ -12,6 +13,7 @@ for (const [w, h] of [
       isMobile: true,
       hasTouch: true,
     });
+    await sansPorte(ctx);
     const page = await ctx.newPage();
     await page.goto("/fr");
     // Le téléphone 3D est après la ville : il ne se charge qu'à son approche.

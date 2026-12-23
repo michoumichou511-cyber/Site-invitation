@@ -1,5 +1,7 @@
 import type { DeCasbah, StyleCarte, VersCasbah } from "./messages";
+import type { Pieces } from "./habillage";
 import type { Plan } from "./outils";
+import { PRISES } from "./photos";
 import { creerCasbah, type Casbah, type Fichiers } from "./scene";
 
 /**
@@ -25,6 +27,10 @@ let actif = 0;
 let paire = false;
 let aPartager = true;
 
+/** Avancement réel, pour la porte d'accueil : 13 fichiers, la construction, puis trois photos. */
+const ETAPES = 18;
+let faites = 0;
+const avance = (n = 1) => fil.postMessage({ part: Math.min(1, (faites += n) / ETAPES) });
 const charge = async (url: string) => {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url);
@@ -37,15 +43,45 @@ const police = async (nom: string, fichier: string, descripteurs?: FontFaceDescr
 
 async function fichiers(telephone: boolean, paysage: boolean): Promise<Fichiers> {
   const t = telephone ? "-s" : "";
-  const [plan, lanternes, l1, l2, cour, ...matieres] = await Promise.all([
+  const [plan, pieces, lanternes, l1, l2, cour, ...matieres] = await Promise.all([
     charge("/casbah/ville.json").then((r) => r.json() as Promise<Plan>),
+    charge("/casbah/pieces.json").then((r) => r.json() as Promise<Pieces>),
     charge("/casbah/lanternes.json").then((r) => r.json() as Promise<number[]>),
     image(`/casbah/l1${t}.webp`),
     image(`/casbah/l2${t}.webp`),
     image(`/casbah/cour-${paysage ? "l" : "p"}.webp`, { imageOrientation: "flipY" }),
     ...[0, 1, 2, 3, 4, 5].map((i) => image(`/casbah/m${i}.webp`)),
   ]);
-  return { plan, lanternes, l1, l2, cour, matieres };
+  avance(6);
+  return { plan, pieces, lanternes, l1, l2, cour, matieres };
+}
+
+/** Vraies photos de la ville, dans l'ordre du vol. Une photo absente : la ville dessinée reste. */
+async function photographier(v: Casbah, paysage: boolean) {
+  const memoire = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  const options: ImageBitmapOptions = { imageOrientation: "flipY" };
+  if (!paysage && memoire <= 4)
+    Object.assign(options, { resizeWidth: 1080, resizeQuality: "high" });
+  const vues = PRISES.map((t) =>
+    image(`/casbah/vue-${paysage ? "l" : "p"}-${Math.round(t * 100)}.webp`, options).catch(
+      () => null,
+    ),
+  );
+  const pose = async (i: number) => {
+    const im = await vues[i];
+    if (im) v.photo(PRISES[i], im);
+  };
+  for (const i of [0, 1, 2]) {
+    await pose(i);
+    avance();
+  }
+  // Les suivantes arrivent pendant que le visiteur lit et écrit son prénom.
+  void (async () => {
+    for (let i = 3; i < PRISES.length; i++) {
+      await pose(i);
+      await new Promise((ok) => setTimeout(ok, 60));
+    }
+  })();
 }
 
 const boucle = (t: number) => {
@@ -96,10 +132,17 @@ fil.onmessage = async ({ data }) => {
         police("Aref Ruqaa", "aref", { weight: "400 700" }),
       ]);
       const v = creerCasbah(canvas, F, { telephone, paysage, textes });
+      avance(3);
       if (taille) v.taille(taille.w, taille.h, taille.dpr);
       v.carte(carte.nom, carte.style);
+      await v.prepare();
+      avance(3);
       // Chaque décor est dessiné une fois d'avance : aucun arrêt au moment où il apparaît.
-      for (const p of [0.5, 0.87, 0.95]) v.dessine(p, 0);
+      for (const p of [0.5, 0.87, 0.95]) {
+        v.dessine(p, 0);
+        avance();
+      }
+      await photographier(v, paysage);
       x = cible;
       v.dessine(x, 0);
       ville = v;

@@ -1,7 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import {
   AdaptiveQuality,
@@ -25,6 +25,12 @@ const NAMES = [
   "brand_pearl",
   "brand_moon",
 ];
+/** Donne son image à une texture et l'envoie tout de suite à la carte graphique. */
+function envoie(gl: THREE.WebGLRenderer, t: THREE.Texture, im: ImageBitmap) {
+  t.image = im;
+  t.needsUpdate = true;
+  gl.initTexture(t);
+}
 const COUNT = 10;
 
 function Rig({
@@ -49,14 +55,43 @@ function Rig({
   const cards = useRef<(THREE.Mesh | null)[]>([]);
   const sm = useRef(0);
   const maps = useMemo(() => {
-    const l = new THREE.TextureLoader();
-    return extra.cards.map((u) =>
-      l.load(u, (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 16;
-      }),
-    );
+    return extra.cards.map(() => {
+      const t = new THREE.Texture<ImageBitmap>();
+      t.flipY = false;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 16;
+      return t;
+    });
   }, [extra.cards]);
+  // Images décodées hors du fil de la page, envoyées une par une, matières compilées d'avance :
+  // la scène précédente ne s'arrête pas pendant que celle-ci se prépare.
+  const { gl, scene, camera } = useThree();
+  const [prete, setPrete] = useState(false);
+  useEffect(() => {
+    if (!parts) return;
+    let fini = false;
+    const pause = () => new Promise((ok) => setTimeout(ok, 40));
+    (async () => {
+      for (const [i, u] of extra.cards.entries()) {
+        try {
+          const b = await (await fetch(u)).blob();
+          const im = await createImageBitmap(b, {
+            imageOrientation: "flipY",
+            resizeWidth: 720, // largeur réelle d'une carte à l'écran : trois fois moins à envoyer
+            resizeQuality: "high",
+          });
+          if (fini) return;
+          envoie(gl, maps[i], im);
+        } catch {} // carte absente : le reste de l'anneau continue
+        await pause();
+      }
+      await gl.compileAsync(scene, camera).catch(() => {});
+      if (!fini) setPrete(true);
+    })();
+    return () => {
+      fini = true;
+    };
+  }, [parts, extra.cards, maps, gl, scene, camera]);
   const alpha = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 128;
@@ -71,7 +106,7 @@ function Rig({
     return new THREE.CanvasTexture(c);
   }, []);
 
-  useGuard(Boolean(parts), onReady, onLost);
+  useGuard(prete, onReady, onLost);
 
   useFrame(({ clock }, dt) => {
     sm.current += (progress.current - sm.current) * (1 - Math.exp(-dt * 6));
@@ -188,7 +223,10 @@ export default function OrbitShowcase3D(props: {
       camera={{ position: [0, 0.6, 10.5], fov: 30 }}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+      onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
+        gl.debug.checkShaderErrors = false; // ce contrôle arrête la page le temps de chaque compilation
+      }}
     >
       <AdaptiveQuality max={maxDpr()} />
       <Rig {...rig} />

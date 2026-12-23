@@ -74,9 +74,26 @@ export function SceneShowcase<E>({
     });
     io.observe(el);
     const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), {
-      rootMargin: "120% 0px",
+      rootMargin: "40% 0px",
     });
     nearIo.observe(el);
+    // Préparée pendant que le visiteur regarde la salle du patio, pas pendant que la caméra avance.
+    const tot = () => setNear(true);
+    addEventListener("patio-pret", tot, { once: true });
+    // Mieux encore : dès que la ville est prête et que le visiteur ne défile pas (il lit, il écrit son prénom).
+    let bouge = 0;
+    let calme = 0;
+    const defile = () => (bouge = performance.now());
+    const guette = () => {
+      bouge = performance.now() + 1500;
+      calme = window.setInterval(() => {
+        if (performance.now() - bouge < 1500) return;
+        clearInterval(calme);
+        tot();
+      }, 300);
+    };
+    addEventListener("casbah-prete", guette, { once: true });
+    addEventListener("scroll", defile, { passive: true });
     const update = () => {
       const r = el.getBoundingClientRect();
       const top = 65; // hauteur de l'en-tête : la scène se fige juste dessous
@@ -92,6 +109,10 @@ export function SceneShowcase<E>({
     return () => {
       io.disconnect();
       nearIo.disconnect();
+      removeEventListener("patio-pret", tot);
+      removeEventListener("casbah-prete", guette);
+      removeEventListener("scroll", defile);
+      clearInterval(calme);
       removeEventListener("scroll", update);
       removeEventListener("resize", update);
     };

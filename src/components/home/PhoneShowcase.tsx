@@ -126,7 +126,9 @@ export function PhoneShowcase({
     // Dès que la ville est prête, le visiteur écrit son prénom : le moment calme pour préparer le téléphone.
     let annuler = () => {};
     const tot = () => {
-      annuler = onIdle(() => setNear(true));
+      // le temps que la porte d'accueil s'ouvre
+      const id = setTimeout(() => (annuler = onIdle(() => setNear(true))), 2800);
+      annuler = () => clearTimeout(id);
     };
     addEventListener("casbah-prete", tot, { once: true });
     const update = () => {

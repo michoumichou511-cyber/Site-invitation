@@ -9,6 +9,7 @@ import { EVENT_TYPES, PROGRAM_TYPES } from "@/db/schema";
 import { useRouter } from "@/i18n/navigation";
 import { formatHijri } from "@/invitation/engine/dates";
 import { THEMES } from "@/invitation/themes";
+import { lirePrenom } from "@/components/home/casbah/cartePartagee";
 import { algiersToUtc, draftEventSchema } from "@/lib/orders/draft";
 import {
   autoInitials,
@@ -65,7 +66,11 @@ export function Wizard({
     if (draft === undefined) return;
     const model = templates.find((m) => m.slug === initialModel);
     if (!draft) {
-      saveDraft(emptyDraft(model?.slug ?? "", model?.eventTypes[0] ?? "mariage"));
+      const d = emptyDraft(model?.slug ?? "", model?.eventTypes[0] ?? "mariage");
+      // Le prénom écrit sur l'enveloppe de l'accueil est déjà rempli.
+      const prenom = lirePrenom();
+      if (prenom) d.names.first[/[\u0600-\u06ff]/.test(prenom) ? "ar" : "fr"] = prenom;
+      saveDraft(d);
     } else if (model && draft.templateSlug !== model.slug) {
       update({
         templateSlug: model.slug,

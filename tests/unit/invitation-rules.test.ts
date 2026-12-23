@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampSeats,
   countdownParts,
+  demoDate,
   isEventPast,
   rsvpState,
   shiftDemoDates,
@@ -23,6 +24,13 @@ describe("dates des démos", () => {
     expect(Math.round((e.startsAt - now) / DAY)).toBe(60);
     expect(new Date(e.startsAt).getUTCHours()).toBe(18);
     expect(e.endsAt! - e.startsAt).toBe(5 * 3_600_000);
+  });
+
+  it("jamais pendant le Ramadan : une semaine après l'Aïd el-Fitr 2027", () => {
+    for (let j = 0; j < 40; j++) {
+      const d = new Date(demoDate(Date.UTC(2026, 11, 12 + j, 10)));
+      expect(d < new Date(Date.UTC(2027, 1, 8)) || d > new Date(Date.UTC(2027, 2, 14))).toBe(true);
+    }
   });
 
   it("une démo n'est jamais passée", () => {

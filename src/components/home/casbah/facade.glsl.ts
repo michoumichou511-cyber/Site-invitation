@@ -2,7 +2,7 @@
 export const FACADE = `
 float zg=floor(vU.z+.5),g=mod(zg,16.),ht=floor(zg/16.),r=vU.w,k=vI.w,pierre=step(1.1,k)*step(k,1.3),imm=step(.25,k)*step(k,.75);
 vec2 uv=vU.xy;vec3 lit=vec3(0.),nW=normalize(vN);bh=0.;brillant=0.;
-float on=smoothstep(vI.z,vI.z+.035,uLum)*step(.1,fract(r*17.3)),d=length(vViewPosition),pres=1.-smoothstep(14.,34.,d);
+float on=smoothstep(vI.z,vI.z+.035,uLum)*step(.1,fract(r*17.3)),d=length(vViewPosition),nue=(step(.03,k)*step(k,.07)+step(.53,k)*step(k,.57))*step(d,8.8),pres=1.-smoothstep(14.,34.,d);
 vec3 teinte=mix(vec3(.80,.775,.72),vec3(.74,.75,.75),step(.66,fract(r*3.7)));teinte=mix(teinte,vec3(.77,.66,.50),step(.86,fract(r*5.3))*(1.-step(.9,k)));teinte=mix(teinte,vec3(.70,.51,.31),pierre);
 vec3 ph=T(0.,uv+r*7.,3.4)*.5+T(0.,uv.yx*.93+r*3.,8.7)*.5;float lp=dot(ph,LU)/.155;
 float gros=nn(uv*.21+r*40.)*.6+nn(uv*.9+r*9.)*.4;
@@ -23,7 +23,7 @@ if(g<.5){
   vec3 D=vec3(nW.z,0.,-nW.x),Vd=normalize(vW-cameraPosition);vec2 of=vec2(dot(Vd,D),Vd.y)/max(.12,-dot(Vd,nW));
   vec2 cel=mix(vec2(2.9,3.3),vec2(2.7,3.4),imm);float y0=mix(1.3,4.7,imm);vec2 c=vec2(uv.x,uv.y-y0)/cel,id=floor(c),f=(fract(c)-.5)*cel;float al=hh(id+floor(r*997.)*.37),a2=hh(id*1.7+floor(r*431.)*.21);
   vec2 t=mix(mix(vec2(.24,.32),vec2(.40,.58),step(.62,al)),vec2(.50,.98),imm);if(pierre>.5)t=vec2(.32,1.);float arc=max(step(.62,al)*(1.-imm)*step(k,.1),pierre);
-  float ok=step(0.,id.y)*max(step(.44,al),imm)*step(y0+(id.y+.5)*cel.y+t.y+.55,ht);if(k>.9&&k<1.1)ok*=step(id.y,.5)*step(.35,a2);
+  float ok=step(0.,id.y)*max(step(.44,al),imm)*step(y0+(id.y+.5)*cel.y+t.y+.55,ht)*(1.-nue);if(k>.9&&k<1.1)ok*=step(id.y,.5)*step(.35,a2);
   float aa=fwidth(uv.x)*.6+.002;
   #define SD(p) max(abs(p.x)-t.x,mix(abs(p.y)-t.y,max(-p.y-t.y,length(vec2(p.x,max(0.,p.y-t.y+t.x)))-t.x),arc))
   float a=SD(f);
@@ -48,7 +48,7 @@ if(g<.5){
     // balcon en fer forgé
     if(imm>.5&&(id.y==0.||fract(r*23.)>.6&&id.y==1.)){ float bx=abs(f.x)-.95,by=f.y+t.y;if(bx<0.&&by>-.12&&by<.95){float bar=by<0.?1.:max(1.-smoothstep(.10,.16,abs(fract(f.x/.11)-.5)),max(step(.9,by),step(by,.05)));float vol=(1.-smoothstep(.16,.22,abs(length(vec2(fract(f.x/.44)-.5,(by-.45)/.44))-.32)))*step(0.,by);bar=max(bar,vol*.8);bar*=mix(.55,1.,pres);diffuseColor.rgb=mix(diffuseColor.rgb,by<0.?teinte*.7:vec3(.022,.024,.028),bar);lit*=1.-bar*.85;} }
   }
-  if(imm>.5){ float n=mod(uv.y-4.55,3.4);if(uv.y>4.2&&uv.y<ht-1.2){float b=step(n,.20);diffuseColor.rgb=mix(diffuseColor.rgb,teinte*1.08,b);diffuseColor.rgb*=1.-.38*step(3.24,n);}
+  if(nue>.5){}else if(imm>.5){ float n=mod(uv.y-4.55,3.4);if(uv.y>4.2&&uv.y<ht-1.2){float b=step(n,.20);diffuseColor.rgb=mix(diffuseColor.rgb,teinte*1.08,b);diffuseColor.rgb*=1.-.38*step(3.24,n);}
     if(uv.y<4.3&&uv.y>.9){ float x=mod(uv.x,3.9)-1.95,y=uv.y-1.;float s=max(abs(x)-1.25,max(-y,length(vec2(x,max(0.,y-1.55)))-1.25));vec3 pi=teinte*.85*(.9+.2*lp);pi*=1.-.3*step(.92,fract(uv.y/.5));diffuseColor.rgb=mix(diffuseColor.rgb,pi,.8);
       if(s<0.){vec2 e=vec2(x,y)+of*1.2;float bt=hh(vec2(floor(uv.x/3.9),floor(r*77.)));diffuseColor.rgb=vec3(.05,.04,.035);if(bt<.35){diffuseColor.rgb=mix(vec3(.10,.16,.20),vec3(.17,.14,.11),step(.18,bt))*(.6+.6*fract(y/.11));}else lit+=vec3(1.,.62,.28)*on*(.35+.9*exp(-length(e-vec2(0.,2.1))*1.1))*(.6+.6*hh(floor(e*vec2(3.,2.2))+r*50.));}
       else diffuseColor.rgb*=1.-.3*exp(-s*9.); } }
@@ -57,7 +57,7 @@ if(g<.5){
       else if(s<.2){diffuseColor.rgb=vec3(.60,.56,.49)*(.8+.3*lp);bh+=.002;diffuseColor.rgb*=1.-.4*smoothstep(.17,.2,s);} lit+=vec3(1.,.52,.2)*on*exp(-max(0.,length(vec2(x,y-2.8))-.1)*1.5)*.5; } }
 }else if(g<1.5||g>5.5&&g<6.5){ // terrasses : terre cuite, chaux ou chape
   float c=fract(r*7.7);vec3 tc=T(3.,uv,2.6),ch=teinte*(.62+.5*T(2.,uv+r*5.,4.).g*1.3),gx=T(2.,uv+r*9.,3.4)*.78;
-  vec3 s=(c<.26||k>2.5||imm>.5&&c<.45)?tc*(.72+.5*hh(floor(uv/.26)))*1.15:c<.80?ch:gx;if(k>1.9&&k<2.1)s=ch;if(k>.8&&k<1.4)s=mix(ch,teinte,.6);
+  vec3 s=(c<.26||k>2.5||imm>.5&&c<.45)?mix(tc,vec3(dot(tc,LU)),.32)*(.72+.5*hh(floor(uv/.26)))*1.6:c<.80?ch:gx;if(k>1.9&&k<2.1)s=ch;if(k>.8&&k<1.4)s=mix(ch,teinte,.6);
   float sale=nn(uv*.45+r*20.)*.5+nn(uv*1.9+r*4.)*.3+nn(uv*6.)*.2;s*=1.12-sale*.55;if(g>5.5)s=teinte*(.66+.34*lp);diffuseColor.rgb=s;bh=dot(tc,LU)*.006;
 }else if(g<2.5){vec3 bo=T(5.,uv.yx*vec2(1.,1.),1.8);diffuseColor.rgb=bo*vec3(.60,.33,.18);bh=dot(bo,LU)*.003;if(k>1.5){vec2 q=abs(fract(vec2(uv.x,uv.y)/.16)-.5);float tr=step(.33,max(q.x,q.y));diffuseColor.rgb*=mix(.25,1.,tr);lit+=diffuseColor.rgb*vec3(1.,.56,.26)*on*1.3;}}
 else if(g<3.5){float o=fract(uv.y/.34),v=sin(uv.x*6.2832/.26);diffuseColor.rgb=mix(vec3(.46,.17,.085),vec3(.30,.10,.05),hh(floor(vec2(uv.x/.26,uv.y/.34))))*(.55+.45*o)*(.8+.25*v);bh=(v*.5+o)*.003*pres;}

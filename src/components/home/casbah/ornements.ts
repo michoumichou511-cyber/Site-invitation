@@ -303,7 +303,7 @@ export function arche(x: Crayon, w: number, h: number, m: number, haut: number) 
 }
 
 /** Éclairage de studio pour l'or : des panneaux lumineux qui glissent en reflets quand la lettre tourne. */
-export function studio(r: THREE.WebGLRenderer) {
+export function studio(g: THREE.PMREMGenerator) {
   const s = new THREE.Scene();
   s.background = new THREE.Color(0x2a1a14);
   const p = (w: number, h: number, c: number, k: number, x: number, y: number, z: number) => {
@@ -324,8 +324,6 @@ export function studio(r: THREE.WebGLRenderer) {
   p(9, 2, 0xffd9a0, 2.4, 2, 0, 9);
   p(9, 3, 0xffb560, 2, -2, 1, -9);
   p(14, 6, 0x7a4a2c, 1, 0, -9, 0);
-  const g = new THREE.PMREMGenerator(r);
   const t = g.fromScene(s, 0.03).texture;
-  g.dispose();
   return t;
 }

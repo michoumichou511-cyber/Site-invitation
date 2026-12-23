@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { sansPorte } from "./helpers";
+
+test.beforeEach(({ page }) => sansPorte(page));
 
 // Scènes 3D de l'accueil pilotées par le défilement (anneau « #etapes » ; l'invitation qui se construit est dans builder.spec) :
 // les étapes se succèdent, le sens de lecture suit la langue, aucune erreur, pas de débordement.

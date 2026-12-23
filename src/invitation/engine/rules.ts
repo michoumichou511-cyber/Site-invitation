@@ -2,13 +2,37 @@ import type { RsvpState } from "./types";
 
 const DAY = 86_400_000;
 
-/** Démos du catalogue : la date affichée est toujours aujourd'hui + 60 jours (même heure). */
+/** Démos du catalogue : la date affichée est aujourd'hui + 60 jours (même heure)… */
 export const DEMO_OFFSET_DAYS = 60;
+
+/** Mois et jour du calendrier musulman (calcul tabulaire, à un jour près). */
+function hijri(ms: number) {
+  let l = Math.floor(ms / DAY) + 2_440_588 - 1_948_440 + 10_632;
+  const n = Math.floor((l - 1) / 10_631);
+  l = l - 10_631 * n + 354;
+  const j =
+    Math.floor((10_985 - l) / 5316) * Math.floor((50 * l) / 17_719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15_238);
+  l =
+    l -
+    Math.floor((30 - j) / 15) * Math.floor((17_719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15_238 * j) / 43) +
+    29;
+  const mois = Math.floor((24 * l) / 709);
+  return { mois, jour: l - Math.floor((709 * mois) / 24) };
+}
+
+/** … sauf pendant le Ramadan, où l'on ne fait pas de fête : on passe une semaine après l'Aïd. */
+export function demoDate(now: number) {
+  let d = now + DEMO_OFFSET_DAYS * DAY;
+  for (let h = hijri(d); h.mois === 9 || (h.mois === 10 && h.jour < 8); h = hijri(d)) d += DAY;
+  return d;
+}
 
 export const isDemoSlug = (slug: string) => slug.startsWith("demo-");
 
 /**
- * Décale les moments d'une démo pour que le premier tombe dans 60 jours,
+ * Décale les moments d'une démo pour que le premier tombe à la date de démonstration (60 jours, hors Ramadan),
  * en gardant l'heure et les écarts entre moments.
  */
 export function shiftDemoDates<T extends { startsAt: number; endsAt: number | null }>(
@@ -17,7 +41,7 @@ export function shiftDemoDates<T extends { startsAt: number; endsAt: number | nu
 ): T[] {
   if (events.length === 0) return events;
   const first = Math.min(...events.map((e) => e.startsAt));
-  const target = new Date(now + DEMO_OFFSET_DAYS * DAY);
+  const target = new Date(demoDate(now));
   const firstDate = new Date(first);
   target.setUTCHours(
     firstDate.getUTCHours(),

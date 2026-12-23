@@ -138,7 +138,7 @@ function palmier() {
   }
   return fusion(L);
 }
-export function details(D: Plan, meta: Bati[], u: Uniformes) {
+export function details(D: Plan, meta: Bati[], u: Uniformes, habillees: ReadonlySet<number>) {
   const G = new THREE.Group(),
     alt = sol(D),
     lots: Record<string, number[][]> = {
@@ -151,7 +151,7 @@ export function details(D: Plan, meta: Bati[], u: Uniformes) {
     dans = (b: Bati, x: number, z: number) =>
       dansPoly(x, z, b.p) && !b.T.some((t) => dansPoly(x, z, t));
   for (const b of meta) {
-    if (b.k !== 0 || b.S < 28) continue;
+    if (b.k !== 0 || b.S < 28 || habillees.has(b.n)) continue;
     const X = b.p.map((q) => q[0]),
       Z = b.p.map((q) => q[1]),
       x0 = Math.min(...X),

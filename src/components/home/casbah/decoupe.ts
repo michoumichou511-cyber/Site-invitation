@@ -8,6 +8,40 @@ const case_ = (x: number, z: number) => {
   return c(z) * N + c(x);
 };
 
+/** Réunit les sommets identiques des triangles voisins (deux par rectangle) : un tiers de calcul en moins, même image. */
+export function indexe(g: THREE.BufferGeometry) {
+  const A = Object.values(g.attributes) as THREE.BufferAttribute[];
+  const n = A[0].count;
+  const I = new Uint32Array(n);
+  let m = 0;
+  for (let i = 0; i < n; i++) {
+    let j = -1;
+    // les sommets utiles sont ceux du même triangle double : on ne regarde que les derniers gardés
+    for (let k = m - 1; k >= 0 && k >= m - 6 && j < 0; k--) {
+      let pareil = true;
+      for (const { array: v, itemSize: t } of A) {
+        for (let c = 0; c < t && pareil; c++) pareil = v[i * t + c] === v[k * t + c];
+        if (!pareil) break;
+      }
+      if (pareil) j = k;
+    }
+    if (j < 0) {
+      j = m++;
+      if (j !== i)
+        for (const { array: v, itemSize: t } of A) v.copyWithin(j * t, i * t, (i + 1) * t);
+    }
+    I[i] = j;
+  }
+  for (const nom in g.attributes) {
+    const a = g.attributes[nom] as THREE.BufferAttribute;
+    g.setAttribute(
+      nom,
+      new THREE.BufferAttribute(a.array.slice(0, m * a.itemSize), a.itemSize, a.normalized),
+    );
+  }
+  g.setIndex(new THREE.BufferAttribute(m < 65536 ? Uint16Array.from(I) : I, 1));
+}
+
 /** Range les triangles par quartier et rend un maillage par quartier (mêmes tampons, une plage chacun). */
 export function quartiers(g: THREE.BufferGeometry, materiel: THREE.Material): THREE.Mesh[] {
   const P = g.attributes.position.array;
@@ -30,6 +64,8 @@ export function quartiers(g: THREE.BufferGeometry, materiel: THREE.Material): TH
     for (let i = 0; i < nt; i++)
       a.array.set(avant.subarray(ordre[i] * pas, (ordre[i] + 1) * pas), i * pas);
   }
+  indexe(g);
+  const I = g.index!;
   const L: THREE.Mesh[] = [];
   const v = new THREE.Vector3();
   for (let c = 0; c < N * N; c++) {
@@ -37,10 +73,11 @@ export function quartiers(g: THREE.BufferGeometry, materiel: THREE.Material): TH
     if (a === b) continue;
     const q = new THREE.BufferGeometry();
     for (const nom in g.attributes) q.setAttribute(nom, g.attributes[nom]);
+    q.setIndex(I);
     q.setDrawRange(a, b - a);
     const boite = new THREE.Box3();
     for (let i = a; i < b; i++)
-      boite.expandByPoint(v.fromBufferAttribute(q.attributes.position, i));
+      boite.expandByPoint(v.fromBufferAttribute(q.attributes.position, I.getX(i)));
     q.boundingBox = boite;
     q.boundingSphere = boite.getBoundingSphere(new THREE.Sphere());
     L.push(new THREE.Mesh(q, materiel));

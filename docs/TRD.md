@@ -82,7 +82,7 @@ src/invitation/
 **Règles**
 
 - Toute section existe en FR et AR et s'affiche correctement en droite-à-gauche.
-- Les démos du catalogue utilisent une config démo dont la date = aujourd'hui + 60 jours, calculée à l'affichage.
+- Les démos du catalogue utilisent une config démo dont la date = aujourd'hui + 60 jours (hors Ramadan : une semaine après l'Aïd), calculée à l'affichage.
 - Après la date de l'événement, le compte à rebours devient un message de remerciement et le RSVP se ferme.
 - Le filigrane « Aperçu » s'affiche tant que la commande n'est pas payée.
 

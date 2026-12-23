@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { sansPorte } from "./helpers";
+
+test.beforeEach(({ page }) => sansPorte(page));
 
 test("la racine redirige vers /fr", async ({ page }) => {
   await page.goto("/");

@@ -1,0 +1,229 @@
+/* Porte de l'accueil : deux battants photographiés, « 3, 2, 1, bienvenue », puis ils s'ouvrent. */
+.bv {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --cote: 1;
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1500px;
+  color: #fff3dc;
+  touch-action: none;
+  /* filet de sécurité : sans JavaScript, la porte s'efface seule */
+  animation: bv-secours 0.5s 20s forwards;
+}
+[dir="rtl"] .bv {
+  --cote: -1;
+}
+html[data-bienvenue="non"] .bv {
+  display: none;
+}
+@keyframes bv-secours {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.bv-battant {
+  position: absolute;
+  inset-block: 0;
+  width: 50.1%;
+  overflow: hidden;
+  background: #101c22;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.bv-battant::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 200%;
+  background: url("/casbah/porte.webp") center / cover;
+}
+.bv-battant::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #05070d;
+  opacity: 0.18;
+}
+.bv-un {
+  inset-inline-start: 0;
+  transform-origin: calc(50% - 50% * var(--cote)) 50%;
+}
+.bv-deux {
+  inset-inline-end: 0;
+  transform-origin: calc(50% + 50% * var(--cote)) 50%;
+}
+.bv-deux::before {
+  inset-inline-start: -100%;
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .bv-battant::before {
+    background-image: url("/casbah/porte-p.webp");
+  }
+}
+.bv-lumiere {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 46%,
+    #fff0cc,
+    #eeb25ecc 34%,
+    #c9772a55 62%,
+    transparent 82%
+  );
+}
+.bv-coeur {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 50%, #070b16e0 0 22%, #070b1699 46%, transparent 74%);
+}
+.bv-marque {
+  font-family: var(--font-display-family), serif;
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  line-height: 1.1;
+}
+.bv-attente {
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity 0.3s var(--sortie);
+}
+.bv-attente[data-la] {
+  opacity: 1;
+}
+.bv-medaillon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(168px, 46vw, 220px);
+  aspect-ratio: 1;
+  margin-block: 6px;
+}
+.bv-medaillon svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: #e2bd7c;
+}
+.bv-medaillon circle {
+  stroke-width: 2;
+  opacity: 0.3;
+}
+.bv-medaillon .bv-tour {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 1;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.5s var(--sortie);
+}
+.bv-etoile {
+  stroke-width: 1.4;
+  opacity: 0.75;
+  transform-origin: 50% 50%;
+  animation: bv-tourne 24s linear infinite;
+}
+@keyframes bv-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bv-chiffre {
+  font-family: var(--font-display-family), serif;
+  font-size: clamp(5rem, 24vw, 7rem);
+  line-height: 1;
+  animation: bv-arrive 0.42s var(--sortie);
+}
+@keyframes bv-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.bv-mot {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  translate: 0 -8%;
+  font-family: var(--font-display-family), serif;
+  font-size: clamp(3rem, 14vw, 6rem);
+  line-height: 1.1;
+}
+.bv-mot span {
+  display: inline-block;
+  text-shadow: 0 0 40px #f0b765;
+  animation: bv-monte 0.6s var(--sortie);
+}
+@keyframes bv-monte {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.bv-coeur:has(.bv-mot span) .bv-medaillon {
+  opacity: 0.22;
+  transition: opacity 0.3s var(--sortie);
+}
+.bv-entrer {
+  min-height: 48px;
+  padding-inline: 24px;
+  border: 1px solid #fff3dc66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024cc;
+  font-size: 1rem;
+  cursor: pointer;
+  animation: bv-monte 0.5s 3s var(--sortie) backwards;
+  transition:
+    scale 0.16s var(--sortie),
+    opacity 0.2s;
+}
+.bv-entrer:active {
+  scale: 0.97;
+}
+.bv-entrer:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.bv-coeur:has(.bv-mot span) .bv-entrer {
+  opacity: 0;
+}
+
+/* Ouverture : les battants tournent vers l'intérieur, la lumière passe, la ville apparaît. */
+.bv[data-ouvre] {
+  pointer-events: none;
+}
+.bv[data-ouvre] .bv-un {
+  transform: rotateY(calc(var(--cote) * 104deg));
+}
+.bv[data-ouvre] .bv-deux {
+  transform: rotateY(calc(var(--cote) * -104deg));
+}
+.bv[data-ouvre] .bv-battant {
+  transition: transform 1.4s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.bv[data-ouvre] .bv-lumiere {
+  opacity: 0;
+  transition: opacity 0.9s 0.5s ease-out;
+}
+.bv[data-ouvre] .bv-coeur {
+  opacity: 0;
+  transform: scale(1.12);
+  transition:
+    opacity 0.5s 0.25s ease-out,
+    transform 0.8s var(--sortie);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv {
+    display: none;
+  }
+}

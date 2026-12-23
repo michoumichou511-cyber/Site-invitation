@@ -26,6 +26,26 @@
     "fullscreen": "Plein écran",
     "back": "Retour"
   },
+  "patio": {
+    "titre": "Quelle fête préparez-vous ?",
+    "sous": "Descendez : une porte s'ouvre sur votre invitation.",
+    "choisir": "Choisissez une porte",
+    "voir": "Voir ce modèle",
+    "creer": "Créer la mienne",
+    "retour": "Retour au patio",
+    "autres": "Ouvrir une autre porte",
+    "t_mariage": "Le mariage",
+    "p_mariage": "Vos prénoms, la salle sur la carte et les réponses de vos invités.",
+    "son": "Son du patio",
+    "t_fiancailles": "Les fiançailles",
+    "p_fiancailles": "Un écrin de velours s'ouvre sur vos deux prénoms et la date de la fête.",
+    "t_henne": "La soirée du henné",
+    "p_henne": "Un fanous allumé et le programme de la soirée, dans le téléphone de chaque invité.",
+    "t_naissance": "La naissance",
+    "p_naissance": "Annoncez votre bébé à la famille avec des cartes douces à faire défiler.",
+    "t_anniversaire": "L'anniversaire",
+    "p_anniversaire": "Ballons et gâteau : une invitation à toucher avant même de la lire."
+  },
   "home": {
     "tryTitle": "Essayez avec vos prénoms",
     "tryLead": "Écrivez-les : la carte les grave aussitôt. Ensuite, créez votre invitation en quelques minutes ou demandez-nous de l'aide.",
@@ -52,6 +72,9 @@
       "un anniversaire",
       "une réussite"
     ],
+    "bvWait": "La ville se prépare, bientôt là dans…",
+    "bvWelcome": "Bienvenue",
+    "bvEnter": "Entrer maintenant",
     "casTitle": "Chez nous, on invite quelqu'un par son nom.",
     "casCity": "Toute une ville se prépare.",
     "casFly": "Votre invitation passe, les maisons s'allument.",

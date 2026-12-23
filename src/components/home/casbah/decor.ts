@@ -2,9 +2,10 @@ import * as THREE from "three";
 import { sol, type Plan } from "./outils";
 
 /** Petit ciel peint qui se reflète dans le cuivre. */
-export function ciel(r: THREE.WebGLRenderer) {
-  const c = new OffscreenCanvas(256, 128);
+export function ciel(p: THREE.PMREMGenerator) {
+  const c = new OffscreenCanvas(1024, 512); // même taille de reflet que le studio : programmes partagés
   const x = c.getContext("2d")!;
+  x.scale(4, 4);
   const a = x.createLinearGradient(0, 0, 0, 128);
   a.addColorStop(0, "#24304f");
   a.addColorStop(0.45, "#5c4650");
@@ -19,9 +20,7 @@ export function ciel(r: THREE.WebGLRenderer) {
   const t = new THREE.CanvasTexture(c);
   t.mapping = THREE.EquirectangularReflectionMapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  const p = new THREE.PMREMGenerator(r);
   const env = p.fromEquirectangular(t).texture;
-  p.dispose();
   t.dispose();
   return env;
 }

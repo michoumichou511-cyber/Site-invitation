@@ -1,9 +1,11 @@
+import { Bienvenue } from "@/components/home/Bienvenue";
 import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { HeroCopy } from "@/components/hero/HeroStage";
 import { CreditCasbah, SiteCasbah } from "@/components/home/SiteCasbah";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
+import { PatioFetes } from "@/components/home/PatioFetes";
 import { OrbitShowcase } from "@/components/home/OrbitShowcase";
 import { FaqList, FinalCta, Packs } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
@@ -27,6 +29,15 @@ const ORBIT = [
   "marbre-or",
   "zellige-tlemcen",
 ];
+
+/** Portes du patio : une fête, son modèle le plus parlant (ordre de patio/decor.ts). */
+const PORTES = [
+  ["mariage", "bordeaux-soie"],
+  ["fiancailles", "ecrin-velours"],
+  ["henne", "fanous-henne"],
+  ["naissance", "berceau-nuages"],
+  ["anniversaire", "univers-fete"],
+] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +73,18 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     };
   }).filter((r) => r.previews.length > 0);
 
+  const pa = await getTranslations("patio");
+  const portes = PORTES.map(([id, slug]) => ({
+    id,
+    nom: ev(id),
+    titre: pa(`t_${id}`),
+    texte: pa(`p_${id}`),
+    fete: `/${locale}/modeles/c/${id}`,
+    modele: `/${locale}/modeles/${slug}`,
+    commande: `/${locale}/commander?modele=${slug}`,
+    ecrans: [`/patio/${id}-ferme.${locale}.webp`, `/patio/${id}-ouvert.${locale}.webp`] as const,
+  }));
+
   const copy: HeroCopy = {
     lang: locale,
     eyebrow: t("eyebrow"),
@@ -86,6 +109,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main className="home aurora-page">
+      <Bienvenue
+        t={{
+          marque: c("brand"),
+          attente: t("bvWait"),
+          bienvenue: t("bvWelcome"),
+          entrer: t("bvEnter"),
+        }}
+      />
       <SiteCasbah locale={locale} />
       <PhoneShowcase
         label={t("showLabel")}
@@ -109,7 +140,22 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ),
         ]}
       />
+      <PatioFetes
+        portes={portes}
+        langue={locale}
+        textes={{
+          titre: pa("titre"),
+          sous: pa("sous"),
+          choisir: pa("choisir"),
+          voir: pa("voir"),
+          creer: pa("creer"),
+          retour: pa("retour"),
+          autres: pa("autres"),
+          son: pa("son"),
+        }}
+      />
       <OccasionsRail
+        fixe
         items={rail}
         title={t("railTitle")}
         lead={t("railLead")}

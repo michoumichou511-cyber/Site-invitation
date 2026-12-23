@@ -24,17 +24,20 @@ export function OccasionsRail({
   title,
   lead,
   arrow,
+  fixe = false,
 }: {
   items: RailItem[];
   title: string;
   lead: string;
   arrow: string;
+  /** Simple liste à faire glisser du doigt, sans scène épinglée (l'accueil a déjà le patio). */
+  fixe?: boolean;
 }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || fixe) return;
     const nav = navigator as Navigator & {
       deviceMemory?: number;
       connection?: { saveData?: boolean };
@@ -111,7 +114,7 @@ export function OccasionsRail({
       cancelStart();
       teardown?.();
     };
-  }, []);
+  }, [fixe]);
 
   return (
     <section ref={root} data-hue="40" className="orail scroll-mt-20">

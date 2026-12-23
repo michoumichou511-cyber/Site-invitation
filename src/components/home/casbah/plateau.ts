@@ -51,7 +51,7 @@ export function plateau(D: Plan, u: Uniformes, quand: (x: number, z: number) => 
     vec2 p=vP.xz*10.;float bh=0.,mer=1.-smoothstep(.08,.22,vP.y),pente=1.-normalize(vN).y,loin=smoothstep(12.,40.,length(vViewPosition));
     vec3 pv=T(4.,p,2.6),tr=T(2.,p,7.);float bout=smoothstep(.35,.7,nn(p*.05));diffuseColor.rgb=mix(pv*.62,tr*vec3(.52,.47,.40),bout*.55)*(.75+.4*nn(p*.3));bh=dot(pv,LU)*.005;
     // rues en pente : de vraies marches, une tous les 17 cm de dénivelé
-    float mar=smoothstep(.018,.034,pente),e=fract(vP.y*10./.34),ae=fwidth(vP.y*10./.34);float ar=(1.-smoothstep(.0,.16+ae,e))*mar*(1.-smoothstep(.25,.6,ae));diffuseColor.rgb=mix(diffuseColor.rgb,T(2.,p,2.)*.8,mar*.5*(1.-bout));diffuseColor.rgb*=1.-ar*.55;bh+=e*.004*mar;
+    if(loin<.99&&mer<.99){float mar=smoothstep(.018,.034,pente),e=fract(vP.y*10./.34),ae=fwidth(vP.y*10./.34);float ar=(1.-smoothstep(.0,.16+ae,e))*mar*(1.-smoothstep(.25,.6,ae));diffuseColor.rgb=mix(diffuseColor.rgb,T(2.,p,2.)*.8,mar*.5*(1.-bout));diffuseColor.rgb*=1.-ar*.55;bh+=e*.004*mar;}
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.05,.075),mer);vec2 lu=vP.xz/70.+.5;vec3 l1=texture2D(tL1,lu).rgb,l2=texture2D(tL2,lu).rgb;float ao=mix(.10,1.,mix(l1.r,1.,mer));`,
       )
       .replace(
@@ -67,7 +67,7 @@ export function plateau(D: Plan, u: Uniformes, quand: (x: number, z: number) => 
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
     totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.50,.19)*l2.r*4.6*smoothstep(vL,vL+.04,uLum)*(1.-mer);
-    float vg=nn(vec2(vP.x*2.+uT*.3,vP.z*7.))*nn(vec2(vP.x*5.-uT*.2,vP.z*16.));totalEmissiveRadiance+=vec3(.5,.62,.8)*mer*smoothstep(.42,.75,vg)*.30;`,
+    if(mer>0.){float vg=nn(vec2(vP.x*2.+uT*.3,vP.z*7.))*nn(vec2(vP.x*5.-uT*.2,vP.z*16.));totalEmissiveRadiance+=vec3(.5,.62,.8)*mer*smoothstep(.42,.75,vg)*.30;}`,
       );
   };
   const terre = new THREE.Mesh(g, s);
