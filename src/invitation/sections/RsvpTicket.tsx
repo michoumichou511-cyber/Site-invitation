@@ -48,7 +48,11 @@ export function RsvpTicket({
             <CalendarIcon />
             {t("calendar")}
           </a>
-          <a className="inv-btn" href={`/api/ics/${vm.slug}?lang=${lang}`} download>
+          <a
+            className="inv-btn"
+            href={`/api/ics/${vm.slug}?lang=${lang}${vm.guest ? `&g=${vm.guest.code}` : ""}`}
+            download
+          >
             {t("calendarApple")}
           </a>
         </div>

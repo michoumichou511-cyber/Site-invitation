@@ -15,9 +15,9 @@ export async function publicBaseUrl() {
   }
   try {
     const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    if (host)
-      return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
+    // Jamais x-forwarded-host : le visiteur peut l'écrire lui-même et détourner les liens envoyés.
+    const host = h.get("host");
+    if (host) return `${/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https"}://${host}`;
   } catch {
     // Hors requête.
   }

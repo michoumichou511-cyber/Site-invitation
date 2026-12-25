@@ -21,7 +21,8 @@ export async function verifyAccessCode(raw: z.input<typeof input>) {
     httpOnly: true,
     secure: true,
     sameSite: "lax",
-    path: `/i/${inv.slug}`,
+    // Tout le site : le fichier calendrier (/api/ics) vérifie aussi ce cookie.
+    path: "/",
     maxAge: 60 * 60 * 24 * 180,
   });
   return { ok: true as const };

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import { activityLog, events, invitations, media } from "@/db/schema";
 import { getThemeEntry } from "@/invitation/themes";
@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import { getOwnedInvitation } from "@/lib/auth/access";
 import { deleteFiles, MediaError, mediaUrl, storeFile } from "@/lib/media";
 import { algiersToUtc, draftEventSchema } from "@/lib/orders/draft";
+import { rateLimit } from "@/lib/security";
 
 const SIX_MONTHS = 183 * 86_400_000;
 
@@ -128,6 +129,7 @@ export async function addInvitationPhoto(form: FormData) {
   const owned = await getOwnedInvitation(z.uuid().parse(form.get("invitationId")));
   const file = form.get("photo");
   if (!owned || !(file instanceof File)) return { ok: false as const };
+  if (!(await rateLimit("FORM_LIMITER", "photo"))) return { ok: false as const };
   const { db, invitation, order } = owned;
   const config = invitation.config as {
     gallery?: { src: string; alt: { fr: string; ar: string } }[];
@@ -171,13 +173,17 @@ export async function removeInvitationPhoto(invitationId: string, src: string) {
   const config = invitation.config as { gallery?: { src: string }[] };
   const gallery = (config.gallery ?? []).filter((g) => g.src !== src);
   const key = src.replace(/^\/api\/media\//, "");
-  await db.batch([
-    db
-      .update(invitations)
-      .set({ config: { ...invitation.config, gallery } })
-      .where(eq(invitations.id, invitation.id)),
-    db.delete(media).where(and(eq(media.invitationId, invitation.id), inArray(media.r2Key, [key]))),
-  ]);
-  await deleteFiles([key]).catch(() => {});
+  await db
+    .update(invitations)
+    .set({ config: { ...invitation.config, gallery } })
+    .where(eq(invitations.id, invitation.id));
+  // Seul un fichier rangé pour CETTE invitation est effacé : l'adresse vient du navigateur.
+  const removed = await db
+    .delete(media)
+    .where(
+      and(eq(media.invitationId, invitation.id), eq(media.kind, "photo"), eq(media.r2Key, key)),
+    )
+    .returning({ key: media.r2Key });
+  await deleteFiles(removed.map((r) => r.key)).catch(() => {});
   return { ok: true as const };
 }

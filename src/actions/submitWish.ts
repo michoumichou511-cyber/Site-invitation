@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests, wishes } from "@/db/schema";
 import { GUEST_CODE_RE } from "@/invitation/engine/codes";
+import { genericAccess } from "@/invitation/server/access";
 import { loadInvitation } from "@/invitation/server/load";
 import { rateLimit, verifyTurnstile } from "@/lib/security";
 
@@ -42,6 +43,7 @@ export async function submitWish(raw: z.input<typeof input>): Promise<WishResult
     });
     guestId = guest?.id ?? null;
   }
+  if (!guestId && (await genericAccess(inv)) !== "ok") return { ok: false, error: "notfound" };
   const [row] = await db
     .insert(wishes)
     .values({ invitationId: inv.id, guestId, name: data.name, message: data.message })

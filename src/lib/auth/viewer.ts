@@ -13,6 +13,9 @@ export type Viewer = {
   twoFactorEnabled: boolean;
 };
 
+/** Admin complet : rôle admin ET double authentification active. */
+export const isFullAdmin = (v: Viewer | null) => v?.role === "admin" && v.twoFactorEnabled;
+
 /** Utilisateur connecté avec son profil métier (rôle), ou null. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const session = await getSession();

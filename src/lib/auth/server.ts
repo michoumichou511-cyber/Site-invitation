@@ -2,9 +2,12 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { getDb, getEnv, schema } from "@/db";
+import { user } from "@/db/auth-schema";
+import { profiles } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { publicBaseUrl } from "@/lib/url";
 import { authOptions } from "./options";
@@ -23,6 +26,16 @@ export const takeMagicLink = (email: string) => {
 export const NO_EMAIL_DOMAIN = "@whatsapp.invalid";
 
 async function sendMagicLink({ email, url }: { email: string; url: string }) {
+  // Pas de lien pour une adresse inconnue (spam), ni pour un admin : ce lien sauterait sa double
+  // authentification. La réponse du site reste la même, pour ne rien révéler.
+  const db = await getDb();
+  const account = await db
+    .select({ role: profiles.role })
+    .from(user)
+    .leftJoin(profiles, eq(profiles.userId, user.id))
+    .where(eq(user.email, email.toLowerCase()))
+    .get();
+  if (!account || account.role === "admin") return;
   lastLinks.set(email, url);
   if (email.endsWith(NO_EMAIL_DOMAIN)) return;
   await sendEmail({

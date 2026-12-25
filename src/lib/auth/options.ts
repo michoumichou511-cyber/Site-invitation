@@ -33,6 +33,8 @@ export function authOptions(sendMagicLink: MagicLinkSender) {
     plugins: [
       magicLink({
         expiresIn: 60 * 15,
+        // Les comptes clients sont créés à la livraison : un inconnu ne s'en crée pas un.
+        disableSignUp: true,
         sendMagicLink: ({ email, url }) => sendMagicLink({ email, url }),
       }),
       twoFactor({ issuer: "Lou'lou'a" }),

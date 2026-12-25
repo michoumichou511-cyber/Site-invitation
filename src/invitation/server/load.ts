@@ -3,7 +3,7 @@ import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
 import { events, invitations, templates, wishes } from "@/db/schema";
-import { getViewer } from "@/lib/auth/viewer";
+import { getViewer, isFullAdmin } from "@/lib/auth/viewer";
 import type { BaseConfig } from "../engine/config";
 import { isDemoSlug, isEventPast, shiftDemoDates } from "../engine/rules";
 import type { ViewEvent, ViewWish } from "../engine/types";
@@ -51,7 +51,7 @@ export const loadInvitation = cache(async function loadInvitation(
   if (!inv.isPublished) {
     const viewer = await getViewer();
     const allowed =
-      viewer && (viewer.role === "admin" || (viewer.profileId && viewer.profileId === inv.ownerId));
+      viewer && (isFullAdmin(viewer) || (viewer.profileId && viewer.profileId === inv.ownerId));
     if (!allowed) return null;
   }
 

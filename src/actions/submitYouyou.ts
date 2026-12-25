@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests, wishes } from "@/db/schema";
 import { GUEST_CODE_RE } from "@/invitation/engine/codes";
+import { genericAccess } from "@/invitation/server/access";
 import { loadInvitation } from "@/invitation/server/load";
 import { deleteFiles, MediaError, storeFile } from "@/lib/media";
 import { rateLimit, verifyTurnstile } from "@/lib/security";
@@ -60,6 +61,7 @@ export async function submitYouyou(form: FormData): Promise<YouyouResult> {
     });
     guestId = guest?.id ?? null;
   }
+  if (!guestId && (await genericAccess(inv)) !== "ok") return { ok: false, error: "closed" };
 
   let key: string;
   try {

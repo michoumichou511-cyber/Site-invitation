@@ -22,7 +22,7 @@ export const draftEventSchema = z.object({
     .refine(
       (u) =>
         u === "" ||
-        /^https:\/\/(maps\.app\.goo\.gl|(www\.)?google\.[a-z.]+\/maps|goo\.gl\/maps|waze\.com)\//.test(
+        /^https:\/\/(maps\.app\.goo\.gl|(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})\/maps|goo\.gl\/maps|waze\.com)\//.test(
           u,
         ),
       {

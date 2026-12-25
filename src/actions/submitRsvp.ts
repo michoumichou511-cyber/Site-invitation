@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { guests, rsvps } from "@/db/schema";
 import { GUEST_CODE_RE } from "@/invitation/engine/codes";
 import { clampSeats, rsvpState } from "@/invitation/engine/rules";
+import { genericAccess } from "@/invitation/server/access";
 import { loadInvitation } from "@/invitation/server/load";
 import { rateLimit } from "@/lib/security";
 
@@ -76,7 +77,7 @@ export async function submitRsvp(raw: z.input<typeof input>): Promise<RsvpResult
     return { ok: true, answer: data.answer, seats };
   }
 
-  if (!inv.allowGenericLink) return { ok: false, error: "notfound" };
+  if ((await genericAccess(inv)) !== "ok") return { ok: false, error: "notfound" };
   const seats = clampSeats(data.answer, data.seats, inv.config.genericMaxSeats);
   await db.insert(rsvps).values({
     invitationId: inv.id,
