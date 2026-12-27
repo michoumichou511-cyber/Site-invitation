@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMOS } from "@/invitation/demos";
-import { orderAmount, PACK_PRICES, startingAmount } from "@/lib/orders/pricing";
+import { hasReplies, orderAmount, PACK_PRICES, startingAmount } from "@/lib/orders/pricing";
 
 describe("prix des commandes", () => {
   it("garde les prix des packs pour un modèle standard", () => {
@@ -21,5 +21,13 @@ describe("prix des commandes", () => {
       expect(from).toBe(orderAmount("essentiel", template.basePriceDa));
       expect(from).toBeGreaterThanOrEqual(PACK_PRICES.essentiel);
     }
+  });
+
+  it("réserve les réponses des invités aux packs à partir de Premium", () => {
+    expect(["essentiel", "premium", "prestige"].map((p) => hasReplies(p as never))).toEqual([
+      false,
+      true,
+      true,
+    ]);
   });
 });

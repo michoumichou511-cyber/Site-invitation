@@ -6,9 +6,10 @@ import { events } from "@/db/schema";
 import type { BaseConfig } from "@/invitation/engine/config";
 import { invitationDicts } from "@/invitation/server/page";
 import { requireOwnedInvitation } from "@/lib/auth/client-guard";
+import { hasReplies } from "@/lib/orders/pricing";
 import { PROGRAM_TITLES } from "@/lib/orders/programTitles";
 import { siteUrl } from "@/lib/orders/notify";
-import { arefRuqaa, pinyonScript } from "@/app/fonts";
+import { arefRuqaa, pinyonScript } from "@/app/fonts-invitation";
 import "@/invitation/invitation.css";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ const algiers = (ms: number) => {
 export default async function EditPage({ params }: PageProps<"/[locale]/compte/invitations/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const { db, invitation, template } = await requireOwnedInvitation(locale, id);
+  const { db, invitation, template, order } = await requireOwnedInvitation(locale, id);
   const rows = await db
     .select()
     .from(events)
@@ -76,6 +77,7 @@ export default async function EditPage({ params }: PageProps<"/[locale]/compte/i
         programTitles={PROGRAM_TITLES}
         dicts={invitationDicts}
         slug={invitation.slug}
+        replies={hasReplies(order.pack)}
         link={await siteUrl(`/i/${invitation.slug}`)}
       />
     </div>

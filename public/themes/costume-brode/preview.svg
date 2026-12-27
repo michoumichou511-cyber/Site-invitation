@@ -1,11 +1,14 @@
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 570' width='270' height='570'>
-<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#F7F3EA'/><stop offset='1' stop-color='#E6DECF'/></linearGradient></defs>
-<rect width='270' height='570' fill='url(#g)'/>
-<path d='M0 150L135 262 270 150' fill='none' stroke='#C9A24A' stroke-width='7' opacity='.75'/>
-<path d='M0 162L135 274 270 162' fill='none' stroke='#8A6A2A' stroke-width='1' stroke-dasharray='5 4'/>
-<path d='M118 318L62 392' stroke='#7A1220' stroke-width='3'/><path d='M62 388l12 10-16 40-32-22z' fill='#7A1220'/>
-<circle cx='135' cy='285' r='38' fill='#6B1224'/><circle cx='135' cy='285' r='29' fill='none' stroke='#8E2A38' stroke-width='1.5'/>
-<g fill='none' stroke='#A24450' stroke-width='1.6'><rect x='122' y='272' width='26' height='26'/><rect x='122' y='272' width='26' height='26' transform='rotate(45 135 285)'/></g>
-<text x='150' y='420' text-anchor='middle' font-family='Georgia, serif' font-style='italic' font-size='42' fill='#6B1224'>Ilyes</text>
-<path d='M270 380L214 372 150 570H270z' fill='#5A0E1C'/><path d='M262 392L224 386 168 560' fill='none' stroke='#C9A24A' stroke-width='3'/>
+<defs><linearGradient id='v' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1B2F62'/><stop offset='1' stop-color='#0A1430'/></linearGradient></defs>
+<rect width='270' height='570' fill='#F1EADB'/>
+<g id='p'><path d='M0 0h74c4 70 28 115 60 150v312c0 40-20 74-60 86H0z' fill='url(#v)' stroke='#D9B25F' stroke-width='4'/>
+<path d='M58 0c4 74 26 122 58 160v294c0 34-16 62-48 74H0' fill='none' stroke='#C9A24A' stroke-width='2'/>
+<path d='M46 0c4 80 24 130 54 168v282c0 28-12 50-38 60H0' fill='none' stroke='#C9A24A' stroke-width='5' stroke-dasharray='1 9' stroke-linecap='round'/>
+<path d='M36 300c10-40-10-60 0-100M36 270c-22-24-30 0-18 4M36 270c22-24 30 0 18 4M36 235c-18-20-26 0-14 4M36 235c18-20 26 0 14 4M36 200l-7-18 7-14 7 14z' fill='none' stroke='#E3C27E' stroke-width='3.5' stroke-linecap='round'/></g>
+<use href='#p' transform='matrix(-1 0 0 1 270 0)'/>
+<g stroke='#E3C27E' stroke-width='3'><path d='M92 180h86M92 218h86M92 256h86M92 294h86'/></g>
+<g fill='#D9B25F' stroke='#8A6420'><circle cx='135' cy='180' r='8'/><circle cx='135' cy='218' r='8'/><circle cx='135' cy='256' r='8'/><circle cx='135' cy='294' r='8'/></g>
+<path d='M64 322h142a11 11 0 0 0 11 11v112a11 11 0 0 0-11 11H64a11 11 0 0 0-11-11V333a11 11 0 0 0 11-11z' fill='#F8F1E2'/>
+<path d='M70 329h130a11 11 0 0 0 10 10v100a11 11 0 0 0-10 10H70a11 11 0 0 0-10-10V339a11 11 0 0 0 10-10z' fill='none' stroke='#C9A24A'/>
+<text x='135' y='405' text-anchor='middle' font-family='Georgia, serif' font-style='italic' font-size='44' fill='#14224A'>Ilyes</text>
 </svg>

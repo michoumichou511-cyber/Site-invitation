@@ -1960,6 +1960,10 @@
   width: 100%;
   margin-top: 8px;
 }
+/* trois dossiers (pack sans réponses) : le dernier prend toute la largeur */
+.uni-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .uni .uni-folder {
   position: relative;
   min-height: 118px;

@@ -3,6 +3,7 @@
 import "./rabat.css";
 import type { CSSProperties } from "react";
 import { PhotoDepth } from "./PhotoDepth";
+import { VestScene } from "./VestScene";
 
 /**
  * Invitations « photo » (écrin, parchemin, fanous, jardin de verre) : la photo du modèle
@@ -25,6 +26,8 @@ type Scene = {
   boxes: Box[];
   fx: "sparkle" | "sand" | "flame" | "petals";
   tall?: number;
+  /** Gilet à deux pans qui s'écartent (VestScene) : le texte est sur son étiquette. */
+  vest?: boolean;
   /** Rabat et pochette en deux images séparées (rabat.webp, corps.webp) : bords en % de la photo. */
   layers?: { corps: number; rabat: number };
   /** Centre du sceau lisse, où les initiales sont gravées (% de la photo, taille en cqw). */
@@ -67,9 +70,9 @@ export const SCENES: Record<string, Scene> = {
   },
   "costume-brode": {
     fx: "sparkle",
-    tall: 2.165,
-    boxes: [{ x: 25, y: 66, w: 50, h: 10, color: "#6b1224", size: 17 }],
-    hint: { x: 6, y: 78, w: 62 },
+    tall: 2.1667,
+    vest: true,
+    boxes: [],
   },
   "emeraude-arche": {
     fx: "sparkle",
@@ -104,15 +107,21 @@ export function PhotoScene({
   slug,
   names,
   initials,
+  greeting,
   hint,
 }: {
   slug: string;
   names: string;
   initials?: string;
+  greeting?: string;
   hint?: string;
 }) {
   const scene = SCENES[slug];
   if (!scene) return null;
+  if (scene.vest && scene.tall)
+    return (
+      <VestScene slug={slug} ratio={scene.tall} names={names} greeting={greeting} hint={hint} />
+    );
   const parts = names.split(/ & | و /);
   const longest = Math.max(...parts.map((p) => p.length));
   /** Enveloppe vue de près : un prénom composé long passe sur deux lignes, pour rester lisible. */

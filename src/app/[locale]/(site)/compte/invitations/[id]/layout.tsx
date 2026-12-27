@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TabsNav } from "@/components/account/TabsNav";
 import { Link } from "@/i18n/navigation";
 import { requireOwnedInvitation } from "@/lib/auth/client-guard";
+import { hasReplies } from "@/lib/orders/pricing";
 
 export default async function InvitationSpaceLayout({
   children,
@@ -30,8 +31,12 @@ export default async function InvitationSpaceLayout({
       <TabsNav
         tabs={[
           { href: base, label: t("tabs.edit") },
-          { href: `${base}/invites`, label: t("tabs.guests") },
-          { href: `${base}/reponses`, label: t("tabs.answers") },
+          ...(hasReplies(order.pack)
+            ? [
+                { href: `${base}/invites`, label: t("tabs.guests") },
+                { href: `${base}/reponses`, label: t("tabs.answers") },
+              ]
+            : []),
           { href: `${base}/voeux`, label: t("tabs.wishes") },
           ...(order.pack === "prestige"
             ? [{ href: `${base}/entree`, label: t("tabs.entry") }]

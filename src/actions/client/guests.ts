@@ -5,6 +5,7 @@ import { z } from "zod";
 import { guests } from "@/db/schema";
 import { randomCode } from "@/invitation/engine/codes";
 import { getOwnedInvitation } from "@/lib/auth/access";
+import { hasReplies } from "@/lib/orders/pricing";
 import { guestInputSchema } from "@/lib/guests/import";
 
 const MAX_GUESTS = 2000;
@@ -15,7 +16,7 @@ type Result =
 /** Client : ajoute un ou plusieurs invités (import Excel/CSV), chacun avec un code de 10 caractères. */
 export async function importGuests(invitationId: string, raw: unknown[]): Promise<Result> {
   const owned = await getOwnedInvitation(z.uuid().parse(invitationId));
-  if (!owned) return { ok: false, error: "forbidden" };
+  if (!owned || !hasReplies(owned.order.pack)) return { ok: false, error: "forbidden" };
   const parsed = z.array(guestInputSchema).min(1).max(1000).safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { db, invitation } = owned;

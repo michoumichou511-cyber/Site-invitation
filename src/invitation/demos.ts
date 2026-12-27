@@ -134,8 +134,8 @@ export const DEMOS = [
       slug: "costume-brode",
       name: { fr: "Costume brodé", ar: "البدلة المطرّزة" },
       description: {
-        fr: "Une enveloppe scellée à la cire, un pompon de soie, puis le gilet de velours et la chéchia : la fête de la circoncision.",
-        ar: "ظرف مختوم بالشمع وشرّابة من حرير، ثم الصدرية المخملية والشاشية: حفل الطهارة.",
+        fr: "Un petit gilet de velours bleu nuit brodé d'or s'ouvre sur la carte : costume, chéchia et bougies pour la fête de la circoncision.",
+        ar: "صدرية صغيرة من المخمل الأزرق الليلي مطرّزة بالذهب تنفتح على البطاقة: البدلة والشاشية والشموع لحفل الطهارة.",
       },
       eventTypes: ["circoncision"],
       style: "costume",
@@ -154,7 +154,13 @@ export const DEMOS = [
         ar: "يسعد عائلة حمدي دعوتكم إلى حفل طهارة ابنها",
       },
       details: {
-        parents: { first: { fr: "M. et Mme Hamdi", ar: "السيد والسيدة حمدي" } },
+        places: [
+          {
+            venue: "Salle El Bahdja",
+            name: { fr: "Salle El Bahdja", ar: "قاعة البهجة" },
+            address: { fr: "Kouba, Alger", ar: "القبة، الجزائر العاصمة" },
+          },
+        ],
       },
       basmala: true,
       verse: null,

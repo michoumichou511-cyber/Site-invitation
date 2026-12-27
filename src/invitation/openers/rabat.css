@@ -96,18 +96,6 @@
     transform: translateY(var(--fin, 72%));
   }
 }
-/* Texte posé sur le papier clair, bouton de la couleur du sceau. */
-.photo-costume-brode {
-  background: #e9e1d2;
-}
-.photo-costume-brode .photo-greet {
-  color: #6b1224;
-  text-shadow: none;
-}
-.photo-costume-brode .photo-hint {
-  background: #6b1224;
-  text-shadow: none;
-}
 
 /* Phrase d'ouverture écrite sous l'objet : toute l'enveloppe se touche. */
 .photo-line {

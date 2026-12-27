@@ -11,6 +11,7 @@ import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
 import type { ScrapView } from "./Scrapbook";
+import { placeOf } from "../engine/place";
 
 const FOLDERS: { view: Exclude<ScrapView, "table">; key: string; tone: string }[] = [
   { view: "details", key: "folderProgram", tone: "a" },
@@ -41,6 +42,7 @@ export function Folders({
   const base = `/themes/${art}`;
   const { config, events } = vm;
   const first = events[0];
+  const replies = vm.rsvp.kind !== "off"; // pack Essentiel : pas de dossier « Je réponds »
   const top = useRef<HTMLDivElement>(null);
   const seen = useRef(false);
   const names = [config.names.first[lang], config.names.second?.[lang]]
@@ -96,7 +98,7 @@ export function Folders({
               {formatLongDate(first.startsAt, lang)} · <bdi>{formatTime(first.startsAt, lang)}</bdi>
             </p>
           )}
-          {first?.venueName && <p className="uni-where">{first.venueName}</p>}
+          {first?.venueName && <p className="uni-where">{placeOf(vm, first, lang).name}</p>}
         </header>
 
         {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
@@ -109,7 +111,7 @@ export function Folders({
         />
 
         <div className="uni-grid">
-          {FOLDERS.map((f) => (
+          {FOLDERS.filter((f) => f.view !== "rsvp" || replies).map((f) => (
             <button
               key={f.view}
               type="button"
@@ -143,7 +145,7 @@ export function Folders({
         </>,
       )}
       {windowFor("venue", "folderVenue", <Venue {...props} />)}
-      {windowFor("rsvp", "folderRsvp", rsvp)}
+      {replies && windowFor("rsvp", "folderRsvp", rsvp)}
       {windowFor(
         "story",
         "folderStory",

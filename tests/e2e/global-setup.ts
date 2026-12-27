@@ -7,6 +7,7 @@ export const ADMINS = {
   account: { email: "admin2@louloua.test", password: "motdepasse-admin-local-2" },
   entry: { email: "admin3@louloua.test", password: "motdepasse-admin-local-3" },
   access: { email: "admin4@louloua.test", password: "motdepasse-admin-local-4" },
+  packs: { email: "admin5@louloua.test", password: "motdepasse-admin-local-5" },
 };
 
 /** Base locale prête : migrations, démos, admin de test sans 2FA (activée pendant le test). */

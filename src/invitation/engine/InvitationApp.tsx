@@ -13,19 +13,7 @@ import { defaultTrack } from "./tracks";
 import { paletteVars, type ThemeDefinition } from "./theme";
 import type { InvitationViewModel } from "./types";
 import { useReveal } from "./useReveal";
-import { Doors } from "../openers/Doors";
-import { Envelope } from "../openers/Envelope";
-import { Gift } from "../openers/Gift";
-import { Letter } from "../openers/Letter";
-import { BookPages } from "../layouts/BookPages";
-import { CardDeck } from "../layouts/CardDeck";
-import { Carte } from "../layouts/Carte";
-import { Folders } from "../layouts/Folders";
-import { Scrapbook, type ScrapView } from "../layouts/Scrapbook";
-import { BookCover } from "../openers/BookCover";
-import { CloudOpen } from "../openers/CloudOpen";
-import { Disc } from "../openers/Disc";
-import { Lantern } from "../openers/Lantern";
+import type { ScrapView } from "../layouts/Scrapbook";
 import { Candle } from "../sections/Candle";
 import { Closing } from "../sections/Closing";
 import { Countdown } from "../sections/Countdown";
@@ -36,8 +24,24 @@ import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
-import { PhotoOpener } from "../openers/PhotoOpener";
-import { PhotoScene } from "../openers/PhotoScene";
+
+// Une invitation ne télécharge que son ouverture et sa mise en page (JS initial < 150 Ko). Le HTML
+// du serveur les contient déjà.
+const Doors = dynamic(() => import("../openers/Doors").then((m) => m.Doors));
+const Envelope = dynamic(() => import("../openers/Envelope").then((m) => m.Envelope));
+const Gift = dynamic(() => import("../openers/Gift").then((m) => m.Gift));
+const Letter = dynamic(() => import("../openers/Letter").then((m) => m.Letter));
+const BookCover = dynamic(() => import("../openers/BookCover").then((m) => m.BookCover));
+const CloudOpen = dynamic(() => import("../openers/CloudOpen").then((m) => m.CloudOpen));
+const Disc = dynamic(() => import("../openers/Disc").then((m) => m.Disc));
+const Lantern = dynamic(() => import("../openers/Lantern").then((m) => m.Lantern));
+const PhotoOpener = dynamic(() => import("../openers/PhotoOpener").then((m) => m.PhotoOpener));
+const PhotoScene = dynamic(() => import("../openers/PhotoScene").then((m) => m.PhotoScene));
+const BookPages = dynamic(() => import("../layouts/BookPages").then((m) => m.BookPages));
+const CardDeck = dynamic(() => import("../layouts/CardDeck").then((m) => m.CardDeck));
+const Carte = dynamic(() => import("../layouts/Carte").then((m) => m.Carte));
+const Folders = dynamic(() => import("../layouts/Folders").then((m) => m.Folders));
+const Scrapbook = dynamic(() => import("../layouts/Scrapbook").then((m) => m.Scrapbook));
 
 const Ornaments3D = dynamic(() => import("./Ornaments3D"), { ssr: false });
 

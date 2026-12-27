@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { guests, rsvps, wishes } from "@/db/schema";
 import { getOwnedInvitation } from "@/lib/auth/access";
+import { hasReplies } from "@/lib/orders/pricing";
 
 const manualInput = z.object({
   invitationId: z.uuid(),
@@ -19,7 +20,8 @@ export async function addManualRsvp(raw: z.input<typeof manualInput>) {
   const data = manualInput.safeParse(raw);
   if (!data.success) return { ok: false as const, error: "invalid" as const };
   const owned = await getOwnedInvitation(data.data.invitationId);
-  if (!owned) return { ok: false as const, error: "forbidden" as const };
+  if (!owned || !hasReplies(owned.order.pack))
+    return { ok: false as const, error: "forbidden" as const };
   const { db, invitation } = owned;
   const { guestId, name, answer, message } = data.data;
   let seats = answer === "non" ? 0 : Math.max(1, data.data.seats);

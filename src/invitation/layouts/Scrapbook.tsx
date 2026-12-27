@@ -10,6 +10,7 @@ import { Guestbook } from "../sections/Guestbook";
 import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
+import { placeOf } from "../engine/place";
 import { Venue } from "../sections/Venue";
 
 export type ScrapView = "table" | "details" | "venue" | "rsvp" | "story";
@@ -121,16 +122,18 @@ export function Scrapbook({
           <div className="inv-reveal scrap-card scrap-date">
             <span className="d1">{formatLongDate(first.startsAt, lang)}</span>
             <bdi className="d2">{formatTime(first.startsAt, lang)}</bdi>
-            {first.venueName && <span className="d3">{first.venueName}</span>}
+            {first.venueName && <span className="d3">{placeOf(vm, first, lang).name}</span>}
           </div>
         )}
 
-        <button type="button" className="inv-reveal scrap-mail" onClick={() => onView("rsvp")}>
-          <span className="scrap-mail-title">{t("scrapRsvp")}</span>
-          <span className="scrap-hint">{t("scrapTap")}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
-          <img src={`${base}/sceau.webp`} alt="" width={64} height={64} loading="lazy" />
-        </button>
+        {vm.rsvp.kind !== "off" && (
+          <button type="button" className="inv-reveal scrap-mail" onClick={() => onView("rsvp")}>
+            <span className="scrap-mail-title">{t("scrapRsvp")}</span>
+            <span className="scrap-hint">{t("scrapTap")}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
+            <img src={`${base}/sceau.webp`} alt="" width={64} height={64} loading="lazy" />
+          </button>
+        )}
 
         <div className="inv-reveal scrap-pair">
           <button type="button" className="scrap-heart" onClick={() => onView("story")}>

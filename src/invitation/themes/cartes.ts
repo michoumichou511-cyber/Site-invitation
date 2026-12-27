@@ -38,6 +38,28 @@ const VELOURS = (
   band: CarteSheet["band"],
 ): CarteSheet => ({ src: `/themes/emeraude-arche/${nom}.webp`, ratio, zone, band });
 
+/** Encres bleu nuit quand le texte est posé sur l'ivoire. */
+const GILET_PAPIER = {
+  ground: "#DCCDB4",
+  groundDeep: "#F8F1E2",
+  accent: "#6B4A12",
+  soft: "#1B2A52",
+  bright: "#14224A",
+};
+const GILET = (
+  nom: string,
+  ratio: number,
+  zone: CarteSheet["zone"],
+  band: CarteSheet["band"],
+  papier = false,
+): CarteSheet => ({
+  src: `/themes/costume-brode/${nom}.webp`,
+  ratio,
+  zone,
+  band,
+  ...(papier ? { colors: GILET_PAPIER, error: LIGHT_ERROR } : {}),
+});
+
 export const CARTES = {
   mariage: {
     // Le texte commence sous l'arc ; des roses montent en bas à droite : date et lieu plus étroits.
@@ -213,30 +235,46 @@ export const CARTES = {
     surround: "#B9CBD8",
     error: LIGHT_ERROR,
   },
+  // Petit gilet de velours bleu nuit brodé d'or : un décor par écran (public/themes/costume-brode/).
   circoncision: {
     cover: {
-      src: "/canva/circoncision/carte.webp",
-      zone: { top: 0.203, side: 0.148, bottom: 0.339 },
-      band: [0.24, 0.66],
+      ...GILET("carte", 2.1667, { top: 0.1, side: 0.155, bottom: 0.27 }, [0.24, 0.6], true),
+      footWidth: 0.69,
+      basmala: 8,
     },
     page: {
-      src: "/canva/circoncision/page.webp",
-      zone: { top: 0.2, side: 0.12, bottom: 0.375 },
-      band: [0.24, 0.76],
+      ...GILET("brandebourgs", 1.7593, { top: 0.17, side: 0.13, bottom: 0.17 }, [0.2, 0.8]),
+      min: 1.3,
+    },
+    pages: {
+      compte: GILET("palmettes", 1.3444, { top: 0.09, side: 0.08, bottom: 0.57 }, [0.03, 0.36]),
+      programme: GILET(
+        "programme",
+        1.8,
+        { top: 0.17, side: 0.12, bottom: 0.26 },
+        [0.2, 0.68],
+        true,
+      ),
+      lieu: GILET("chemin", 1.9, { top: 0.58, side: 0.09, bottom: 0.05 }, [0.8, 0.97]),
+      reponse: {
+        ...GILET("reponse", 1.8, { top: 0.13, side: 0.16, bottom: 0.13 }, [0.25, 0.75], true),
+        min: 1.2,
+      },
+      youyou: GILET("musiciens", 1.9, { top: 0.07, side: 0.1, bottom: 0.43 }, [0.05, 0.45]),
     },
     colors: {
-      ground: "#E1CDAB",
-      groundDeep: "#F7EBD3",
-      accent: "#6B4C10",
-      soft: "#6B1224",
-      bright: "#6B1224",
+      ground: "#142346",
+      groundDeep: "#060C1E",
+      accent: "#E6C987",
+      soft: "#F1E8D6",
+      bright: "#F2D79A",
       paper: "#FFFDF9",
-      ink: "#2A0A12",
-      action: "#6B1224",
+      ink: "#14224A",
+      action: "#1B2F66",
       onAction: "#FFFFFF",
     },
-    surround: "#A98F68",
-    error: LIGHT_ERROR,
+    surround: "#060C1E",
+    error: DARK_ERROR,
   },
   anniversaire: {
     cover: {

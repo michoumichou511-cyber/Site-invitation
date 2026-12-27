@@ -20,7 +20,8 @@ export function PhotoOpener({
 }: OpenerProps) {
   const slug = art ?? "";
   /** Phrase écrite sur l'enveloppe elle-même, au lieu du bouton posé par-dessus. */
-  const line = Boolean(SCENES[slug]?.hint);
+  const vest = SCENES[slug]?.vest;
+  const line = vest || Boolean(SCENES[slug]?.hint);
   const { open, gone, trigger, swipe } = useOpener(
     { onOpen, onGone, demoRef },
     SCENES[slug]?.tall ? 1700 : 900,
@@ -41,12 +42,15 @@ export function PhotoOpener({
       onWheel={(e) => e.deltaY > 0 && trigger()}
     >
       {/* Même photo, floutée, derrière : le téléphone est rempli sans rogner la scène. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé */}
-      <img className="photo-backdrop" src={`/themes/${slug}/scene.webp`} alt="" />
+      {!vest && (
+        // eslint-disable-next-line @next/next/no-img-element -- WebP déjà optimisé
+        <img className="photo-backdrop" src={`/themes/${slug}/scene.webp`} alt="" />
+      )}
       <PhotoScene
         slug={slug}
         names={cardText}
         initials={initials}
+        greeting={greeting}
         hint={line ? t("openHintScene") : undefined}
       />
       <button
@@ -56,7 +60,7 @@ export function PhotoOpener({
         aria-label={t("openLabel")}
         onClick={trigger}
       >
-        {greeting && <span className="photo-greet">{greeting}</span>}
+        {greeting && !vest && <span className="photo-greet">{greeting}</span>}
         {!line && <span className="photo-hint">{t("openHintScene")}</span>}
       </button>
     </section>

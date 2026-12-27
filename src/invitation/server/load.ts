@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { events, invitations, orders, templates, wishes } from "@/db/schema";
 import { getViewer, isFullAdmin } from "@/lib/auth/viewer";
+import { hasReplies } from "@/lib/orders/pricing";
 import type { BaseConfig } from "../engine/config";
 import { isDemoSlug, isEventPast, shiftDemoDates } from "../engine/rules";
 import type { ViewEvent, ViewWish } from "../engine/types";
@@ -80,6 +81,9 @@ export const loadInvitation = cache(async function loadInvitation(
   }));
   const isDemo = isDemoSlug(inv.slug);
   if (isDemo) list = shiftDemoDates(list, now);
+  // Pack Essentiel : ni réponses ni livre d'or. Décidé ici, donc aussi pour les envois (submitRsvp, submitWish).
+  else if (!hasReplies(row.pack))
+    config.sections = { ...config.sections, rsvp: false, guestbook: false };
 
   return {
     id: inv.id,

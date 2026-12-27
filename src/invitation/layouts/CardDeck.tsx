@@ -12,8 +12,7 @@ import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
 import type { ScrapView } from "./Scrapbook";
 
-const RSVP_CARD = 3;
-const COUNT = 5;
+const CARTE_REPONSE = 3;
 
 /**
  * Mise en page « Pile de cartes » (naissance) : cinq cartes empilées qu'on fait glisser
@@ -38,18 +37,22 @@ export function CardDeck({
   const { config } = vm;
   const dir = lang === "ar" ? -1 : 1;
   const [index, setIndex] = useState(0);
+  // Sans réponses (pack Essentiel), la carte « Répondre » disparaît de la pile.
+  const replies = vm.rsvp.kind !== "off";
+  const RSVP_CARD = replies ? CARTE_REPONSE : -1;
+  const COUNT = replies ? 5 : 4;
   const drag = useRef<{ x: number; id: number } | null>(null);
 
-  const go = useCallback((i: number) => setIndex(Math.max(0, Math.min(COUNT - 1, i))), []);
+  const go = useCallback((i: number) => setIndex(Math.max(0, Math.min(COUNT - 1, i))), [COUNT]);
 
   useEffect(() => {
     onView(index === RSVP_CARD ? "rsvp" : "table");
-  }, [index, onView]);
+  }, [index, onView, RSVP_CARD]);
   // Le moteur demande « rsvp » (bouton fixe, démo) : on ajuste l'état pendant le rendu.
   const [seenView, setSeenView] = useState(view);
   if (view !== seenView) {
     setSeenView(view);
-    if (view === "rsvp" && index !== RSVP_CARD) setIndex(RSVP_CARD);
+    if (replies && view === "rsvp" && index !== RSVP_CARD) setIndex(RSVP_CARD);
   }
 
   const style = (i: number) => {
@@ -124,10 +127,10 @@ export function CardDeck({
           t("bookPage", { n: 3, total: COUNT }),
           config.sections.venue ? <Venue {...props} /> : null,
         )}
-        {card(3, t("bookPage", { n: 4, total: COUNT }), rsvp)}
+        {replies && card(RSVP_CARD, t("bookPage", { n: RSVP_CARD + 1, total: COUNT }), rsvp)}
         {card(
-          4,
-          t("bookPage", { n: 5, total: COUNT }),
+          COUNT - 1,
+          t("bookPage", { n: COUNT, total: COUNT }),
           <>
             {config.sections.gallery && <Gallery {...props} style="polaroid" />}
             <Guestbook {...props} />

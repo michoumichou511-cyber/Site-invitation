@@ -1,5 +1,5 @@
 /**
- * Musiques réelles (Pixabay, usage commercial autorisé) : une par modèle, dans public/music/.
+ * Musiques réelles (Pixabay, usage commercial autorisé, ou créées pour le site) : une par modèle, dans public/music/.
  * Détail des morceaux et des auteurs : public/music/CREDITS.md. Un modèle absent d'ici garde
  * la mélodie générée (synth.ts). Un MP3 choisi par le client passe toujours avant.
  */
@@ -11,6 +11,7 @@ const TRACKS = new Set([
   "casbah",
   "ciel",
   "ciel-hortensia",
+  "costume-brode",
   "emeraude-arche",
   "henne-safran",
   "jardin-andalou",

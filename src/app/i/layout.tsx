@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { arefRuqaa, marcellus, pinyonScript, tajawalInvitation } from "../fonts";
+import { arefRuqaa, marcellus, pinyonScript, tajawalInvitation } from "../fonts-invitation";
 import { ErrorReporter, WebAnalytics } from "@/components/site/Monitoring";
 import "@/invitation/invitation.css";
 import { analyticsToken } from "@/lib/analytics";

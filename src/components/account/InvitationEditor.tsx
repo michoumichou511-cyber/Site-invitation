@@ -59,6 +59,7 @@ export function InvitationEditor({
   programTitles,
   dicts,
   slug,
+  replies,
   link,
 }: {
   invitationId: string;
@@ -68,6 +69,8 @@ export function InvitationEditor({
   programTitles: ProgramTitles;
   dicts: Dicts;
   slug: string;
+  /** Réponses des invités comprises dans le pack. */
+  replies: boolean;
   link: string;
 }) {
   const t = useTranslations("account.edit");
@@ -422,35 +425,40 @@ export function InvitationEditor({
           />
         )}
 
-        <fieldset className="space-y-3 rounded-card border border-wall bg-surface p-4">
-          <legend className="px-1 font-bold">{t("rsvp")}</legend>
-          <Toggle
-            label={t("rsvpOpen")}
-            checked={s.rsvpOpen}
-            onChange={(rsvpOpen) => update({ rsvpOpen })}
-          />
-          <Toggle
-            label={t("generic")}
-            checked={s.allowGenericLink}
-            onChange={(allowGenericLink) => update({ allowGenericLink })}
-          />
-          <TextField
-            label={t("deadline")}
-            type="date"
-            value={s.rsvpDeadline}
-            error={errors.replyBy && o(`more.${errors.replyBy}`)}
-            onChange={(rsvpDeadline) => update({ rsvpDeadline })}
-          />
-          <TextField
-            label={o("seats")}
-            help={o("seatsHelp")}
-            type="number"
-            min={1}
-            max={20}
-            value={String(s.genericMaxSeats)}
-            onChange={(v) => update({ genericMaxSeats: Math.min(20, Math.max(1, Number(v) || 1)) })}
-          />
-        </fieldset>
+        {/* Pack Essentiel : pas de réponses, et le lien commun est son seul lien. */}
+        {replies && (
+          <fieldset className="space-y-3 rounded-card border border-wall bg-surface p-4">
+            <legend className="px-1 font-bold">{t("rsvp")}</legend>
+            <Toggle
+              label={t("rsvpOpen")}
+              checked={s.rsvpOpen}
+              onChange={(rsvpOpen) => update({ rsvpOpen })}
+            />
+            <Toggle
+              label={t("generic")}
+              checked={s.allowGenericLink}
+              onChange={(allowGenericLink) => update({ allowGenericLink })}
+            />
+            <TextField
+              label={t("deadline")}
+              type="date"
+              value={s.rsvpDeadline}
+              error={errors.replyBy && o(`more.${errors.replyBy}`)}
+              onChange={(rsvpDeadline) => update({ rsvpDeadline })}
+            />
+            <TextField
+              label={o("seats")}
+              help={o("seatsHelp")}
+              type="number"
+              min={1}
+              max={20}
+              value={String(s.genericMaxSeats)}
+              onChange={(v) =>
+                update({ genericMaxSeats: Math.min(20, Math.max(1, Number(v) || 1)) })
+              }
+            />
+          </fieldset>
+        )}
 
         {vm && <ImageCardButton vm={{ ...vm, slug }} link={link} dicts={dicts} />}
 

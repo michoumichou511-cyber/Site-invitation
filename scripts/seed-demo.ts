@@ -5,6 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { demoPlaces } from "../src/invitation/demo-places.ts";
 import { DEMO_BASE_DATE, DEMOS } from "../src/invitation/demos.ts";
 
 const q = (v: unknown) =>
@@ -24,6 +25,8 @@ for (const demo of DEMOS) {
   const templateId = `tpl-${t.slug}`;
   const orderId = `order-${demo.slug}`;
   const invitationId = `inv-${demo.slug}`;
+  const details = "details" in demo.config ? demo.config.details : {};
+  const config = { ...demo.config, details: { places: demoPlaces(demo.events), ...details } };
 
   lines.push(
     `INSERT INTO templates (id, slug, name, description, event_types, style, tags, preview_image, base_price_da, badges, is_active, sort_order)
@@ -32,7 +35,7 @@ ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.des
     `INSERT OR IGNORE INTO orders (id, tracking_code, contact_name, contact_whatsapp, template_id, pack, amount_da, status, source)
 VALUES (${[orderId, `DEMO-${t.slug.toUpperCase()}`, "Démo", "+213000000000", templateId, "premium", 0, "livree", "demo"].map(q).join(", ")});`,
     `INSERT INTO invitations (id, order_id, template_id, slug, event_type, config, languages, is_published, published_at)
-VALUES (${[invitationId, orderId, templateId, demo.slug, demo.eventType, demo.config, ["fr", "ar"], true, DEMO_BASE_DATE].map(q).join(", ")})
+VALUES (${[invitationId, orderId, templateId, demo.slug, demo.eventType, config, ["fr", "ar"], true, DEMO_BASE_DATE].map(q).join(", ")})
 ON CONFLICT(slug) DO UPDATE SET config = excluded.config, event_type = excluded.event_type, is_published = 1, rsvp_open = 1, expires_at = NULL;`,
   );
   demo.events.forEach((e, i) => {

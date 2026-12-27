@@ -1,4 +1,5 @@
 import { BASMALA, VERSES } from "../engine/verses";
+import { placeOf } from "../engine/place";
 import type { SectionProps } from "./types";
 import { formatHijri, formatLongDate, formatTime } from "../engine/dates";
 
@@ -47,7 +48,7 @@ export function Hero({ vm, lang, t }: SectionProps) {
           <span className="d1">{formatLongDate(first.startsAt, lang)}</span>
           <bdi className="d1">{formatTime(first.startsAt, lang)}</bdi>
           {hijri && <span className="d2">{t("hijri", { date: hijri })}</span>}
-          {first.venueName && <span className="d3">{first.venueName}</span>}
+          {first.venueName && <span className="d3">{placeOf(vm, first, lang).name}</span>}
         </div>
       )}
       {verse && (

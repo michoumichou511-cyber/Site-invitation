@@ -86,7 +86,7 @@
 .inv[data-layout="carte"] .inv-tools {
   flex-direction: column;
   align-items: center;
-  inset-inline-end: 8px;
+  inset-inline-end: 4px;
 }
 .inv[data-layout="carte"] .inv-tools .inv-pill {
   width: 48px;
@@ -176,10 +176,10 @@
 
 /* ---------- Pages intérieures ---------- */
 .inv .carte h2 {
-  max-width: calc(100cqw - 128px);
+  max-width: calc(100cqw - 136px);
   margin: 0 auto clamp(16px, 6cqw, 28px);
   font-family: var(--inv-script);
-  font-size: clamp(34px, 12cqw, 56px);
+  font-size: clamp(32px, 11cqw, 54px);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: 0;
@@ -193,7 +193,6 @@
   line-height: 1.4;
 }
 .inv .carte .inv-verse {
-  max-width: none;
   font-size: clamp(21px, 6.4cqw, 30px);
   line-height: 1.9;
   color: var(--inv-bright);
@@ -206,6 +205,11 @@
 .inv .carte .inv-rule {
   display: none;
 }
+/* Mêmes marges pour les textes les plus larges : les boutons ne passent sur aucune lettre. */
+.inv .carte :is(.inv-verse, .inv-cd, .youyou > p:not([class])) {
+  max-width: calc(100cqw - 116px);
+  margin-inline: auto;
+}
 .inv .carte .inv-cd {
   gap: 4px;
 }
@@ -215,7 +219,7 @@
   background: none;
 }
 .inv .carte .inv-cd b {
-  font-size: clamp(30px, 10cqw, 46px);
+  font-size: clamp(28px, 9cqw, 44px);
 }
 .inv .carte .inv-cd span {
   font-size: 16px;
@@ -243,6 +247,12 @@
     radial-gradient(circle, var(--inv-accent) 2.6px, transparent 3.2px) top / 7px 7px no-repeat,
     radial-gradient(circle, var(--inv-accent) 2.6px, transparent 3.2px) bottom / 7px 7px no-repeat,
     linear-gradient(var(--inv-accent) 0 0) center / 1px calc(100% - 7px) no-repeat;
+}
+/* Costume brodé : un bouton tressé entre deux heures, comme sur le gilet. */
+.inv[data-art="costume-brode"] .carte .inv-prog li + li::before {
+  width: 34px;
+  height: 34px;
+  background: url("/themes/costume-brode/bouton.webp") center / contain no-repeat;
 }
 .inv .carte .inv-prog time {
   font-size: clamp(22px, 6.6cqw, 32px);

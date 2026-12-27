@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { SITE, waLink } from "@/config/site";
 import { DEMOS } from "@/invitation/demos";
 import { formatDa, getCatalog } from "@/lib/catalog";
-import { startingAmount } from "@/lib/orders/pricing";
+import { orderAmount, startingAmount } from "@/lib/orders/pricing";
 
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
@@ -74,6 +74,11 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
         <div className="tpl-stage space-y-2 md:sticky md:top-24">
           <span className="tpl-glow" aria-hidden="true" />
           <p className="relative text-center text-sm text-ink-soft">{t("demoHint")}</p>
+          <p className="relative text-center text-ink-soft">
+            {t("demoPack", {
+              price: c("da", { amount: formatDa(orderAmount("premium", item.basePriceDa)) }),
+            })}
+          </p>
           <PersonalDemo
             src={demo}
             title={item.name[lang]}

@@ -21,6 +21,9 @@ const RANK: Record<Pack, number> = { essentiel: 0, premium: 1, prestige: 2 };
 /** Un modèle peut exiger un pack minimum (ex. ouverture 3D = Prestige). */
 export const packAllowed = (pack: Pack, minPack: Pack) => RANK[pack] >= RANK[minPack];
 
+/** Réponses des invités, liens à leur prénom et livre d'or : à partir de Premium (propriétaire, 27/12/2026). */
+export const hasReplies = (pack: Pack) => packAllowed(pack, "premium");
+
 export function orderAmount(pack: Pack, templateBase: number) {
   // Le prix d'un modèle « à partir de » correspond au pack Essentiel ; les autres packs
   // ajoutent leur différence.

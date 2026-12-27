@@ -1,0 +1,148 @@
+/*
+ * Gilet brodé (VestScene) : seulement des déplacements et de l'opacité, fluides sur un petit
+ * téléphone. Places mesurées sur le rendu (design/costume-brode/gilet.py), en % de l'image.
+ */
+.is-vest {
+  perspective: 1500px;
+}
+.vest-art,
+.vest-shirt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vest-art {
+  transform-style: preserve-3d;
+}
+[dir="rtl"] .vest-art {
+  scale: -1 1;
+}
+/* Chaque pan couvre une moitié, plus la largeur des ganses. */
+.vest-half {
+  position: absolute;
+  top: 0;
+  width: 56.4815%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.vest-half.is-left {
+  inset: 0 auto auto 0;
+  transform-origin: 0 50%;
+}
+.vest-half.is-right {
+  inset: 0 0 auto auto;
+  transform-origin: 100% 50%;
+}
+.vest-tag {
+  position: absolute;
+  inset: 49.5726% 9.5% auto;
+  aspect-ratio: 1;
+  /* Elle pend au dernier bouton : c'est de là qu'elle se balance. */
+  transform-origin: 50% 2%;
+}
+.vest-tag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[dir="rtl"] .vest-tag img {
+  scale: -1 1;
+}
+.vest-label {
+  position: absolute;
+  inset: 33% 10% 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  text-align: center;
+  color: #14224a;
+}
+.vest-label p {
+  margin: 0;
+}
+.vest-names {
+  font-family: var(--font-pinyon), var(--font-aref-ruqaa), serif;
+  line-height: 1.08;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+[dir="rtl"] .vest-names {
+  font-family: var(--font-aref-ruqaa), var(--font-pinyon), serif;
+  line-height: 1.35;
+  -webkit-text-stroke: 0;
+}
+.vest-names span {
+  display: block;
+}
+.vest-greet,
+.vest-hint {
+  font-family: var(--inv-display);
+  line-height: 1.35;
+}
+.vest-greet {
+  max-width: 56cqw;
+  font-size: max(16px, 4.6cqw);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.vest-hint {
+  font-size: max(20px, 5.4cqw);
+  white-space: nowrap;
+  color: #6b4a12;
+}
+.photo-costume-brode {
+  background: #0a1430;
+}
+.photo-intro.is-open:has(.is-vest) {
+  background: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-intro.is-open .vest-tag {
+    animation: vest-tag 0.5s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  }
+  .photo-intro.is-open .vest-shirt {
+    animation: vest-shirt 0.6s ease 0.45s both;
+  }
+  .photo-intro.is-open .vest-half {
+    will-change: transform;
+    animation: vest-left 1.4s cubic-bezier(0.62, 0, 0.22, 1) 0.2s both;
+  }
+  .photo-intro.is-open .vest-half.is-right {
+    animation-name: vest-right;
+  }
+}
+@keyframes vest-tag {
+  30% {
+    transform: rotate(-3deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(16%) rotate(5deg);
+    opacity: 0;
+  }
+}
+@keyframes vest-shirt {
+  to {
+    opacity: 0;
+  }
+}
+/* Le tissu cède d'abord un peu, puis s'écarte en tournant sur la couture de côté. */
+@keyframes vest-left {
+  16% {
+    transform: translateX(-1.4%) rotateY(-4deg);
+  }
+  to {
+    transform: translateX(-104%) rotateY(-46deg);
+  }
+}
+@keyframes vest-right {
+  16% {
+    transform: translateX(1.4%) rotateY(4deg);
+  }
+  to {
+    transform: translateX(104%) rotateY(46deg);
+  }
+}

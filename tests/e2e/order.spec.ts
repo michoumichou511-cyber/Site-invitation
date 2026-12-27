@@ -8,7 +8,7 @@ test("commande : assistant → aperçu avec filigrane → pack → reçu → sui
   await expect(page.getByRole("heading", { level: 1, name: /Yacine/ })).toBeVisible();
   await expect(page.locator(".inv-watermark")).toHaveText("Aperçu");
   await expect(
-    page.getByText("Aperçu : les réponses s'ouvriront à la publication."),
+    page.getByText("Aperçu : avec le pack Premium, vos invités répondent ici."),
   ).toBeAttached();
 
   const code = await orderToPayment(page);

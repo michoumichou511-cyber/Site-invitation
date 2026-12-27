@@ -11,8 +11,12 @@ import { loadInvitation } from "./load";
 /** Au-delà, WhatsApp coupe le titre. */
 const TITLE_MAX = 45;
 
+/** « Mariage de Anis » devient « Mariage d'Anis ». */
+const elide = (title: string, lang: string) =>
+  lang === "fr" ? title.replace(/ de (?=[aeiouàâäéèêëîïôöûü])/i, " d'") : title;
+
 /**
- * Titre et aperçu WhatsApp : « Mariage de Amine & Sara », ou « دعوة من عائلة … » si l'invitation
+ * Titre et aperçu WhatsApp : « Mariage d'Amine & Sara », ou « دعوة من عائلة … » si l'invitation
  * s'ouvre en arabe. Jamais indexé.
  */
 export async function invitationMetadata(slug: string, asked?: string): Promise<Metadata> {
@@ -34,7 +38,7 @@ export async function invitationMetadata(slug: string, asked?: string): Promise<
   const title =
     invited && invited.length <= TITLE_MAX
       ? invited
-      : format(titles[inv.eventType] ?? "{names}", { names });
+      : elide(format(titles[inv.eventType] ?? "{names}", { names }), lang);
   // Aperçu du lien sur WhatsApp : l'image du modèle (sans prénoms), sinon celle du site.
   const art = getThemeEntry(inv.theme)?.theme.art;
   const image = { url: art ? `/themes/${art}/og.jpg` : "/og.jpg", width: 1200, height: 630 };

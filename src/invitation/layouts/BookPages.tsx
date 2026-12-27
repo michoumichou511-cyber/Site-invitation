@@ -12,8 +12,8 @@ import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
 import type { ScrapView } from "./Scrapbook";
 
-const RSVP_PAGE = 3;
-const PAGE_COUNT = 5;
+/** Page « Répondre » ; sans réponses (pack Essentiel), elle disparaît et le livre a une page de moins. */
+const PAGE_REPONSE = 3;
 
 /**
  * Mise en page « Livre » : cinq pages qu'on feuillette d'un geste (défilement horizontal accroché),
@@ -40,14 +40,24 @@ export function BookPages({
   const pages = useRef<(HTMLElement | null)[]>([]);
   const target = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
+  const replies = vm.rsvp.kind !== "off";
+  const RSVP_PAGE = replies ? PAGE_REPONSE : -1;
+  const PAGE_COUNT = replies ? 5 : 4;
 
-  const goPage = useCallback((i: number) => {
-    const el = pages.current[Math.max(0, Math.min(PAGE_COUNT - 1, i))];
-    if (!el) return;
-    target.current = Number(el.dataset.i);
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
-  }, []);
+  const goPage = useCallback(
+    (i: number) => {
+      const el = pages.current[Math.max(0, Math.min(PAGE_COUNT - 1, i))];
+      if (!el) return;
+      target.current = Number(el.dataset.i);
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({
+        behavior: smooth ? "smooth" : "auto",
+        inline: "start",
+        block: "nearest",
+      });
+    },
+    [PAGE_COUNT],
+  );
 
   // Page courante : celle qui occupe au moins 60 % de l'écran.
   useEffect(() => {
@@ -72,9 +82,9 @@ export function BookPages({
   // La page « Répondre » se signale au moteur (le bouton fixe du moteur est masqué).
   useEffect(() => {
     onView(index === RSVP_PAGE ? "rsvp" : "table");
-  }, [index, onView]);
+  }, [index, onView, RSVP_PAGE]);
   useEffect(() => {
-    if (view === "rsvp" && index !== RSVP_PAGE) goPage(RSVP_PAGE);
+    if (replies && view === "rsvp" && index !== RSVP_PAGE) goPage(RSVP_PAGE);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seulement quand le moteur demande « rsvp »
   }, [view]);
 
@@ -137,24 +147,26 @@ export function BookPages({
             <Infos {...props} />
           </div>
         </article>
+        {replies && (
+          <article
+            ref={(el) => {
+              pages.current[RSVP_PAGE] = el;
+            }}
+            data-i={RSVP_PAGE}
+            className="book-page"
+            aria-label={t("bookPage", { n: RSVP_PAGE + 1, total: PAGE_COUNT })}
+          >
+            {ornament}
+            <div className="book-body">{rsvp}</div>
+          </article>
+        )}
         <article
           ref={(el) => {
-            pages.current[3] = el;
+            pages.current[PAGE_COUNT - 1] = el;
           }}
-          data-i={3}
+          data-i={PAGE_COUNT - 1}
           className="book-page"
-          aria-label={t("bookPage", { n: 4, total: PAGE_COUNT })}
-        >
-          {ornament}
-          <div className="book-body">{rsvp}</div>
-        </article>
-        <article
-          ref={(el) => {
-            pages.current[4] = el;
-          }}
-          data-i={4}
-          className="book-page"
-          aria-label={t("bookPage", { n: 5, total: PAGE_COUNT })}
+          aria-label={t("bookPage", { n: PAGE_COUNT, total: PAGE_COUNT })}
         >
           {ornament}
           <div className="book-body">
