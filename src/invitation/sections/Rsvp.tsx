@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { submitRsvp } from "@/actions/submitRsvp";
 import type { DemoRef } from "../engine/demoPlay";
+import { formatLongDate } from "../engine/dates";
 import { RsvpTicket } from "./RsvpTicket";
 import type { SectionProps } from "./types";
 
@@ -45,14 +46,18 @@ export function Rsvp({
   t,
   onAnswered,
   demoRef,
+  stepped = false,
 }: SectionProps & {
   onAnswered: (answer: "oui" | "non") => void;
   /** Mode démo : le RSVP s'y enregistre pour simuler « présent » (rien n'est envoyé). */
   demoRef?: DemoRef;
+  /** Carton-réponse : d'abord oui ou non, les champs seulement après le choix. */
+  stepped?: boolean;
 }) {
   const existing = vm.existingRsvp;
   const [name, setName] = useState(existing?.name ?? vm.guest?.name ?? "");
   const [yes, setYes] = useState(existing ? existing.answer !== "non" : true);
+  const [chosen, setChosen] = useState(!stepped || Boolean(existing));
   const [seats, setSeats] = useState(Math.max(1, existing?.seats || Math.min(2, vm.maxSeats)));
   const [message, setMessage] = useState(existing?.message ?? "");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "queued" | "error">(
@@ -97,6 +102,15 @@ export function Rsvp({
           ? t("rsvpClosedPast")
           : null;
 
+  const replyBy = vm.config.details?.replyBy;
+  const showReplyBy =
+    replyBy && (state.kind === "preview" || (state.kind === "open" && status !== "done"));
+
+  const choose = (v: boolean) => {
+    setYes(v);
+    setChosen(true);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -138,9 +152,34 @@ export function Rsvp({
     }
   };
 
+  const nameField = (
+    <div className="inv-field">
+      <label htmlFor="r-name">{t("yourName")}</label>
+      <input
+        id="r-name"
+        autoComplete="name"
+        value={name}
+        maxLength={80}
+        onChange={(e) => setName(e.target.value)}
+        aria-invalid={nameError}
+        aria-describedby={nameError ? "r-name-err" : undefined}
+      />
+      {nameError && (
+        <p className="inv-error" id="r-name-err">
+          {t("nameRequired")}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <section className="inv-reveal inv-paper" id="rsvp" aria-labelledby="h-rsvp">
       <h2 id="h-rsvp">{t("rsvpTitle")}</h2>
+      {showReplyBy && (
+        <p className="inv-reply-by">
+          {t("replyBy", { date: formatLongDate(Date.parse(`${replyBy}T12:00:00Z`), lang) })}
+        </p>
+      )}
       {closedText ? (
         <p className="inv-notice">{closedText}</p>
       ) : status === "done" || status === "queued" ? (
@@ -165,74 +204,63 @@ export function Rsvp({
         </div>
       ) : (
         <form onSubmit={submit} noValidate>
-          <div className="inv-field">
-            <label htmlFor="r-name">{t("yourName")}</label>
-            <input
-              id="r-name"
-              autoComplete="name"
-              value={name}
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-              aria-invalid={nameError}
-              aria-describedby={nameError ? "r-name-err" : undefined}
-            />
-            {nameError && (
-              <p className="inv-error" id="r-name-err">
-                {t("nameRequired")}
-              </p>
-            )}
-          </div>
+          {!stepped && nameField}
           <div className="inv-choice" role="group" aria-label={t("rsvpTitle")}>
-            <button type="button" aria-pressed={yes} onClick={() => setYes(true)}>
+            <button type="button" aria-pressed={chosen && yes} onClick={() => choose(true)}>
               {t("yes")}
             </button>
-            <button type="button" aria-pressed={!yes} onClick={() => setYes(false)}>
+            <button type="button" aria-pressed={chosen && !yes} onClick={() => choose(false)}>
               {t("no")}
             </button>
           </div>
-          {yes && (
-            <div className="inv-field">
-              <span className="label" id="r-seats-label">
-                {t("seats")}
-              </span>
-              <div className="inv-stepper" role="group" aria-labelledby="r-seats-label">
-                <button
-                  type="button"
-                  aria-label={t("less")}
-                  disabled={seats <= 1}
-                  onClick={() => setSeats((s) => Math.max(1, s - 1))}
-                >
-                  −
-                </button>
-                <output aria-live="polite">{seats}</output>
-                <button
-                  type="button"
-                  aria-label={t("more")}
-                  disabled={seats >= vm.maxSeats}
-                  onClick={() => setSeats((s) => Math.min(vm.maxSeats, s + 1))}
-                >
-                  +
-                </button>
-                <small>{t("seatsMax", { max: vm.maxSeats })}</small>
+          {chosen && (
+            <>
+              {stepped && nameField}
+              {yes && (
+                <div className="inv-field">
+                  <span className="label" id="r-seats-label">
+                    {t("seats")}
+                  </span>
+                  <div className="inv-stepper" role="group" aria-labelledby="r-seats-label">
+                    <button
+                      type="button"
+                      aria-label={t("less")}
+                      disabled={seats <= 1}
+                      onClick={() => setSeats((s) => Math.max(1, s - 1))}
+                    >
+                      −
+                    </button>
+                    <output aria-live="polite">{seats}</output>
+                    <button
+                      type="button"
+                      aria-label={t("more")}
+                      disabled={seats >= vm.maxSeats}
+                      onClick={() => setSeats((s) => Math.min(vm.maxSeats, s + 1))}
+                    >
+                      +
+                    </button>
+                    <small>{t("seatsMax", { max: vm.maxSeats })}</small>
+                  </div>
+                </div>
+              )}
+              <div className="inv-field">
+                <label htmlFor="r-msg">{t("message")}</label>
+                <textarea
+                  id="r-msg"
+                  value={message}
+                  maxLength={500}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
               </div>
-            </div>
-          )}
-          <div className="inv-field">
-            <label htmlFor="r-msg">{t("message")}</label>
-            <textarea
-              id="r-msg"
-              value={message}
-              maxLength={500}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          </div>
-          <button className="inv-btn is-solid" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? t("sending") : t("send")}
-          </button>
-          {status === "error" && (
-            <p className="inv-error" role="alert">
-              {t("error")}
-            </p>
+              <button className="inv-btn is-solid" type="submit" disabled={status === "sending"}>
+                {status === "sending" ? t("sending") : t("send")}
+              </button>
+              {status === "error" && (
+                <p className="inv-error" role="alert">
+                  {t("error")}
+                </p>
+              )}
+            </>
           )}
         </form>
       )}

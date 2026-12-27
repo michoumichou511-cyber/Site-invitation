@@ -32,6 +32,12 @@ test("une commande va de l'accueil à « Livrée » sans toucher à la base", as
   // Côté client : statut « Livrée » et invitation publiée, sans filigrane, RSVP ouvert.
   await page.goto(`/fr/suivi?code=${code}`);
   await expect(page.locator("[aria-current=step]")).toHaveText("Livrée");
+  await expect(page.getByRole("button", { name: "Envoyer sur WhatsApp" })).toBeVisible();
+  const [qr] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Télécharger le QR code" }).click(),
+  ]);
+  expect(qr.suggestedFilename()).toBe("invitation-qr.png");
   await page.getByRole("link", { name: "Voir mon invitation" }).click();
   await page.getByRole("button", { name: "Ouvrir l'invitation" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Rayan/ })).toBeVisible();
@@ -62,6 +68,7 @@ test("un reçu refusé renvoie le client vers un nouvel envoi", async ({ page, b
 
   await page.goto(`/fr/suivi?code=${code}`);
   await expect(page.getByText("Reçu en cours de vérification (sous 2 h).")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Envoyer sur WhatsApp" })).toHaveCount(0);
   await admin.goto("/fr/admin/paiements");
   await expect(admin.getByTestId("payment").filter({ hasText: code })).toHaveCount(1);
 });

@@ -1,13 +1,16 @@
 import type { ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
- * Mobile du berceau : ouverture « cloud » et mise en page « deck ».
+ * Mobile du berceau : photo d'une enveloppe cachetée à l'ouverture (scene.webp).
  * Décors générés avec Canva dans public/themes/berceau-nuages/. Contrastes mesurés sur la palette (≥ 4,5:1).
+ * Mise en page « carte » : décor Canva « naissance » (themes/cartes.ts).
  */
 export const berceauNuagesTheme: ThemeDefinition = {
   slug: "berceau-nuages",
-  opener: "cloud",
-  layout: "deck",
+  opener: "photo",
+  layout: "carte",
+  carte: CARTES.naissance,
   art: "berceau-nuages",
   defaultPalette: "classique",
   palettes: {

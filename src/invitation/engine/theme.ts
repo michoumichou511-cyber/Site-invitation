@@ -32,12 +32,72 @@ export type ThemePalette = {
   goldSoft?: string;
 };
 
+/** Une image de carte (Canva, 9:16) et l'endroit où le texte peut se poser. */
+export type CarteSheet = {
+  src: string;
+  /** Marges du centre vide : haut et bas en part de la hauteur, côtés en part de la largeur. */
+  zone: { top: number; side: number; bottom: number };
+  /** Bande sans fleurs (début, fin, en part de la hauteur) : elle s'étire si le texte est long. */
+  band: readonly [number, number];
+  /** Largeur de la date et du lieu (part de la largeur) si des fleurs montent dans les coins. */
+  footWidth?: number;
+  /** Hauteur / largeur de l'image (1,7778 par défaut, soit 9:16). */
+  ratio?: number;
+  /** Hauteur minimale de l'écran, en part de la largeur (celle de l'image par défaut). */
+  min?: number;
+  /** Taille de la basmala, en % de la largeur de la carte (5,4 par défaut). */
+  basmala?: number;
+  /** Texte en haut ou en bas du centre vide (centré par défaut). */
+  align?: "start" | "end";
+  /** Couleurs du texte sur cette image, si elles changent (papier clair, velours sombre). */
+  colors?: Partial<CarteColors>;
+  error?: string;
+};
+
+type CarteColors = Pick<
+  ThemePalette,
+  "ground" | "groundDeep" | "accent" | "soft" | "bright" | "paper" | "ink" | "action" | "onAction"
+>;
+
+/** Écrans intérieurs d'une carte, dans l'ordre d'affichage. */
+export type CartePage =
+  | "verset"
+  | "compte"
+  | "infos"
+  | "programme"
+  | "lieu"
+  | "bougie"
+  | "photos"
+  | "reponse"
+  | "youyou"
+  | "fin";
+
+/** Décor « carte » : première image, image des pages intérieures et couleurs du texte dessus. */
+export type CarteArt = {
+  cover: CarteSheet;
+  page: CarteSheet;
+  /** Un décor différent par écran, chargé au défilement ; sinon `page`. */
+  pages?: Partial<Record<CartePage, CarteSheet>>;
+  /** Couleurs du texte, mesurées sur le papier de l'image : elles remplacent celles du thème. */
+  colors: CarteColors;
+  /** Autour de la carte sur grand écran. */
+  surround: string;
+  /** Messages d'erreur, lisibles sur le papier de l'image. */
+  error: string;
+};
+
 export type ThemeDefinition = {
   slug: string;
   /** Ouverture : enveloppe à sceau, porte de la Casbah, cadeau, lettre en dentelle. */
-  opener: "envelope" | "doors" | "gift" | "letter" | "book" | "disc" | "lantern" | "cloud" | "photo";
-  /** Après l'ouverture : sections à la suite (défaut) ou table d'objets cliquables. */
-  layout?: "scrapbook" | "book" | "folders" | "deck";
+  opener:
+    "envelope" | "doors" | "gift" | "letter" | "book" | "disc" | "lantern" | "cloud" | "photo";
+  /**
+   * Après l'ouverture : sections à la suite (défaut), table d'objets, livre, dossiers, pile de
+   * cartes, ou « carte » (image Canva plein écran, un écran par idée).
+   */
+  layout?: "scrapbook" | "book" | "folders" | "deck" | "carte";
+  /** Décor de la mise en page « carte » (voir themes/cartes.ts). */
+  carte?: CarteArt;
   /** Dossier des décors dans public/themes/ (fleurs, sceau, cadre, soie-claire, soie-fonce). */
   art?: string;
   /** Fond plein écran (image du thème) au lieu du petit motif répété. */

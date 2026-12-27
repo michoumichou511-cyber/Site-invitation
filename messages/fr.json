@@ -46,6 +46,29 @@
     "t_anniversaire": "L'anniversaire",
     "p_anniversaire": "Ballons et gâteau : une invitation à toucher avant même de la lire."
   },
+  "maison": {
+    "titre": "Entrez dans la maison des fêtes",
+    "sous": "Descendez jusqu'à la cour, puis touchez la porte de votre fête.",
+    "choisir": "Touchez la porte de votre fête",
+    "voir": "Voir les modèles",
+    "creer": "Créer mon invitation",
+    "retour": "Retour à la cour",
+    "autres": "Les autres fêtes",
+    "son": "Son de la maison",
+    "cour": "La cour, six portes",
+    "t_mariage": "Le salon des mariés",
+    "p_mariage": "Vos prénoms, la salle sur la carte et les réponses de vos invités.",
+    "t_fiancailles": "Le salon des fiançailles",
+    "p_fiancailles": "Un écrin de velours s'ouvre sur vos deux prénoms et la date de la fête.",
+    "t_henne": "La chambre du henné",
+    "p_henne": "Un fanous allumé et le programme de la soirée, dans le téléphone de chaque invité.",
+    "t_naissance": "La chambre du bébé",
+    "p_naissance": "Annoncez votre bébé à la famille avec des cartes douces à faire défiler.",
+    "t_anniversaire": "Le salon d'anniversaire",
+    "p_anniversaire": "Ballons et gâteau : une invitation à toucher avant même de la lire.",
+    "t_reussite": "Le bureau du lauréat",
+    "p_reussite": "Une enveloppe scellée, puis la date et le lieu pour fêter le diplôme."
+  },
   "home": {
     "tryTitle": "Essayez avec vos prénoms",
     "tryLead": "Écrivez-les : la carte les grave aussitôt. Ensuite, créez votre invitation en quelques minutes ou demandez-nous de l'aide.",
@@ -62,7 +85,7 @@
     "subtitle": "Mariage, fiançailles, anniversaire, naissance : une invitation animée, en français et en arabe, avec RSVP, carte et musique.",
     "eyebrow": "Invitations digitales · Algérie",
     "heroTitle": "L'invitation qui s'ouvre comme une fête",
-    "heroLead": "Un lien à envoyer sur WhatsApp : ouverture animée, musique, itinéraire et confirmation de présence. Dès 2 500 DA, livrée en 24 h, aperçu gratuit avant de payer.",
+    "heroLead": "Un lien à envoyer sur WhatsApp : ouverture animée, musique, itinéraire et confirmation de présence. Dès 1 000 DA, livrée en 24 h, aperçu gratuit avant de payer.",
     "heroPre": "Des invitations animées pour",
     "heroWords": [
       "votre mariage",
@@ -85,6 +108,9 @@
     "casSample": "Amina",
     "casAgain": "Autre prénom",
     "casSkip": "Passer l'intro",
+    "casGeste": "Glissez pour tourner la ville, touchez pour l’illuminer",
+    "casNuit": "Voir la nuit",
+    "casJour": "Voir le jour",
     "casLoading": "La ville arrive…",
     "casStyle": "Choisir le style de la région",
     "casStyles": {
@@ -184,7 +210,7 @@
     "compareDigital": "Invitation Lou'lou'a",
     "comparePaper": "Carte papier",
     "compareRows": {
-      "price": ["Prix", "Dès 2 500 DA, sans impression", "Impression, enveloppes et distribution"],
+      "price": ["Prix", "Dès 1 000 DA, sans impression", "Impression, enveloppes et distribution"],
       "rsvp": [
         "Qui vient ?",
         "Réponses en direct, nombre de personnes",
@@ -204,7 +230,7 @@
     "ctaText": "Choisissez un modèle, voyez l'aperçu gratuitement, payez par BaridiMob ou CCP.",
     "ctaButton": "Créer mon invitation",
     "ans1q": "Combien ça coûte ?",
-    "ans1a": "Essentiel 2 500 DA, Premium 5 000 DA, Prestige dès 10 000 DA. Pas de frais cachés.",
+    "ans1a": "Essentiel 1 000 DA, Premium 5 000 DA, Prestige dès 10 000 DA. Pas de frais cachés.",
     "ans2q": "En combien de temps ?",
     "ans2a": "Livrée en 24 h après la vérification de votre paiement.",
     "ans3q": "Et si je veux changer un détail ?",
@@ -215,6 +241,25 @@
     "gemLead": "Une étoile dorée, des anneaux et des perles qui suivent votre souris et tournent quand vous défilez. Sur téléphone, tout reste léger et fluide."
   },
   "invitation": {
+    "infosTitle": "À savoir",
+    "parents": "Les parents",
+    "parentsSide": "Côté {name}",
+    "age": "Âge",
+    "ageValue": "{age, plural, one {# an} other {# ans}}",
+    "diploma": "Diplôme",
+    "institution": "Établissement",
+    "endTime": "Fin prévue",
+    "audience": "Invités",
+    "audience_women": "Entre femmes",
+    "audience_men": "Entre hommes",
+    "audience_everyone": "Femmes et hommes",
+    "children": "Enfants",
+    "children_yes": "Les enfants sont les bienvenus",
+    "children_no": "Nous nous retrouverons entre adultes",
+    "noPhotos": "Photos",
+    "noPhotosText": "Merci de ne pas prendre de photos",
+    "landmark": "Repère : {place}",
+    "replyBy": "Merci de répondre au plus tard le {date}.",
     "letterFromParty": "Une invitation de",
     "bookTitle": "Livre d'invitation",
     "openHintBook": "Touchez le livre pour l'ouvrir",
@@ -293,11 +338,13 @@
     "nameRequired": "Indiquez votre nom.",
     "error": "Quelque chose n'a pas marché. Réessayez dans un instant.",
     "youyouTitle": "La zaghrouta des mariés",
+    "youyouTitleFamily": "Un youyou pour la fête",
     "youyouLead": "Envoyez-leur un youyou de joie : ils les écouteront tous ensemble.",
     "youyouRecord": "Enregistrer mon youyou",
     "youyouStop": "J'ai fini",
     "youyouRedo": "Recommencer",
     "youyouSend": "Envoyer aux mariés",
+    "youyouSendFamily": "Envoyer à la famille",
     "youyouDone": "Votre youyou est parti. Merci pour la joie !",
     "youyouDemo": "Démonstration : votre youyou n'est pas enregistré.",
     "youyouMic": "Autorisez le micro pour enregistrer votre youyou.",
@@ -322,6 +369,7 @@
     "accessSubmit": "Ouvrir",
     "accessWrong": "Ce code n'est pas le bon.",
     "expired": "Cette invitation n'est plus disponible. Merci à tous d'être venus !",
+    "ogFamilies": "Invitation de {families}",
     "ogTitle": {
       "mariage": "Mariage de {names}",
       "fiancailles": "Fiançailles de {names}",
@@ -346,7 +394,9 @@
     "invitedSingleNamed": "{name}, vous êtes invité·e à fêter",
     "imageCard": "Version image",
     "imageCardHelp": "Une carte PNG avec le QR code, à transférer aux personnes âgées.",
-    "imageCardDownload": "Télécharger la carte image"
+    "imageCardDownload": "Télécharger la carte image",
+    "passAlt": "QR d'entrée",
+    "passHelp": "Montrez ce QR à l'entrée."
   },
   "events": {
     "mariage": "Mariage",
@@ -383,7 +433,7 @@
   "packs": {
     "essentiel": {
       "name": "Essentiel",
-      "price": "2 500 DA",
+      "price": "1 000 DA",
       "delay": "Livré en 24 h",
       "items": [
         "Un modèle du catalogue personnalisé",
@@ -409,18 +459,17 @@
     },
     "prestige": {
       "name": "Prestige",
-      "price": "à partir de 10 000 DA",
+      "price": "à partir de 10 000 DA",
       "delay": "3 à 5 jours",
       "items": [
         "Tout le Premium",
         "Design sur mesure",
-        "Ouverture 3D sur mesure",
-        "QR d'entrée par invité",
+        "QR d'entrée par invité, à scanner à la porte",
         "Vidéo d'annonce pour les réseaux",
         "Support prioritaire"
       ]
     },
-    "popular": "Le plus choisi",
+    "popular": "Notre conseil",
     "choose": "Choisir {name}",
     "optionsTitle": "Options à la carte",
     "options": [
@@ -489,19 +538,11 @@
     },
     "categoryTitle": "Modèles {event}",
     "styles": {
-      "ecrin": "écrin",
-      "parchemin": "parchemin",
-      "fanous": "fanous",
-      "verre": "verre",
-      "karakou": "Karakou",
-      "zellige": "Zellige",
-      "casbah": "Casbah",
-      "kabyle": "Bijoux kabyles",
-      "mzab": "M'zab",
-      "baie": "Baie d'Alger",
-      "tassili": "Tassili",
-      "aures": "Aurès",
-      "ciel": "Ciel"
+      "traditionnel": "Traditionnel",
+      "floral": "Floral",
+      "elegant": "Élégant",
+      "feerique": "Féerique",
+      "joyeux": "Joyeux"
     },
     "count": "{count, plural, one {# modèle} other {# modèles}}"
   },
@@ -544,7 +585,8 @@
     "email": "E-mail",
     "instagram": "Instagram",
     "tiktok": "TikTok",
-    "hours": "Réponse en général dans la journée, 7 jours sur 7."
+    "hours": "Réponse en général dans la journée, 7 jours sur 7.",
+    "soon": "Nos coordonnées arrivent très bientôt."
   },
   "footer": {
     "tagline": "Invitations digitales animées, pensées en Algérie.",
@@ -666,6 +708,38 @@
     "deliveredWhatsapp": "Mabrouk ! Votre invitation Lou'lou'a est en ligne : {link} — Votre espace client : {account}"
   },
   "order": {
+    "pastDate": "Choisissez une date à partir d'aujourd'hui.",
+    "more": {
+      "replyByLate": "La date limite doit tomber avant la fête ou le jour même.",
+      "title": "Plus d'informations (facultatif)",
+      "parents": "Parents",
+      "parentsSide": "Parents, côté {name}",
+      "parentsHelp": "Ex. « M. et Mme Benali ». Affichés aux invités.",
+      "landmarkOpen": "Ajouter un repère près du lieu (facultatif)",
+      "landmark": "Repère",
+      "landmarkHelp": "Ex. « à côté de la poste ». Affiché sous l'adresse.",
+      "age": "Âge fêté",
+      "ageError": "Entrez un âge entre 1 et 120.",
+      "endTime": "Heure de fin",
+      "endTimeError": "L'heure de fin doit suivre l'heure de début.",
+      "diploma": "Diplôme",
+      "diplomaHelp": "Ex. « Licence de droit ».",
+      "institution": "Établissement",
+      "institutionHelp": "Ex. « Université d'Alger ».",
+      "replyBy": "Répondre au plus tard le",
+      "replyByHelp": "Date affichée au-dessus du formulaire de réponse.",
+      "replyByError": "Choisissez une date entre aujourd'hui et le jour de la fête.",
+      "audience": "Qui est invité ?",
+      "unset": "Ne pas préciser",
+      "audience_women": "Femmes",
+      "audience_men": "Hommes",
+      "audience_everyone": "Femmes et hommes",
+      "children": "Les enfants",
+      "children_yes": "Bienvenus",
+      "children_no": "Adultes seulement",
+      "noPhotos": "Demander de ne pas prendre de photos",
+      "noPhotosHelp": "Un message poli s'affiche pour vos invités."
+    },
     "title": "Créer mon invitation",
     "step": "Étape {n} sur 6",
     "steps": ["Événement", "Noms", "Dates et lieux", "Textes", "Photos et musique", "Options"],
@@ -856,9 +930,21 @@
     "resend": "Envoyer un nouveau reçu",
     "checking": "Reçu en cours de vérification (sous 2 h).",
     "due": "Livraison prévue au plus tard le {date}.",
+    "share": {
+      "title": "Envoyer mon invitation",
+      "lead": "Votre invitation est prête. Choisissez comment la partager.",
+      "whatsapp": "Envoyer sur WhatsApp",
+      "copy": "Copier le lien",
+      "qr": "Télécharger le QR code",
+      "message": "Vous êtes invités ! Voici notre invitation : {link}",
+      "copied": "Lien copié. Collez-le où vous voulez.",
+      "copyFailed": "Appuyez longuement sur le lien pour le copier :",
+      "qrFailed": "Le QR code n'a pas pu être créé. Vérifiez la connexion et réessayez."
+    },
     "seeInvitation": "Voir mon invitation",
     "noDraftTitle": "Votre invitation n'est pas encore commencée",
-    "noDraftBody": "Choisissez d'abord un modèle et remplissez vos informations, puis revenez choisir votre pack."
+    "noDraftBody": "Choisissez d'abord un modèle et remplissez vos informations, puis revenez choisir votre pack.",
+    "paySoon": "Le paiement ouvre bientôt. N'envoyez pas d'argent pour l'instant : votre commande est bien enregistrée."
   },
   "admin": {
     "title": "Back-office",
@@ -1017,7 +1103,8 @@
       "edit": "Modifier",
       "guests": "Invités",
       "answers": "Réponses",
-      "wishes": "Vœux"
+      "wishes": "Vœux",
+      "entry": "Entrée"
     },
     "back": "Mes invitations",
     "seeLive": "Voir l'invitation",
@@ -1126,6 +1213,30 @@
       "invalid": "Informations incomplètes.",
       "limit": "Limite atteinte.",
       "server": "Quelque chose n'a pas marché. Réessayez dans un instant."
+    },
+    "entry": {
+      "title": "Entrée de la fête",
+      "help": "Scannez le QR de l'invité, ou cherchez son nom. Chaque QR ne compte qu'une fois.",
+      "inside": "Déjà entrés",
+      "expected": "Attendus",
+      "scan": "Scanner un QR",
+      "stopScan": "Arrêter la caméra",
+      "scanning": "Image de la caméra",
+      "noScan": "Ce navigateur ne lit pas les QR. Cherchez l'invité par son nom, ou ouvrez cette page avec Chrome sur Android.",
+      "cameraError": "La caméra n'est pas disponible. Autorisez-la dans le navigateur, ou cherchez l'invité par son nom.",
+      "welcome": "Bienvenue {name} : {seats, plural, one {# personne} other {# personnes}}.",
+      "again": "{name} est déjà entré. Ce QR a déjà servi.",
+      "undone": "Arrivée de {name} annulée.",
+      "unknown": "Ce QR ne correspond à aucun invité de cette fête.",
+      "forbidden": "Accès refusé.",
+      "offline": "Pas de connexion. Réessayez.",
+      "search": "Chercher un invité",
+      "empty": "Ajoutez d'abord vos invités dans l'onglet Invités.",
+      "seats": "{seats, plural, one {# personne attendue} other {# personnes attendues}}",
+      "came": "{seats, plural, one {# personne entrée} other {# personnes entrées}}",
+      "saidNo": "avait répondu non",
+      "arrived": "Arrivé",
+      "undo": "Annuler"
     }
   },
   "occ": {
@@ -1217,7 +1328,7 @@
     "title": "Votre mariage",
     "door": "commence par une porte qui s'ouvre",
     "enter": "Vos invités entrent dans votre fête avant le jour J.",
-    "promise": "Dès 2 500 DA · livrée en 24 h · aperçu gratuit",
+    "promise": "Dès 1 000 DA · livrée en 24 h · aperçu gratuit",
     "models": "Choisissez le décor de votre mariage",
     "features": "Musique, itinéraire, confirmation de présence : tout tient dans un seul lien",
     "preview": "Aperçu gratuit avant de payer",
@@ -1228,5 +1339,14 @@
     "skip": "Passer l'intro",
     "loading": "Chargement du décor…",
     "step": "Étape {n} sur {total}"
+  },
+  "alger": {
+    "title": "Chez nous, on invite quelqu'un par son nom.",
+    "sea": "Alger, vue de la baie.",
+    "street": "Votre invitation survole ses terrasses.",
+    "dusk": "Le soir tombe, les maisons s'allument.",
+    "gesture": "Glissez pour tourner la ville, touchez pour lancer un feu d'artifice",
+    "alt": "Une enveloppe à votre nom s'envole au-dessus de la baie d'Alger ; la vue survole les terrasses, arrive au crépuscule sur un grand dîner de fête devant une maison, puis entre dans sa cour où l'enveloppe s'ouvre",
+    "credit": "Plan d'Alger : © contributeurs <osm>OpenStreetMap</osm>. Relief : Terrain Tiles (Mapzen). Rues, relief et contours des bâtiments réels au centre ; façades, une partie des hauteurs et les quartiers éloignés sont imaginés."
   }
 }

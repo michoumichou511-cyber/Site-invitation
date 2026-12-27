@@ -1,32 +1,51 @@
 import "server-only";
 import type { Metadata } from "next";
+import ar from "../../../messages/ar.json";
 import fr from "../../../messages/fr.json";
 import { publicBaseUrl } from "@/lib/url";
+import { familiesFromHosts } from "../engine/families";
 import { format } from "../engine/i18n";
 import { getThemeEntry } from "../themes";
 import { loadInvitation } from "./load";
 
-/** Titre et aperçu WhatsApp (« Mariage de Amine & Sara »). Jamais indexé. */
-export async function invitationMetadata(slug: string): Promise<Metadata> {
+/** Au-delà, WhatsApp coupe le titre. */
+const TITLE_MAX = 45;
+
+/**
+ * Titre et aperçu WhatsApp : « Mariage de Amine & Sara », ou « دعوة من عائلة … » si l'invitation
+ * s'ouvre en arabe. Jamais indexé.
+ */
+export async function invitationMetadata(slug: string, asked?: string): Promise<Metadata> {
   const inv = await loadInvitation(slug);
   const robots = { index: false, follow: false };
   if (!inv) return { robots };
-  const names = [inv.config.names.first.fr, inv.config.names.second?.fr]
+  // Ce titre est servi avant tout contrôle d'accès. Si la page n'est pas ouverte à tous, il garde
+  // sa forme d'origine (prénoms en français) : ni familles, ni prénoms en arabe.
+  const open = inv.allowGenericLink && !inv.accessCodeHash && !inv.expired;
+  const wanted = inv.languages.find((l) => l === asked) ?? inv.languages[0];
+  const lang = open && wanted === "ar" ? "ar" : "fr";
+  const texts = (lang === "ar" ? ar : fr).invitation;
+  const names = [inv.config.names.first[lang], inv.config.names.second?.[lang]]
     .filter(Boolean)
-    .join(" & ");
-  const titles = fr.invitation.ogTitle as Record<string, string>;
-  const title = format(titles[inv.eventType] ?? "{names}", { names });
+    .join(lang === "ar" ? " و" : " & ");
+  const titles = texts.ogTitle as Record<string, string>;
+  const families = lang === "ar" ? familiesFromHosts(inv.config.hosts?.ar) : null;
+  const invited = families && format(ar.invitation.ogFamilies, { families });
+  const title =
+    invited && invited.length <= TITLE_MAX
+      ? invited
+      : format(titles[inv.eventType] ?? "{names}", { names });
   // Aperçu du lien sur WhatsApp : l'image du modèle (sans prénoms), sinon celle du site.
   const art = getThemeEntry(inv.theme)?.theme.art;
   const image = { url: art ? `/themes/${art}/og.jpg` : "/og.jpg", width: 1200, height: 630 };
   return {
     metadataBase: new URL(await publicBaseUrl()),
     title,
-    description: fr.invitation.rsvpCta,
+    description: texts.rsvpCta,
     robots,
     openGraph: {
       title,
-      description: fr.invitation.rsvpCta,
+      description: texts.rsvpCta,
       type: "website",
       images: [image],
     },

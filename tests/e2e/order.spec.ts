@@ -68,3 +68,9 @@ test("commande en arabe : assistant en droite-à-gauche jusqu'au code de suivi",
   await expect(page).toHaveURL(/\/ar\/commander\/paiement\?code=LLA-/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "الدفع" })).toBeVisible();
 });
+
+test("pack Essentiel : le montant à payer est 1 000 DA", async ({ page }) => {
+  await fillWizard(page);
+  await orderToPayment(page, "Essentiel");
+  await expect(page.getByText("1 000 DA")).toBeVisible();
+});

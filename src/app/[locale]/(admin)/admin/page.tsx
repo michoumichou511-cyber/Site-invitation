@@ -16,7 +16,7 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
   const lang = locale as "fr" | "ar";
   const cards = [
     [t("dashboard.today"), String(s.today), "/admin/commandes"],
-    [t("dashboard.revenue"), `${formatDa(s.revenue, locale)} DA`, "/admin/commandes"],
+    [t("dashboard.revenue"), `${formatDa(s.revenue)} DA`, "/admin/commandes"],
     [t("dashboard.late"), String(s.late), "/admin/commandes?statut=payee"],
   ] as const;
   return (

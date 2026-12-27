@@ -26,6 +26,8 @@ export const getCatalog = cache(async (): Promise<CatalogItem[]> => {
     .from(templates)
     .where(eq(templates.isActive, true))
     .orderBy(asc(templates.sortOrder), asc(templates.createdAt));
+  // « Nouveau » n'aide que s'il est rare : au-delà d'un tiers du catalogue, on ne l'affiche plus.
+  const showNew = rows.filter((t) => t.badges.includes("nouveau")).length * 3 <= rows.length;
   return rows.map((t) => ({
     slug: t.slug,
     name: t.name,
@@ -36,7 +38,7 @@ export const getCatalog = cache(async (): Promise<CatalogItem[]> => {
     previewImage: t.previewImage,
     basePriceDa: t.basePriceDa,
     minPack: t.minPack,
-    badges: t.badges,
+    badges: showNew ? t.badges : t.badges.filter((b) => b !== "nouveau"),
     demoSlug: `demo-${t.slug}`,
   }));
 });
@@ -69,5 +71,5 @@ export const getPublishedReviews = cache(async (limit = 12): Promise<PublicRevie
     .limit(limit);
 });
 
-export const formatDa = (amount: number, locale: string) =>
-  new Intl.NumberFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-FR").format(amount);
+/** Même écriture partout, « 2 500 », comme dans les textes du site (fr et ar). */
+export const formatDa = (amount: number) => new Intl.NumberFormat("fr-FR").format(amount);

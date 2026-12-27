@@ -61,6 +61,8 @@ import { nuitCelesteTheme } from "./nuit-celeste/theme";
 
 import { schema as ecrinVeloursSchema } from "./ecrin-velours/schema";
 import { ecrinVeloursTheme } from "./ecrin-velours/theme";
+import { schema as costumeBrodeSchema } from "./costume-brode/schema";
+import { costumeBrodeTheme } from "./costume-brode/theme";
 import { schema as parcheminSableSchema } from "./parchemin-sable/schema";
 import { parcheminSableTheme } from "./parchemin-sable/theme";
 import { schema as fanousHenneSchema } from "./fanous-henne/schema";
@@ -73,6 +75,7 @@ type ThemeEntry = { theme: ThemeDefinition; schema: z.ZodType<BaseConfig, unknow
 /** Registre des thèmes : slug du modèle (templates.slug) → thème + schéma zod. */
 export const THEMES: Record<string, ThemeEntry> = {
   "ecrin-velours": { theme: ecrinVeloursTheme, schema: ecrinVeloursSchema },
+  "costume-brode": { theme: costumeBrodeTheme, schema: costumeBrodeSchema },
   "parchemin-sable": { theme: parcheminSableTheme, schema: parcheminSableSchema },
   "fanous-henne": { theme: fanousHenneTheme, schema: fanousHenneSchema },
   "jardin-verre": { theme: jardinVerreTheme, schema: jardinVerreSchema },

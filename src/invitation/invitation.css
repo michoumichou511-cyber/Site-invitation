@@ -416,7 +416,8 @@
 }
 .inv-date .d1 {
   font-family: var(--inv-display);
-  font-size: 26px;
+  font-size: clamp(21px, 6.4vw, 26px);
+  text-wrap: balance;
   color: var(--inv-bright);
 }
 [dir="rtl"] .inv-date .d1 {
@@ -781,6 +782,20 @@
 .inv-ticket-guest span {
   font-size: 15px;
   opacity: 0.85;
+}
+.inv-pass {
+  margin: 0 0 16px;
+}
+.inv-pass > :first-child {
+  display: block;
+  width: 190px;
+  height: 190px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  background: #fff;
+}
+.inv-pass figcaption {
+  font-size: 15px;
 }
 .inv-ticket .inv-btn {
   color: var(--inv-action);
@@ -2012,8 +2027,7 @@
 }
 .uni-count,
 .uni-foot {
-  width: calc(100% + 32px);
-  margin-inline: -16px;
+  width: 100%;
   padding: 30px 16px;
   background: var(--inv-dark);
   color: var(--inv-on-dark);
@@ -2024,8 +2038,10 @@
 .uni-count {
   margin-top: 8px;
   padding-bottom: 8px;
+  border-radius: 30px 30px 0 0;
 }
 .uni-foot {
+  border-radius: 0 0 30px 30px;
   margin-top: -26px;
   padding-top: 8px;
   display: flex;
@@ -2316,6 +2332,17 @@
   height: auto;
   margin: 0 auto -18px;
 }
+/* Téléphone : le prénom, la date et le lieu tiennent sur la carte sans défiler. */
+@media (max-height: 900px) {
+  .deck-card {
+    gap: 20px;
+    padding: 16px 16px 28px;
+  }
+  .deck-bear {
+    width: 72px;
+    margin-bottom: -8px;
+  }
+}
 .deck-nav {
   position: fixed;
   inset-inline: 0;
@@ -2585,18 +2612,37 @@
   text-wrap: pretty;
 }
 
+/* ---------- Parents et précisions pratiques ---------- */
+.inv-infos-list {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.inv-infos dt,
+.inv-parents-side small {
+  display: block;
+  font-size: 16px;
+  color: var(--inv-accent);
+}
+.inv-parents-side {
+  margin: 0;
+}
+.inv-parents-side + .inv-parents-side {
+  margin-top: 16px;
+}
+.inv-infos dd,
+.inv-parents-side strong {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--inv-bright);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- La zaghrouta collective ---------- */
 .youyou {
   position: relative;
   text-align: center;
-}
-.youyou-sky {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 .youyou-bars {
   display: flex;
@@ -2712,6 +2758,10 @@
   font-size: min(10cqw, calc(var(--box) * 0.3cqh));
   line-height: 1.15;
 }
+[dir="rtl"] .photo-names {
+  font-family: var(--font-aref-ruqaa), var(--font-pinyon), serif;
+  scale: 0.8;
+}
 .photo-names span {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -2719,6 +2769,9 @@
 .photo-names i {
   font-style: normal;
   font-size: 0.6em;
+}
+[dir="rtl"] .photo-names i {
+  margin-block-end: 0.5em;
 }
 .fx-flame .photo-names,
 .fx-sand .photo-names {
@@ -2751,8 +2804,9 @@
 }
 .photo-bits i {
   position: absolute;
-  left: calc((var(--i) * 37 % 100) * 1%);
-  top: calc((var(--i) * 61 % 100) * 1%);
+  /* Places calculées dans PhotoScene : mod() manque aux navigateurs Android anciens. */
+  left: var(--x);
+  top: var(--y);
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -2765,11 +2819,7 @@
   width: 3px;
   height: 3px;
 }
-.fx-flame .photo-bits i {
-  top: calc((var(--i) * 23 % 42) * 1%);
-}
 .fx-sand .photo-bits i {
-  top: calc(55% + (var(--i) * 13 % 45) * 1%);
   width: 4px;
   height: 2px;
   background: #ffd79a;
@@ -2799,6 +2849,25 @@
 }
 .photo-jardin-verre {
   background: #cfd8cd;
+}
+.photo-bordeaux-soie {
+  background: #1b0409;
+}
+/* L'enveloppe claire faisait une bande dans le fond flou : velours uni. */
+.photo-bordeaux-soie .photo-backdrop {
+  display: none;
+}
+.photo-berceau-nuages {
+  background: #d8d0c4;
+}
+.photo-univers-fete {
+  background: #d9ccbb;
+}
+.photo-zellige-tlemcen {
+  background: #d9d2c6;
+}
+.photo-pop-diplome {
+  background: #23140d;
 }
 .photo-intro .photo-scene {
   max-width: min(100vw, 75svh);
@@ -2946,4 +3015,13 @@
 }
 .photo-intro .photo-scene {
   mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+}
+/* Enveloppes : le fond flou garde la lumière de la photo, le raccord ne se voit plus. */
+:is(.photo-bordeaux-soie, .photo-berceau-nuages, .photo-univers-fete, .photo-pop-diplome) {
+  .photo-backdrop {
+    filter: blur(28px) saturate(1.05);
+  }
+  .photo-scene {
+    mask-image: linear-gradient(transparent, #000 16%, #000 86%, transparent);
+  }
 }

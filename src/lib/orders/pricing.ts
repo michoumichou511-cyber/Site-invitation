@@ -2,9 +2,9 @@ import type { PACKS } from "@/db/schema";
 
 export type Pack = (typeof PACKS)[number];
 
-/** Prix des packs en DA (hypothèses du PRD, à confirmer). */
+/** Prix des packs en DA (Essentiel fixé par la propriétaire le 24/12/2026). */
 export const PACK_PRICES: Record<Pack, number> = {
-  essentiel: 2500,
+  essentiel: 1000,
   premium: 5000,
   prestige: 10000,
 };
@@ -26,3 +26,7 @@ export function orderAmount(pack: Pack, templateBase: number) {
   // ajoutent leur différence.
   return Math.max(PACK_PRICES[pack], templateBase + (PACK_PRICES[pack] - PACK_PRICES.essentiel));
 }
+
+/** Prix « à partir de » d'un modèle : ce qui sera vraiment enregistré avec son pack le moins cher. */
+export const startingAmount = (t: { basePriceDa: number; minPack: Pack }) =>
+  orderAmount(t.minPack, t.basePriceDa);

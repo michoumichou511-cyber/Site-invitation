@@ -1,0 +1,182 @@
+/*
+ * Enveloppe vue de près (PhotoScene, `tall`) : la photo remplit le téléphone, puis le rabat se lève
+ * avec son sceau et l'enveloppe descend. Masques : public/themes/<slug>/rabat.webp et corps.webp.
+ * Le bas de la photo reste toujours visible ; sur un écran court, seul le papier du haut est coupé.
+ */
+.photo-intro:has(.photo-scene.is-tall) {
+  align-content: end;
+  overflow: hidden;
+}
+.photo-intro .photo-scene.is-tall {
+  width: max(100svh / var(--ratio), min(100vw, 100svh / 1.65));
+  max-width: none;
+  aspect-ratio: 1 / var(--ratio);
+  justify-self: center;
+  margin-inline: 0;
+  overflow: visible;
+  -webkit-mask: none;
+  mask: none;
+}
+.photo-intro.is-open .photo-scene.is-tall {
+  scale: none;
+}
+.is-tall .photo-zoom {
+  animation: none;
+  perspective: 1400px;
+}
+.photo-corps,
+.photo-rabat {
+  position: absolute;
+  inset: 0;
+}
+.photo-rabat {
+  visibility: hidden;
+  transform-origin: 50% 0;
+  -webkit-mask: var(--rabat) 0 0 / 100% 100% no-repeat;
+  mask: var(--rabat) 0 0 / 100% 100% no-repeat;
+}
+.photo-zoom .photo-papier {
+  position: absolute;
+  /* Place mesurée sur la photo (en % de sa largeur et de sa hauteur). */
+  inset: 41.57% 26.67% 14.55% 0;
+  width: 73.33%;
+  height: 43.88%;
+  visibility: hidden;
+}
+/* Le texte se pose dès que l'enveloppe découvre la carte : jamais de papier vide. */
+@media (prefers-reduced-motion: no-preference) {
+  .photo-intro.is-open:has(.is-tall) ~ .inv-main .carte-cover .carte-in > * {
+    animation: carte-pose 0.8s var(--carte-ease) 0.7s both;
+  }
+  .photo-intro.is-open:has(.is-tall) ~ .inv-main .carte-cover .carte-in > :nth-child(2) {
+    animation-delay: 0.85s;
+  }
+  .photo-intro.is-open:has(.is-tall) ~ .inv-main .carte-cover .carte-in > :nth-child(3) {
+    animation-delay: 1s;
+  }
+  .photo-intro.is-open:has(.is-tall) ~ .inv-main .carte-cover .carte-in > :nth-child(n + 4) {
+    animation-delay: 1.15s;
+  }
+}
+.photo-intro.is-open:has(.is-tall) {
+  background: none;
+}
+.photo-intro.is-open:has(.is-tall) .photo-backdrop,
+.photo-intro.is-open .is-tall :is(.photo-depth, .photo-sheen, .photo-bits) {
+  display: none;
+}
+.photo-intro.is-open .is-tall :is(.photo-rabat, .photo-papier) {
+  visibility: visible;
+}
+.photo-intro.is-open .is-tall :is(.photo-rabat, .photo-corps) {
+  will-change: transform;
+}
+.photo-intro.is-open .is-tall .photo-corps {
+  -webkit-mask: var(--corps) 0 0 / 100% 100% no-repeat;
+  mask: var(--corps) 0 0 / 100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-intro.is-open .is-tall .photo-rabat {
+    animation: rabat-leve 1.35s cubic-bezier(0.6, 0, 0.25, 1) both;
+  }
+  .photo-intro.is-open .is-tall .photo-corps {
+    animation: corps-descend 1.15s cubic-bezier(0.6, 0, 0.3, 1) 0.3s both;
+  }
+}
+@keyframes rabat-leve {
+  18% {
+    transform: translateY(0.6%) scale(0.995);
+  }
+  to {
+    transform: translateY(-84%) rotateX(38deg);
+  }
+}
+@keyframes corps-descend {
+  to {
+    transform: translateY(var(--fin, 72%));
+  }
+}
+/* Texte posé sur le papier clair, bouton de la couleur du sceau. */
+.photo-costume-brode {
+  background: #e9e1d2;
+}
+.photo-costume-brode .photo-greet {
+  color: #6b1224;
+  text-shadow: none;
+}
+.photo-costume-brode .photo-hint {
+  background: #6b1224;
+  text-shadow: none;
+}
+
+/* Phrase d'ouverture écrite sous l'objet : toute l'enveloppe se touche. */
+.photo-line {
+  position: absolute;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-pinyon), var(--font-aref-ruqaa), serif;
+  font-size: max(28px, 8.6cqw);
+  line-height: 1.25;
+  /* Pinyon n'a qu'une graisse, très fine : un filet de la même couleur l'épaissit. */
+  -webkit-text-stroke: 0.5px currentColor;
+  transition: opacity 0.3s ease;
+}
+[dir="rtl"] .photo-line {
+  font-family: var(--font-aref-ruqaa), var(--font-pinyon), serif;
+  font-size: max(23px, 6.6cqw);
+  font-weight: 700;
+  -webkit-text-stroke: 0;
+}
+.photo-intro.is-open .photo-line {
+  opacity: 0;
+}
+
+/* Pochette en deux calques photographiés séparément (rabat et corps détourés). */
+.photo-scene.is-layers {
+  --fin: 92%;
+}
+.photo-scene.is-layers .photo-rabat {
+  visibility: visible;
+  -webkit-mask: none;
+  mask: none;
+}
+.photo-intro.is-open .is-layers .photo-corps {
+  -webkit-mask: none;
+  mask: none;
+}
+.is-layers .photo-corps > img,
+.is-layers .photo-rabat > img {
+  position: absolute;
+  inset: var(--c-top) 0 0;
+  height: calc(100% - var(--c-top));
+  object-fit: fill;
+}
+.is-layers .photo-rabat > img {
+  inset: 0 0 var(--r-end);
+  height: calc(100% - var(--r-end));
+}
+/* L'arabe se lit dans l'autre sens : le décor se retourne, jamais le texte. */
+[dir="rtl"] .is-layers :is(.photo-corps, .photo-rabat) > img {
+  scale: -1 1;
+}
+/* Initiales gravées dans la cire : creux sombre, arête claire. */
+.photo-seal {
+  position: absolute;
+  inset-inline: 0;
+  translate: 0 -50%;
+  text-align: center;
+  font-family: var(--font-pinyon), serif;
+  line-height: 1;
+  color: #452803;
+  font-weight: 700;
+  text-shadow:
+    0 1px 0 rgb(255 226 150 / 0.75),
+    0 -1px 1px rgb(58 33 2 / 0.7);
+}
+/* Le papier attend derrière la pochette : rien de vide pendant l'ouverture. */
+.photo-emeraude-arche {
+  background: #04160f;
+}
+.photo-emeraude-arche .photo-greet {
+  color: #f0d797;
+}

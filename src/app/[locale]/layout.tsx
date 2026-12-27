@@ -32,6 +32,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(base),
     title: { default: t("title"), template: `%s · ${t("brand")}` },
     description: t("description"),
+    // Adresse officielle de chaque page (sans les paramètres) ; les deux langues sont dans sitemap.xml.
+    alternates: { canonical: "./" },
     // Aperçu quand le lien est envoyé sur WhatsApp : image légère (70 Ko) dans public/.
     openGraph: {
       type: "website",

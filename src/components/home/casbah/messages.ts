@@ -16,6 +16,10 @@ export type VersCasbah =
     }
   | { w: number; h: number; dpr: number }
   | { nom: string; style: StyleCarte }
+  /** Ce que fait le visiteur : il tourne la ville, la touche (−1 → 1), demande la nuit ou le jour. */
+  | { tourne: number }
+  | { touche: [number, number] }
+  | { nuit: boolean }
   /** saut : va tout de suite à la position, sans glisser. */
   | { cible: number; visible: boolean; saut?: boolean };
 

@@ -1,0 +1,438 @@
+/*
+ * Mise en page « carte » (Carte.tsx) : image Canva 9:16 en fond, texte dans le centre vide.
+ * Unités cqw = % de la largeur de la carte : le texte et le décor grandissent ensemble.
+ * Texte trop long : la carte s'allonge. Le haut et le bas de l'image gardent leurs proportions,
+ * seule la bande de papier sans décor (--b1 à --b2) s'étire.
+ */
+.inv[data-layout="carte"] {
+  background: var(--carte-surround);
+}
+.inv[data-layout="carte"] .inv-pattern {
+  display: none;
+}
+.inv .inv-main:has(> .carte) {
+  max-width: none;
+  padding: 0;
+  display: block;
+}
+.carte {
+  --carte-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color: var(--inv-soft);
+}
+.carte-sheet {
+  container-type: inline-size;
+  width: min(100%, 500px);
+  margin-inline: auto;
+  background: var(--inv-ground);
+}
+.carte-in {
+  --h: calc(var(--r, 1.7778) * 100cqw);
+  position: relative;
+  isolation: isolate;
+  /* Tant que le décor charge, le texte reste lisible sur la couleur du papier. */
+  background: var(--inv-ground);
+  color: var(--inv-soft);
+  min-height: calc(var(--min, var(--r, 1.7778)) * 100cqw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(16px, 6cqw, 30px);
+  padding: calc(var(--zt) * var(--h)) calc(var(--zs) * 100cqw) calc(var(--zb) * var(--h));
+}
+/* Le décor est un calque : en arabe, il se retourne comme la lecture. */
+.carte-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-image-source: var(--art);
+  border-image-slice: calc(var(--b1) * 100%) 0 calc((1 - var(--b2)) * 100%) 0 fill;
+  border-image-width: calc(var(--b1) * var(--h)) 0 calc((1 - var(--b2)) * var(--h)) 0;
+  border-image-repeat: stretch;
+}
+.inv[dir="rtl"] .carte-in::before {
+  scale: -1 1;
+}
+.carte-in > * {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+[data-page="fin"] .carte-in {
+  gap: 56px;
+}
+/* Premier écran : la carte remplit le téléphone, sans dépasser les écrans les plus longs. */
+.carte-cover .carte-in {
+  gap: clamp(12px, 4.4cqw, 26px);
+  min-height: max(calc(var(--min, 1.7778) * 100cqw), min(100svh, 217cqw));
+}
+@media (min-width: 560px) {
+  .carte {
+    display: grid;
+    gap: 28px;
+    padding-block: 28px;
+  }
+  .carte-sheet {
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+  }
+}
+
+/*
+ * Son et langue en colonne : ils restent dans la marge du décor, à côté du texte et non dessus.
+ * Les titres gardent cette marge libre des deux côtés, même pendant le défilement.
+ */
+.inv[data-layout="carte"] .inv-tools {
+  flex-direction: column;
+  align-items: center;
+  inset-inline-end: 8px;
+}
+.inv[data-layout="carte"] .inv-tools .inv-pill {
+  width: 48px;
+  padding: 0;
+}
+
+/* ---------- La carte ---------- */
+.carte p {
+  overflow-wrap: anywhere;
+}
+.carte-cover p {
+  margin: 0;
+}
+.inv .carte .inv-basmala {
+  font-size: var(--basmala, clamp(18px, 5.4cqw, 26px));
+}
+.inv .carte .inv-hosts {
+  max-width: none;
+  font-size: clamp(16px, 4.5cqw, 21px);
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  color: var(--inv-soft);
+}
+.carte-guest {
+  font-size: clamp(16px, 4.4cqw, 20px);
+  color: var(--inv-accent);
+}
+.inv .carte .inv-names .n {
+  display: block;
+  font-size: calc(var(--n) * 1cqw);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.inv[dir="rtl"] .carte .inv-names .n {
+  font-size: calc(var(--n) * 1cqw);
+  line-height: 1.4;
+}
+.carte-name {
+  display: block;
+  max-width: 100%;
+}
+.inv .carte .inv-names .amp {
+  display: block;
+  font-style: normal;
+  font-size: 8cqw;
+  line-height: 1.2;
+}
+.inv[dir="rtl"] .carte .inv-names .amp {
+  /* Sans cet espace, le « و » colle au prénom suivant et se lit comme une voyelle. */
+  margin-block-end: 0.4em;
+  font-family: var(--inv-script-ar);
+}
+.carte-foot {
+  display: grid;
+  gap: 10px;
+  font-family: var(--inv-display);
+  font-size: clamp(16px, 4.4cqw, 21px);
+  line-height: 1.45;
+}
+.carte-foot span,
+.carte-foot small {
+  display: block;
+  text-wrap: balance;
+}
+.carte-foot small {
+  font-size: 16px;
+}
+/* Dernier bloc de la carte : plus étroit si des fleurs montent dans les coins (--foot). */
+.carte-foot > :last-child {
+  width: calc(var(--foot) * 100cqw);
+  max-width: 100%;
+  margin-inline: auto;
+}
+.carte-date > :first-child::first-letter {
+  text-transform: uppercase;
+}
+.carte-date {
+  color: var(--inv-accent);
+}
+.inv[dir="rtl"] .carte-date {
+  font-weight: 700;
+}
+.carte-place {
+  color: var(--inv-soft);
+}
+
+/* ---------- Pages intérieures ---------- */
+.inv .carte h2 {
+  max-width: calc(100cqw - 128px);
+  margin: 0 auto clamp(16px, 6cqw, 28px);
+  font-family: var(--inv-script);
+  font-size: clamp(34px, 12cqw, 56px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--inv-bright);
+}
+.inv[dir="rtl"] .carte h2 {
+  font-family: var(--inv-script-ar);
+  font-size: clamp(30px, 10cqw, 46px);
+  line-height: 1.4;
+}
+.inv .carte .inv-verse {
+  max-width: none;
+  font-size: clamp(21px, 6.4cqw, 30px);
+  line-height: 1.9;
+  color: var(--inv-bright);
+}
+.inv .carte .inv-verse small {
+  opacity: 1;
+  line-height: 1.6;
+}
+/* Le décor est dans l'image : ni filet, ni étoile, ni cadre tracés par le code. */
+.inv .carte .inv-rule {
+  display: none;
+}
+.inv .carte .inv-cd {
+  gap: 4px;
+}
+.inv .carte .inv-cd div {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.inv .carte .inv-cd b {
+  font-size: clamp(30px, 10cqw, 46px);
+}
+.inv .carte .inv-cd span {
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.inv .carte .inv-prog {
+  display: grid;
+  gap: clamp(10px, 3cqw, 16px);
+  text-align: center;
+}
+.inv .carte .inv-prog li {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+/* Entre deux heures : un filet doré fin, un point à chaque bout. */
+.inv .carte .inv-prog li + li::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: clamp(34px, 11cqw, 52px);
+  margin: 0 auto clamp(10px, 3cqw, 16px);
+  background:
+    radial-gradient(circle, var(--inv-accent) 2.6px, transparent 3.2px) top / 7px 7px no-repeat,
+    radial-gradient(circle, var(--inv-accent) 2.6px, transparent 3.2px) bottom / 7px 7px no-repeat,
+    linear-gradient(var(--inv-accent) 0 0) center / 1px calc(100% - 7px) no-repeat;
+}
+.inv .carte .inv-prog time {
+  font-size: clamp(22px, 6.6cqw, 32px);
+  letter-spacing: 0.08em;
+}
+.inv .carte .inv-prog strong,
+.inv .carte .inv-venue strong {
+  font-family: var(--inv-display);
+  font-size: clamp(18px, 5cqw, 24px);
+  overflow-wrap: anywhere;
+}
+.inv .carte .inv-prog small,
+.inv .carte .inv-venue .when {
+  opacity: 1;
+  font-size: 16px;
+}
+.inv .carte .inv-gallery img {
+  border: 0;
+  border-radius: 6px;
+}
+.inv .carte .inv-foot {
+  opacity: 1;
+  font-size: 16px;
+}
+
+/* Parents et précisions (Infos.tsx) */
+.inv .carte .inv-infos-list {
+  display: grid;
+  gap: clamp(14px, 4.6cqw, 22px);
+  margin: 0;
+}
+.inv .carte .inv-infos-item {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.inv .carte .inv-parents-side + .inv-parents-side {
+  margin-top: clamp(16px, 5cqw, 26px);
+}
+.inv .carte .inv-parents-side small,
+.inv .carte .inv-infos dt {
+  font-size: 16px;
+  color: var(--inv-accent);
+}
+.inv .carte .inv-parents-side strong,
+.inv .carte .inv-infos dd {
+  margin: 0;
+  font-family: var(--inv-display);
+  font-size: clamp(18px, 5cqw, 24px);
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--inv-bright);
+}
+
+/* ---------- Formulaires : posés sur le papier, sans panneau ---------- */
+.inv .carte .inv-paper {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--inv-soft);
+}
+.inv .carte .inv-paper label,
+.inv .carte .inv-paper .label {
+  font-size: 16px;
+}
+/* Un carton-réponse, pas un formulaire : une ligne à remplir, aucun cadre blanc. */
+.inv .carte .inv-paper :is(input, textarea) {
+  padding-inline: 2px;
+  border: 0;
+  border-block-end: 1.5px solid var(--inv-accent);
+  border-radius: 0;
+  background: none;
+  color: var(--inv-soft);
+}
+.inv .carte .inv-paper textarea {
+  min-height: 72px;
+}
+.inv .carte .inv-choice button,
+.inv .carte .inv-stepper button {
+  border: 1.5px solid var(--inv-accent);
+  background: none;
+  color: var(--inv-soft);
+}
+.inv .carte .inv-choice button {
+  font-family: var(--inv-display);
+  font-size: 18px;
+}
+.inv .carte .inv-choice button[aria-pressed="true"] {
+  background: var(--inv-bright);
+  border-color: var(--inv-bright);
+  color: var(--inv-ground-deep);
+}
+.inv .carte .inv-stepper small {
+  font-size: 16px;
+  color: var(--inv-soft);
+}
+.inv .carte .inv-btn {
+  background: color-mix(in srgb, var(--inv-ground-deep) 60%, transparent);
+  touch-action: manipulation;
+  user-select: none;
+  transition: scale 0.16s var(--carte-ease);
+}
+.inv .carte .inv-btn:active {
+  scale: 0.97;
+}
+.inv[data-layout="carte"] .inv-cta .inv-btn,
+.inv .carte .inv-btn.is-solid,
+.inv .carte .inv-paper .inv-btn.is-solid {
+  background: var(--inv-bright);
+  border-color: var(--inv-bright);
+  color: var(--inv-ground-deep);
+}
+.inv .carte .inv-paper .inv-btn.is-ghost {
+  color: var(--inv-bright);
+  border-color: var(--inv-accent);
+}
+.inv .carte .inv-done strong,
+.inv .carte .inv-youyou,
+.inv .carte .inv-wishes b {
+  color: var(--inv-bright);
+}
+.inv .carte .inv-wishes li {
+  border-color: color-mix(in srgb, var(--inv-soft) 25%, transparent);
+}
+.inv .carte .inv-error {
+  font-size: 16px;
+  color: var(--carte-error);
+}
+/* Billet de confirmation : écrit sur le même papier que la carte, sans boîte rapportée. */
+.inv .carte .inv-ticket {
+  background: none;
+  border: 1.5px solid var(--inv-accent);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--inv-soft);
+}
+.inv .carte .inv-ticket-kicker {
+  color: var(--inv-accent);
+}
+.inv .carte .inv-ticket-cut {
+  border-color: var(--inv-accent);
+}
+.inv .carte .inv-ticket-cut::before,
+.inv .carte .inv-ticket-cut::after {
+  content: none;
+}
+.inv .carte .youyou-mic {
+  font-size: 16px;
+}
+.inv .carte .youyou-bars i {
+  background: var(--inv-accent);
+}
+
+/* ---------- Mouvement : le texte se pose, rien d'autre ---------- */
+.inv .carte .inv-reveal {
+  transition:
+    opacity 0.7s var(--carte-ease),
+    transform 0.7s var(--carte-ease);
+}
+/* is-pre n'est posé que par le JavaScript : sans lui, tout reste lisible. */
+.inv .carte .inv-reveal.is-pre {
+  opacity: 0;
+  transform: translateY(14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .carte-cover.is-open .carte-in > * {
+    animation: carte-pose 0.9s var(--carte-ease) both;
+  }
+  .carte-cover.is-open .carte-in > :nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .carte-cover.is-open .carte-in > :nth-child(3) {
+    animation-delay: 0.28s;
+  }
+  .carte-cover.is-open .carte-in > :nth-child(4) {
+    animation-delay: 0.42s;
+  }
+}
+@keyframes carte-pose {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv .carte .inv-reveal,
+  .inv .carte .inv-btn {
+    transition: none;
+  }
+}

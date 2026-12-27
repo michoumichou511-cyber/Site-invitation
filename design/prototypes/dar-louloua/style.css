@@ -1,0 +1,142 @@
+@font-face { font-family: Marcellus; src: url(polices/marcellus.woff2); font-display: swap; }
+@font-face { font-family: Pinyon; src: url(polices/pinyon.woff2); font-display: swap; }
+@font-face { font-family: Aref; src: url(polices/aref.woff2); font-display: swap; }
+@font-face { font-family: Kufi; src: url(polices/kufi.woff2); font-display: swap; }
+@font-face { font-family: Tajawal; src: url(polices/tajawal.woff2); unicode-range: U+0000-024F, U+2000-20FF; }
+@font-face { font-family: Tajawal; src: url(polices/tajawal-ar.woff2); unicode-range: U+0600-06FF, U+FB50-FEFF; }
+
+:root { --encre: #2b140a; --papier: #f7f3ea; --laiton: #d7c099; --mer: #045588; --vin: #6b1224; --titre: Marcellus, serif; --prenoms: Pinyon, cursive; }
+[dir="rtl"] { --titre: Kufi, sans-serif; --prenoms: Aref, serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--papier); -webkit-tap-highlight-color: transparent; }
+body { color: var(--encre); font: 400 17px/1.5 Tajawal, system-ui, sans-serif; }
+#defile { position: relative; }
+/* --l : largeur de l'écran du téléphone dessiné. Jamais moins de 208 px : le texte y reste à 12 px réels au moins. */
+#scene { --l: max(208px, min(28.5svh, 64vw, 380px)); position: sticky; inset-block-start: 0; block-size: 100svh; overflow: hidden; background: var(--papier); color: var(--ton, var(--encre)); }
+#vue { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.6s; }
+.pret #vue { opacity: 1; }
+/* même cadrage que la caméra de la première étape : le passage à la 3D ne se voit pas */
+#plan { --cote: calc(27 / 25 * 100svh); position: absolute; inset-block-start: 50%; left: 50%; inline-size: var(--cote); block-size: var(--cote); translate: calc(-50% - 9vw * var(--sens, 1)) -50%; opacity: 0; transition: opacity 0.6s; }
+[dir="rtl"] #plan { --sens: -1; }
+#plan.la { opacity: 0.94; }
+.pret #plan { visibility: hidden; transition: visibility 0s 0.7s; }
+#voile { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--reel, 0) * (1 - 0.3 * var(--nuit, 0))); background: linear-gradient(to bottom, rgb(24 10 4 / 0.8), rgb(24 10 4 / 0.64) 20%, transparent 34%), linear-gradient(to top, rgb(24 10 4 / 0.7), transparent 14%); }
+:root:not(.pret) #voile { opacity: 0; }
+:root:not(.pret) #scene { --ton: var(--encre) !important; --halo: var(--papier) !important; --reel: 0 !important; }
+
+header { position: absolute; z-index: 2; inset-block-start: 0; inset-inline: 0; display: flex; justify-content: space-between; align-items: center; padding: max(8px, env(safe-area-inset-top)) 18px 0; isolation: isolate; }
+header strong { font: 400 24px/1 var(--titre); }
+nav { display: flex; gap: 4px; }
+nav a, nav button { min-block-size: 48px; min-inline-size: 48px; display: inline-grid; place-items: center; padding-inline: 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; text-decoration: none; cursor: pointer; border-radius: 999px; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--mer); outline-offset: 2px; }
+
+.etape { position: absolute; inset-inline: 24px; inset-block-start: 66px; opacity: 0; isolation: isolate; text-shadow: 0 0 10px var(--halo), 0 0 22px var(--halo); }
+.etape::before { content: ""; position: absolute; z-index: -1; inset: -66px -24px -34px; opacity: calc(1 - var(--reel, 0)); background: linear-gradient(var(--papier) 76%, transparent); }
+.etape :is(h1, h2) { font: 400 27px/1.14 var(--titre); text-wrap: balance; }
+.etape p { margin-block-start: 6px; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+[dir="rtl"] .etape :is(h1, h2) { line-height: 1.4; }
+
+/* ---- le téléphone : du HTML, à sa taille exacte, jamais agrandi ni tourné */
+#telephone { position: absolute; inset-block-end: 34px; inset-inline-start: calc(50% - var(--l) / 2 - 8px); inline-size: calc(var(--l) + 16px); padding: 8px; border-radius: 36px; background: #15100d; box-shadow: 0 0 0 1.5px #8d7a5c, 0 22px 48px -10px rgb(20 8 2 / 0.6), 0 6px 14px rgb(20 8 2 / 0.35); color: #2a0a12; }
+#ecran { position: relative; container-type: size; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 28px; background: #ebe3d3; font-size: 12px; line-height: 1.35; text-align: center; }
+#ecran ol { list-style: none; }
+.page, .couverture { position: absolute; inset: 0; font-size: max(12px, 5cqw); }
+.fond { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; user-select: none; }
+.zone { position: absolute; inset: 13% 11% 37%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.zone h3 { font: 400 max(17px, 8cqw) / 1.2 var(--titre); color: var(--vin); margin-block-end: 3.5cqw; }
+[dir="rtl"] .zone h3 { line-height: 1.45; margin-block-end: 2cqw; }
+.noms { font: 400 max(30px, 16.5cqw) / 1 var(--prenoms); color: var(--vin); display: grid; justify-items: center; }
+.noms i { font-style: normal; font-size: max(12px, 0.5em); line-height: 1.1; color: #6e500c; }
+[dir="rtl"] .noms { line-height: 1.25; }
+.jour { font: 400 max(14px, 6.4cqw) / 1.3 var(--titre); }
+.petit { font-size: max(12px, 5.2cqw); }
+
+.couverture { z-index: 3; backface-visibility: hidden; }
+.couverture .zone { inset: 23% 13% 17%; justify-content: flex-start; gap: 3cqw; }
+.couverture .petit { max-inline-size: 11em; }
+.couverture .geste { margin-block-start: 2cqw; margin-inline: 0 auto; max-inline-size: 7em; color: #6e500c; }
+[dir="rtl"] .couverture .geste { margin-inline: auto 0; }
+.battant.un { clip-path: inset(0 49.9% 0 0); transform-origin: left; }
+.battant.deux { clip-path: inset(0 0 0 49.9%); transform-origin: right; }
+.ouvert .couverture { visibility: hidden; }
+/* les prénoms s'écrivent à l'encre */
+.couverture .noms span { padding: 0.12em 0.3em; margin: -0.12em -0.3em; mask: linear-gradient(to right, #000 45%, transparent 55%) 0 0 / 220% 100% no-repeat; animation: plume 1.3s 0.25s cubic-bezier(0.5, 0.1, 0.4, 1) backwards; }
+.couverture .noms span:last-child { animation-delay: 1.2s; }
+[dir="rtl"] .couverture .noms span { mask-image: linear-gradient(to left, #000 45%, transparent 55%); mask-position: 100% 0; animation-name: plume-ar; }
+@keyframes plume { from { mask-position: 100% 0; } }
+@keyframes plume-ar { from { mask-position: 0 0; } }
+
+.rebours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; inline-size: 100%; margin-block-start: 4cqw; }
+.rebours b { display: block; font: 400 max(17px, 8.4cqw) / 1.15 var(--titre); color: var(--vin); font-variant-numeric: tabular-nums; }
+.rebours span { display: block; font-size: 12px; line-height: 1.2; }
+.programme ol, .fetes ol { inline-size: 100%; }
+.moment { display: grid; grid-template-columns: max-content 1fr; gap: 4cqw; align-items: baseline; padding-block: 1.9cqw; border-block-start: 1px solid rgb(110 80 12 / 0.35); text-align: start; }
+.moment b { font: 400 max(14px, 6.2cqw) / 1.2 var(--titre); color: var(--vin); }
+.fetes { color: #f6e7c1; }
+.fetes .zone { inset: 19% 14% 35%; }
+.fetes h3 { color: #f6e7c1; }
+.fete { padding-block: 1.8cqw; border-block-start: 1px solid rgb(227 196 122 / 0.5); }
+.fete b { display: block; font: 400 max(15px, 6.8cqw) / 1.2 var(--titre); }
+[dir="rtl"] .fete b { line-height: 1.4; }
+.bouton { inline-size: 100%; padding: 2.8cqw 2cqw; border-radius: 99px; border: 1px solid var(--vin); color: var(--vin); font-size: max(14px, 6cqw); line-height: 1.25; margin-block-start: 2.6cqw; }
+.bouton.oui { background: var(--vin); color: #fff; }
+.demande, .merci { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.demande { opacity: calc(1 - var(--fait, 0) * 1.6); }
+.merci { opacity: calc(var(--fait, 0) * 2 - 1); }
+.merci svg { inline-size: 22cqw; margin-block-end: 3cqw; fill: none; stroke: #2f6b45; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.merci h3 { margin-block-end: 1.5cqw; }
+.places { margin-block-start: 3cqw; padding: 1.4cqw 5cqw; border-radius: 99px; background: rgb(47 107 69 / 0.14); color: #1f4f32; }
+.doigt { position: absolute; inset-block-start: 56%; inset-inline-start: 62%; inline-size: 13cqw; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / 0.5); border: 2px solid rgb(42 10 18 / 0.55); opacity: 0; }
+.lieu .zone { inset: 10.5% 10% 36%; }
+.lieu h3 { margin-block-end: 2cqw; }
+.carte { inline-size: 100%; flex: 1; min-block-size: 0; border-radius: 10px; border: 1px solid rgb(110 80 12 / 0.4); }
+.route { stroke-dasharray: 150; stroke-dashoffset: calc(150px * (1 - var(--route, 1))); }
+.salle { font: 400 max(15px, 6.8cqw) / 1.3 var(--titre); color: var(--vin); margin-block-start: 1.6cqw; }
+.lieu .bouton { margin-block-start: 1.6cqw; padding-block: 2cqw; }
+
+.message { background: #e9e1d6; display: flex; flex-direction: column; text-align: start; color: #14201b; }
+.tete { display: flex; align-items: center; gap: 2.5cqw; padding: 8cqw 4cqw 3cqw; background: #075e54; color: #fff; }
+.tete i { inline-size: 26px; aspect-ratio: 1; border-radius: 50%; background: #d7c099; color: #2b140a; font: 400 14px/26px var(--titre); text-align: center; }
+.tete b { font-weight: 400; font-size: max(14px, 6cqw); }
+.tete span { margin-inline-start: auto; font-size: 12px; }
+.fil { flex: 1; min-block-size: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 4cqw; }
+.bulle { align-self: flex-end; inline-size: 88%; padding: 2.4cqw 2.8cqw; border-radius: 12px; border-start-end-radius: 2px; background: #dcf8c6; box-shadow: 0 1px 1px rgb(0 0 0 / 0.15); transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s; transform: translateY(14px); opacity: 0; }
+.envoi .bulle { transform: none; opacity: 1; }
+.apercu { margin-block: 2cqw; border-radius: 8px; overflow: hidden; background: #cdeab5; }
+.apercu > :is(b, span) { display: block; padding-inline: 2.4cqw; font-weight: 400; }
+.apercu > b { font-size: max(13px, 5.6cqw); padding-block-start: 1.4cqw; }
+.apercu > span { padding-block-end: 1.4cqw; font-size: 12px; }
+.vignette { position: relative; block-size: 42cqw; overflow: hidden; }
+.vignette .fond { block-size: auto; aspect-ratio: 9 / 16; }
+.vignette .noms { position: absolute; inset: 40% 0 auto; font-size: max(19px, 9cqw); }
+.lien { color: #045588; font-size: 12px; overflow-wrap: anywhere; }
+[dir="rtl"] .lien { text-align: right; }
+.saisie { padding: 0 4cqw 5cqw; }
+.saisie span { display: block; padding: 1.8cqw 4cqw; border-radius: 99px; background: #fff; color: #5b6460; }
+
+#exemple { position: absolute; inset-block-end: 8px; inset-inline: 0; text-align: center; font-size: 13px; line-height: 1.3; text-shadow: 0 0 6px var(--halo); }
+#commander { position: absolute; z-index: 3; inset-block-end: 40px; inset-inline-start: 50%; translate: -50%; visibility: hidden; opacity: var(--fin, 0); min-block-size: 54px; padding-inline: 32px; border: 0; border-radius: 999px; background: var(--laiton); color: var(--encre); font: 400 19px/1 Tajawal, sans-serif; white-space: nowrap; box-shadow: 0 8px 22px rgb(20 8 2 / 0.4); cursor: pointer; transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1); touch-action: manipulation; }
+[dir="rtl"] #commander { translate: 50%; }
+#commander:active { scale: 0.97; }
+#attente { position: absolute; inset-block-end: 0; inset-inline: 0; block-size: 3px; transition: opacity 0.4s; }
+#attente span { display: block; block-size: 100%; background: var(--encre); transform: scaleX(var(--a, 0)); transform-origin: left; }
+[dir="rtl"] #attente span { transform-origin: right; }
+:is(.pret, .sans3d) #attente { opacity: 0; }
+
+/* téléphone : à la fin, l'appareil dessiné monte pour laisser la place au bouton */
+@media (max-width: 760px) { #telephone { inset-block-end: calc(34px + var(--fin, 0) * 72px); } #plan { --cote: calc(27 / 24 * 100vw); translate: -50% calc(-50% - 13svh); } }
+/* ordinateur : appareil sur un côté, texte de l'autre */
+@media (min-width: 761px) {
+  #scene { --l: max(208px, min(44svh, 30vw, 400px)); }
+  #telephone { inset-block-end: auto; inset-block-start: calc(50% + 18px); translate: 0 -50%; inset-inline: auto 7vw; }
+  .etape { inset-inline: 5vw auto; inset-block: auto max(9svh, 60px); inline-size: 34vw; }
+  .etape::before { inset: -70px -5vw -120px; background: radial-gradient(closest-side, var(--papier) 60%, transparent); }
+  .etape :is(h1, h2) { font-size: clamp(30px, 3.3vw, 46px); }
+  .etape p { font-size: clamp(17px, 1.4vw, 20px); }
+  #commander { inset-inline-start: 5vw; inset-block-end: max(9svh, 60px); translate: none !important; }
+  .etape:last-child { inset-block-end: calc(max(9svh, 60px) + 80px); }
+  #exemple { inset-inline: auto 7vw; inline-size: calc(var(--l) + 16px); inset-block-end: 4px; }
+  #voile { background: linear-gradient(to top, rgb(24 10 4 / 0.84), rgb(24 10 4 / 0.5) 26%, transparent 52%), linear-gradient(to bottom, rgb(24 10 4 / 0.55), transparent 17%); }
+}
+@media (prefers-reduced-motion: reduce) { #ecran *, #vue, #plan, #commander { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) and (max-height: 700px) { .etape { inset-block-start: 58px; } .etape :is(h1, h2) { font-size: 23px; } .etape p { font-size: 16px; margin-block-start: 3px; } }

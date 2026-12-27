@@ -132,6 +132,10 @@ export async function createOrder(form: FormData): Promise<CreateOrderResult> {
           ? await hashAccessCode(slug, draft.data.accessCode)
           : null,
         musicKey: stored.find((s) => s.kind === "musique")?.key ?? null,
+        // La date limite lue par les invités ferme aussi les réponses, le soir même.
+        rsvpDeadline: config.details?.replyBy
+          ? new Date(algiersToUtc(config.details.replyBy, "23:59"))
+          : null,
         expiresAt: new Date(lastEvent + SIX_MONTHS),
       }),
       db.insert(events).values(eventRows),

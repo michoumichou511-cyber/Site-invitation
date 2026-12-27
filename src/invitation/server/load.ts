@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
-import { events, invitations, templates, wishes } from "@/db/schema";
+import { events, invitations, orders, templates, wishes } from "@/db/schema";
 import { getViewer, isFullAdmin } from "@/lib/auth/viewer";
 import type { BaseConfig } from "../engine/config";
 import { isDemoSlug, isEventPast, shiftDemoDates } from "../engine/rules";
@@ -27,6 +27,7 @@ export type LoadedInvitation = {
   allowGenericLink: boolean;
   accessCodeHash: string | null;
   expired: boolean;
+  prestige: boolean;
 };
 
 /**
@@ -40,9 +41,10 @@ export const loadInvitation = cache(async function loadInvitation(
   const now = Date.now();
   const db = await getDb();
   const row = await db
-    .select({ inv: invitations, themeSlug: templates.slug })
+    .select({ inv: invitations, themeSlug: templates.slug, pack: orders.pack })
     .from(invitations)
     .innerJoin(templates, eq(templates.id, invitations.templateId))
+    .innerJoin(orders, eq(orders.id, invitations.orderId))
     .where(eq(invitations.slug, slug))
     .get();
   if (!row) return null;
@@ -97,6 +99,7 @@ export const loadInvitation = cache(async function loadInvitation(
     allowGenericLink: inv.allowGenericLink,
     accessCodeHash: inv.accessCodeHash,
     expired: !isDemo && inv.expiresAt !== null && inv.expiresAt.getTime() < now,
+    prestige: row.pack === "prestige",
   };
 });
 

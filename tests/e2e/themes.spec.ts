@@ -33,6 +33,7 @@ const THEMES = [
   "parchemin-sable",
   "fanous-henne",
   "jardin-verre",
+  "costume-brode",
 ];
 const OPEN = /Ouvrir l'invitation|افتح الدعوة/;
 
@@ -65,3 +66,33 @@ test("anniversaire Ciel : on souffle la bougie", async ({ page }) => {
   await candle.click();
   await expect(page.getByText("Vœu envoyé ! Joyeux anniversaire !")).toBeVisible();
 });
+
+// Mise en page « carte » : le texte reste dans le centre vide de l'image, sans déborder.
+for (const width of [320, 375, 430]) {
+  for (const lang of ["fr", "ar"] as const) {
+    test(`carte Bordeaux soie (${lang}, ${width} px) : texte dans le centre vide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(`/i/demo-bordeaux-soie?lang=${lang}`);
+      await page.getByRole("button", { name: OPEN }).click();
+      await expect(page.locator(".env-intro")).toBeHidden({ timeout: 9000 });
+      await expect(page.locator(".carte-cover .inv-names")).toBeVisible();
+      const outside = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".carte-in")].flatMap((sheet) => {
+          const box = sheet.getBoundingClientRect();
+          const side = parseFloat(getComputedStyle(sheet).paddingInlineStart);
+          return [...sheet.querySelectorAll("h1 .n, h2, p, strong, a, button, input")]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.width > 0 && (r.left < box.left + side - 2 || r.right > box.right - side + 2)
+              );
+            })
+            .map((el) => el.textContent);
+        }),
+      );
+      expect(outside).toEqual([]);
+    });
+  }
+}

@@ -19,6 +19,7 @@ import { Gift } from "../openers/Gift";
 import { Letter } from "../openers/Letter";
 import { BookPages } from "../layouts/BookPages";
 import { CardDeck } from "../layouts/CardDeck";
+import { Carte } from "../layouts/Carte";
 import { Folders } from "../layouts/Folders";
 import { Scrapbook, type ScrapView } from "../layouts/Scrapbook";
 import { BookCover } from "../openers/BookCover";
@@ -31,6 +32,7 @@ import { Countdown } from "../sections/Countdown";
 import { Gallery } from "../sections/Gallery";
 import { Guestbook } from "../sections/Guestbook";
 import { Hero } from "../sections/Hero";
+import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import { Rsvp } from "../sections/Rsvp";
 import { Venue } from "../sections/Venue";
@@ -66,13 +68,15 @@ export function InvitationApp({
 }) {
   const [lang, setLang] = useState<Lang>(vm.defaultLang);
   const [opened, setOpened] = useState(false);
-  const [ctaHidden, setCtaHidden] = useState(Boolean(vm.existingRsvp));
+  // Sur une carte, il part masqué : sinon il passait un instant sur la première image.
+  const [ctaHidden, setCtaHidden] = useState(Boolean(vm.existingRsvp) || theme.layout === "carte");
   const demo = useRef<DemoControls>({});
   // Mises en page « à vues » : table (scrapbook), dossiers (pages ouvertes l'une après l'autre,
   // bouton retour) ou livre (pages qu'on feuillette, sans historique).
   const paged = theme.layout === "scrapbook" || theme.layout === "folders";
   const booked = theme.layout === "book" || theme.layout === "deck";
   const scrapbook = paged || booked;
+  const carte = theme.layout === "carte" ? theme.carte : undefined;
   const [view, setView] = useState<ScrapView>("table");
   const t = useMemo(() => translator(dicts, lang), [dicts, lang]);
   const musicConfig = vm.config.music;
@@ -138,11 +142,23 @@ export function InvitationApp({
   useEffect(() => {
     const target = document.getElementById("rsvp");
     if (!target || !opened || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) setCtaHidden(true);
-      else if (!vm.existingRsvp) setCtaHidden(false);
-    });
+    // Sur une carte, il laisse aussi la première image entière.
+    const cover = document.querySelector(".carte-cover");
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          // Une fois la réponse passée, il ne revient pas sur le livre d'or.
+          const passed = cover && e.target === target && e.boundingClientRect.top < 0;
+          if (passed || e.intersectionRatio > (e.target === cover ? 0.35 : 0)) seen.add(e.target);
+          else seen.delete(e.target);
+        }
+        setCtaHidden(seen.size > 0 || Boolean(vm.existingRsvp));
+      },
+      { threshold: [0, 0.01, 0.35, 0.4] },
+    );
     io.observe(target);
+    if (cover) io.observe(cover);
     return () => io.disconnect();
   }, [opened, vm.existingRsvp]);
 
@@ -175,8 +191,9 @@ export function InvitationApp({
   const onOpen = useCallback(() => {
     void music.start();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => confetti.current?.burst(), reduce ? 0 : 900);
-  }, [music]);
+    // Carte photo : pas de pétales dessinés par-dessus l'image, seul le texte se pose.
+    if (!carte) window.setTimeout(() => confetti.current?.burst(), reduce ? 0 : 900);
+  }, [music, carte]);
 
   useDemoPlayback(Boolean(vm.demoPlay), {
     open: () => demo.current.open?.(),
@@ -190,11 +207,12 @@ export function InvitationApp({
     (answer: "oui" | "non") => {
       setCtaHidden(true);
       if (answer === "oui") {
-        confetti.current?.burst(0.6);
+        // Sur une carte photo, rien ne tombe devant le texte de confirmation.
+        if (!carte) confetti.current?.burst(0.6);
         void music.youyou();
       }
     },
-    [music],
+    [music, carte],
   );
 
   const props = { vm, lang, t };
@@ -215,16 +233,21 @@ export function InvitationApp({
     .join(lang === "ar" ? " و " : " & ");
   const rsvpVisible = vm.rsvp.kind === "open";
 
+  const rsvp = <Rsvp {...props} onAnswered={onAnswered} demoRef={demo} stepped={Boolean(carte)} />;
+  const candle = theme.candle && <Candle {...props} onBlow={() => confetti.current?.burst(0.5)} />;
+
   return (
     <div
       className="inv"
       data-fullbg={theme.fullBg ? "1" : undefined}
       data-art={theme.art}
+      data-layout={theme.layout}
       dir={lang === "ar" ? "rtl" : "ltr"}
       lang={lang}
       style={
         {
-          ...paletteVars(palette),
+          ...paletteVars({ ...palette, ...carte?.colors }),
+          ...(carte ? { "--carte-surround": carte.surround, "--carte-error": carte.error } : {}),
           ...(theme.art ? { "--art-dark": `url(/themes/${theme.art}/soie-fonce.webp)` } : {}),
         } as React.CSSProperties
       }
@@ -232,6 +255,7 @@ export function InvitationApp({
       <div className="inv-pattern" style={{ backgroundImage: theme.pattern }} aria-hidden="true" />
       {/* Invitations photo : pas d'ornements volants, ils masquaient le texte. */}
       {opened &&
+        !carte &&
         theme.opener !== "photo" &&
         !vm.preview &&
         glOk !== null &&
@@ -288,13 +312,15 @@ export function InvitationApp({
       />
 
       <main ref={main} className="inv-main">
-        {scrapbook ? (
+        {carte ? (
+          <Carte {...props} art={carte} opened={opened} rsvp={rsvp} candle={candle} />
+        ) : scrapbook ? (
           <ViewLayout
             {...props}
             art={theme.art ?? "lettre-arums"}
             view={view}
             onView={go}
-            rsvp={<Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />}
+            rsvp={rsvp}
           />
         ) : (
           <>
@@ -302,12 +328,13 @@ export function InvitationApp({
               <PhotoScene slug={theme.art} names={cardText} />
             )}
             <Hero {...props} />
+            <Infos {...props} />
             {vm.config.sections.countdown && <Countdown {...props} />}
             {vm.config.sections.program && <Program {...props} />}
             {vm.config.sections.venue && <Venue {...props} />}
-            {theme.candle && <Candle {...props} onBlow={() => confetti.current?.burst(0.5)} />}
+            {candle}
             {vm.config.sections.gallery && <Gallery {...props} style={theme.galleryStyle} />}
-            <Rsvp {...props} onAnswered={onAnswered} demoRef={demo} />
+            {rsvp}
             <Guestbook {...props} />
             <Closing {...props} />
           </>

@@ -31,7 +31,6 @@ export default async function PaymentPage({
         templateName={found.template.name[lang]}
         pack={found.order.pack}
         amountDa={found.order.amountDa - found.order.discountDa}
-        locale={locale}
       />
       <PaymentForm code={code} turnstileSiteKey={env.TURNSTILE_SITE_KEY || null} />
     </main>

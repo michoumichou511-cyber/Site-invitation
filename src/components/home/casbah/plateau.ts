@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BRUIT, MAT, RELIEF } from "./matiere";
+import { BRUIT, MAT, ONDE, RELIEF } from "./matiere";
 import { E, sol, type Plan, type Uniformes } from "./outils";
 // Sol et plateau de cuivre gravé
 export function plateau(D: Plan, u: Uniformes, quand: (x: number, z: number) => number) {
@@ -43,12 +43,12 @@ export function plateau(D: Plan, u: Uniformes, quand: (x: number, z: number) => 
     h.fragmentShader = h.fragmentShader
       .replace(
         "#include <common>",
-        `#include <common>\nvarying vec3 vP,vN;varying float vL;uniform float uLum,uT;${BRUIT}${MAT}`,
+        `#include <common>\nvarying vec3 vP,vN;varying float vL;uniform float uLum,uT;uniform vec4 uOnde;${BRUIT}${MAT}`,
       )
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-    vec2 p=vP.xz*10.;float bh=0.,mer=1.-smoothstep(.08,.22,vP.y),pente=1.-normalize(vN).y,loin=smoothstep(12.,40.,length(vViewPosition));
+    ${ONDE("vP.xz")}vec2 p=vP.xz*10.;float bh=0.,mer=1.-smoothstep(.08,.22,vP.y),pente=1.-normalize(vN).y,loin=smoothstep(12.,40.,length(vViewPosition));
     vec3 pv=T(4.,p,2.6),tr=T(2.,p,7.);float bout=smoothstep(.35,.7,nn(p*.05));diffuseColor.rgb=mix(pv*.62,tr*vec3(.52,.47,.40),bout*.55)*(.75+.4*nn(p*.3));bh=dot(pv,LU)*.005;
     // rues en pente : de vraies marches, une tous les 17 cm de dénivelé
     if(loin<.99&&mer<.99){float mar=smoothstep(.018,.034,pente),e=fract(vP.y*10./.34),ae=fwidth(vP.y*10./.34);float ar=(1.-smoothstep(.0,.16+ae,e))*mar*(1.-smoothstep(.25,.6,ae));diffuseColor.rgb=mix(diffuseColor.rgb,T(2.,p,2.)*.8,mar*.5*(1.-bout));diffuseColor.rgb*=1.-ar*.55;bh+=e*.004*mar;}
@@ -66,7 +66,7 @@ export function plateau(D: Plan, u: Uniformes, quand: (x: number, z: number) => 
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.50,.19)*l2.r*4.6*smoothstep(vL,vL+.04,uLum)*(1.-mer);
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.50,.19)*l2.r*4.6*smoothstep(vL,vL+.04,lumi)*(1.-mer)+(diffuseColor.rgb+.03)*vec3(1.,.66,.28)*anneau*1.5;
     if(mer>0.){float vg=nn(vec2(vP.x*2.+uT*.3,vP.z*7.))*nn(vec2(vP.x*5.-uT*.2,vP.z*16.));totalEmissiveRadiance+=vec3(.5,.62,.8)*mer*smoothstep(.42,.75,vg)*.30;}`,
       );
   };

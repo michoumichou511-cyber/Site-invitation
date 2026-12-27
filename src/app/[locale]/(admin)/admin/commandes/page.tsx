@@ -63,7 +63,7 @@ export default async function AdminOrders({
                 >
                   <span>
                     <b dir="ltr">{order.trackingCode}</b> · {order.contactName} ·{" "}
-                    {templateName[lang]} · {order.pack} · {formatDa(order.amountDa, locale)} DA
+                    {templateName[lang]} · {order.pack} · {formatDa(order.amountDa)} DA
                     <span className="block text-sm text-ink-soft">
                       {fmt.format(order.createdAt)}
                       {late && <b className="ms-2 text-danger">{t("late")}</b>}

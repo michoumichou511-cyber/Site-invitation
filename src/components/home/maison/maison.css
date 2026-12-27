@@ -1,0 +1,440 @@
+/* La maison des fêtes : cour et chambres 3D de l'accueil. Transform et opacity seulement, propriétés logiques. */
+.maison {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  background: #060a1a;
+  color: #fff3dc;
+}
+.maison-vue {
+  position: relative;
+  height: calc(100svh - 65px);
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Téléphone : la barre du bas ne cache ni les boutons ni la rangée des fêtes. */
+@media (max-width: 767px) {
+  .maison-vue {
+    height: calc(100svh - 130px - env(safe-area-inset-bottom, 0px));
+  }
+}
+.maison-3d {
+  height: 270svh;
+}
+.maison-3d .maison-vue {
+  position: sticky;
+  top: 65px;
+  min-height: 0;
+}
+.maison-photo,
+.maison-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.maison-photo {
+  object-fit: cover;
+}
+.maison-toile {
+  opacity: 0;
+  transition: opacity 0.6s var(--sortie);
+}
+.maison:not([data-phase="image"]) .maison-toile {
+  opacity: 1;
+}
+/* Fondu haut et bas : le texte reste lisible et la maison se raccorde à la nuit de la page. */
+.maison-vue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(#060a1a, #060a1a00 7%, #060a1a00 78%, #060a1a);
+  pointer-events: none;
+}
+.maison :is(a, button) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.maison-titre,
+.maison-aide,
+.maison-carte,
+.maison-retour,
+.maison-son {
+  position: absolute;
+  z-index: 2;
+}
+.maison-titre {
+  inset: 0 0 auto;
+  padding: clamp(28px, 6svh, 64px) 20px clamp(56px, 11svh, 110px);
+  text-align: center;
+  background: linear-gradient(#060a1af5, #060a1ad9 60%, #060a1a00);
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--sortie),
+    transform 0.45s var(--sortie);
+}
+.maison-titre h2 {
+  margin-inline: auto;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.maison-titre p {
+  margin: 12px auto 0;
+  max-width: 34ch;
+  font-size: 18px;
+}
+.maison:is([data-phase="cour"], [data-phase="entre"], [data-phase="chambre"]) .maison-titre {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+.maison-aide {
+  inset: auto 20px 3svh;
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  text-shadow: 0 1px 8px #060a1a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--sortie);
+}
+.maison[data-phase="cour"] .maison-aide {
+  opacity: 1;
+}
+
+/* Portes : liens en grille sur la photo ; en 3D, la scène les pose sur chaque porte.
+   La liste couvre toujours toute la vue : rien ne bouge quand la 3D prend le relais (CLS). */
+.maison-portes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: end;
+  gap: 12px;
+  margin: 0;
+  padding: 0 max(16px, 50% - 230px) 5svh;
+  list-style: none;
+  pointer-events: none;
+}
+.maison-porte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 20px;
+  border: 1px solid #e9c98d99;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024d9;
+  font-family: var(--font-display-family), serif;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.maison-porte:active,
+.maison-autres a:active,
+.maison-retour:active,
+.maison-son:active {
+  scale: 0.97;
+}
+/* La 3D a renoncé : les noms quittent la place qu'elle leur avait donnée et reviennent sur la photo. */
+.maison[data-phase="image"] .maison-porte {
+  transform: none !important;
+}
+.maison-3d:not([data-phase="image"]) .maison-portes {
+  display: block;
+}
+/* Coin haut gauche dans les deux langues : la position vient de la projection 3D. */
+.maison-3d:not([data-phase="image"]) .maison-porte {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s var(--sortie),
+    visibility 0.25s,
+    scale 0.16s var(--sortie),
+    background-color 0.16s ease;
+}
+/* Passage de la photo à la 3D : cachées d'un coup, sinon leur déplacement compte comme un saut.
+   Elles restent atteignables au clavier : la page descend alors jusqu'à la cour. */
+.maison-3d[data-phase="titre"] .maison-porte {
+  transition: none;
+}
+.maison-3d[data-phase="cour"] .maison-porte {
+  /* visible tout de suite : sinon le repère du clavier est refusé pendant le fondu */
+  transition-duration: 0.25s, 0s, 0.16s, 0.16s;
+  opacity: 1;
+  pointer-events: auto;
+}
+.maison-3d:is([data-phase="entre"], [data-phase="chambre"]) .maison-porte {
+  visibility: hidden;
+}
+@media (max-width: 480px) {
+  .maison-3d:not([data-phase="image"]) .maison-porte {
+    padding: 6px 9px;
+    font-size: 16px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .maison .maison-porte:hover,
+  .maison .maison-autres a:hover {
+    color: #22140a;
+    background: #e9c98d;
+  }
+}
+.maison :focus-visible {
+  outline: 3px solid #e9c98d;
+  outline-offset: 3px;
+}
+
+.maison-retour {
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding-block: 0;
+  padding-inline: 12px 20px;
+  border: 1px solid #fff3dc66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024cc;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s var(--sortie),
+    visibility 0.25s,
+    scale 0.16s var(--sortie);
+}
+.maison:is([data-phase="entre"], [data-phase="chambre"]) .maison-retour {
+  opacity: 1;
+  visibility: visible;
+  /* visible tout de suite : sinon le repère du clavier est refusé pendant le fondu */
+  transition-duration: 0.25s, 0s, 0.16s;
+}
+.maison-retour svg:dir(rtl) {
+  scale: -1 1;
+}
+.maison-annonce,
+.maison-carte h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Téléphone : la flèche seule, le nom reste lu par les lecteurs d'écran ; rien ne touche l'invitation. */
+@media (max-aspect-ratio: 1/1) {
+  .maison-retour {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+  }
+  .maison-retour span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.maison-son {
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #fff3dc66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024cc;
+  cursor: pointer;
+  transition: scale 0.16s var(--sortie);
+}
+.maison-son[aria-pressed="true"] {
+  color: #22140a;
+  background: #e9c98d;
+}
+.maison[data-phase="image"] .maison-son {
+  visibility: hidden;
+}
+
+/* Écran en hauteur : l'invitation reste entière ; dessous, les deux boutons puis les six fêtes.
+   Hauteur gardée par la 3D (scene.ts, BARRE). Présents dès l'appui sur la porte : aucune attente. */
+.maison-carte {
+  inset-inline: 0;
+  inset-block-end: 0;
+  max-width: 460px;
+  margin-inline: auto;
+  padding-block-end: 10px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.2s var(--sortie),
+    transform 0.2s var(--sortie),
+    visibility 0.2s;
+}
+.maison:is([data-phase="entre"], [data-phase="chambre"]) .maison-carte {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-duration: 0.45s;
+}
+.maison-carte > p {
+  display: none;
+}
+.maison-actions {
+  display: flex;
+  gap: 10px;
+}
+.maison-carte .maison-actions {
+  padding-inline: 16px;
+}
+.maison-actions .btn {
+  flex: 1;
+  min-height: 48px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.maison-actions .btn-ghost {
+  background: #0b1024d9;
+}
+.maison-autres {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 4px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+}
+.maison-autres a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 16px;
+  border: 1px solid #e9c98d66;
+  border-radius: 999px;
+  color: #fff3dc;
+  background: #0b1024d9;
+  font-size: 16px;
+  white-space: nowrap;
+  transition:
+    scale 0.16s var(--sortie),
+    background-color 0.16s ease;
+}
+.maison-autres a[aria-current="true"] {
+  color: #22140a;
+  background: #e9c98d;
+}
+/* Écran large : la carte se pose à côté du téléphone, sans jamais le couvrir. */
+@media (min-aspect-ratio: 1/1) {
+  .maison-carte {
+    inset-inline: auto 6vw;
+    inset-block: auto;
+    top: 50%;
+    width: min(350px, 30vw);
+    margin: 0;
+    padding: 24px;
+    border: 1px solid #e9c98d40;
+    border-radius: 22px;
+    background: #0b1024e0;
+    text-align: start;
+    transform: translateY(calc(-50% + 12px));
+  }
+  .maison:is([data-phase="entre"], [data-phase="chambre"]) .maison-carte {
+    transform: translateY(-50%);
+  }
+  .maison-carte .maison-actions {
+    flex-direction: column;
+    padding: 0;
+  }
+  .maison-carte .maison-actions .btn {
+    flex: none;
+  }
+  .maison-autres {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 640px) {
+  .maison-carte h3 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-family: var(--font-display-family), serif;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .maison-carte > p {
+    display: block;
+    margin: 6px 0 16px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .maison-autres {
+    flex-wrap: wrap;
+    margin: 14px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* Sans 3D : chaque chambre en photo, avec les mêmes deux boutons. */
+.maison-chambres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+  list-style: none;
+}
+.maison-chambres li {
+  overflow: hidden;
+  border: 1px solid #e9c98d40;
+  border-radius: 22px;
+  background: #0b1024;
+}
+.maison-chambres img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.maison-chambres li > div {
+  padding: 18px 16px 20px;
+}
+.maison-chambres h3 {
+  font-family: var(--font-display-family), serif;
+  font-size: 22px;
+}
+/* téléphone étroit : les deux boutons passent l'un sous l'autre au lieu de déborder */
+.maison-chambres .maison-actions {
+  flex-wrap: wrap;
+}
+.maison-chambres p {
+  margin: 6px 0 16px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .maison *,
+  .maison ::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

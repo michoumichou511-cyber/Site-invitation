@@ -101,7 +101,7 @@ On couvre tous les événements familiaux algériens dès le départ, avec trois
 
 | Pack | Prix (hypothèse) | Ce qu'il contient | Délai |
 | --- | --- | --- | --- |
-| Essentiel | 2 500 DA | Un modèle du catalogue personnalisé (noms, date, lieu, musique, 3 photos), carte et itinéraire, compte à rebours, lien + QR à partager, 1 modification | 24 h |
+| Essentiel | 1 000 DA | Un modèle du catalogue personnalisé (noms, date, lieu, musique, 3 photos), carte et itinéraire, compte à rebours, lien + QR à partager, 1 modification | 24 h |
 | Premium | 5 000 DA | Essentiel + RSVP avec tableau de bord, lien au prénom de chaque invité, galerie, livre d'or, programme multi-événements, version image à transférer, modifications illimitées | 24 h |
 | Prestige | à partir de 10 000 DA | Premium + design sur mesure, ouverture 3D sur mesure, QR d'entrée par invité avec scan à la porte, vidéo d'annonce pour les réseaux, support prioritaire | 3 à 5 jours |
 

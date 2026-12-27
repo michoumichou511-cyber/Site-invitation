@@ -1,6 +1,8 @@
+import { placeOf } from "../engine/place";
 import { googleCalendarUrl } from "../engine/calendar";
 import { formatLongDate, formatTime } from "../engine/dates";
 import { CalendarIcon } from "../engine/icons";
+import { EntryPass } from "./EntryPass";
 import type { SectionProps } from "./types";
 
 /**
@@ -20,7 +22,8 @@ export function RsvpTicket({
   const title = [vm.config.names.first[lang], vm.config.names.second?.[lang]]
     .filter(Boolean)
     .join(` ${t("and")} `);
-  const place = [event.venueName, event.address].filter(Boolean).join(" · ");
+  const at = placeOf(vm, event, lang);
+  const place = [at.name, at.address].filter(Boolean).join(" · ");
 
   return (
     <article className="inv-ticket" aria-label={t("ticketLabel")}>
@@ -38,6 +41,7 @@ export function RsvpTicket({
           <strong>{name}</strong>
           <span>{t("ticketSeats", { seats })}</span>
         </p>
+        <EntryPass vm={vm} t={t} />
         <div className="inv-btns">
           <a
             className="inv-btn is-solid"

@@ -1,0 +1,13 @@
+# Cloudflare : fichiers dont le nom change à chaque version, gardés un an par le téléphone.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# La ville 3D : gardée un jour, puis revérifiée sans faire attendre le visiteur.
+/casbah/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/alger/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/maison/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

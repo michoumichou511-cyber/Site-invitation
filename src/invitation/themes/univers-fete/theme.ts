@@ -1,13 +1,17 @@
 import type { ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
- * Univers de fête : ouverture « disc » et mise en page « folders » (voir layouts/).
+ * Univers de fête : photo d'une enveloppe cachetée à l'ouverture (scene.webp).
  * Décors générés avec Canva dans public/themes/univers-fete/. Contrastes mesurés sur la palette (≥ 4,5:1).
+ * Mise en page « carte » : décor Canva « anniversaire » (themes/cartes.ts).
  */
 export const universFeteTheme: ThemeDefinition = {
   slug: "univers-fete",
-  opener: "disc",
-  layout: "folders",
+  opener: "photo",
+  layout: "carte",
+  candle: true,
+  carte: CARTES.anniversaire,
   art: "univers-fete",
   defaultPalette: "classique",
   palettes: {

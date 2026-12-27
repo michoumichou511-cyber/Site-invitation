@@ -108,7 +108,7 @@
     padding-block: 72px 24px;
   }
   .phero-title {
-    font-size: clamp(32px, 9vw, 44px);
+    font-size: clamp(30px, 8.2vw, 44px);
   }
   .phero-lead {
     margin-top: 10px;

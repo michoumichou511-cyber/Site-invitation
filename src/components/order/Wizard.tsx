@@ -1,38 +1,36 @@
 "use client";
 
-import { PlacePicker } from "./PlacePicker";
-import { PhotoGrid } from "./PhotoGrid";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SITE, waLink } from "@/config/site";
-import { EVENT_TYPES, PROGRAM_TYPES } from "@/db/schema";
+import { EVENT_TYPES } from "@/db/schema";
 import { useRouter } from "@/i18n/navigation";
-import { formatHijri } from "@/invitation/engine/dates";
 import { THEMES } from "@/invitation/themes";
 import { lirePrenom } from "@/components/home/casbah/cartePartagee";
-import { algiersToUtc, draftEventSchema } from "@/lib/orders/draft";
+import { COUPLE_EVENTS, todayInAlgiers } from "@/lib/orders/details";
+import { draftEventSchema } from "@/lib/orders/draft";
+import type { Pack } from "@/lib/orders/pricing";
+import { detailErrors, type DetailErrors, type ProgramTitles } from "./details";
 import {
   autoInitials,
   emptyDraft,
   saveDraft,
   setMusicFile,
-  getMusicFile,
   useDraft,
   type EventType,
-  type WizardDraft,
 } from "./draft";
 import {
   BilingualField,
   Choice,
-  Field,
-  inputClass,
   primaryBtn,
   secondaryBtn,
   ghostBtn,
   TextField,
   Toggle,
 } from "./fields";
-import { compressPhoto } from "./image";
+import { MediaStep } from "./MediaStep";
+import { MomentsStep } from "./MomentsStep";
+import { MoreInfo } from "./MoreInfo";
 
 export type WizardTemplate = {
   slug: string;
@@ -41,14 +39,16 @@ export type WizardTemplate = {
   previewImage: string;
 };
 
-const TWO_NAMES: EventType[] = ["mariage", "fiancailles", "khotba", "henne", "tasdira", "walima"];
-
 export function Wizard({
   templates,
   initialModel,
+  initialPack,
+  programTitles,
 }: {
   templates: WizardTemplate[];
   initialModel?: string;
+  initialPack?: Pack;
+  programTitles: ProgramTitles;
 }) {
   const t = useTranslations("order");
   const ev = useTranslations("events");
@@ -70,8 +70,12 @@ export function Wizard({
       // Le prénom écrit sur l'enveloppe de l'accueil est déjà rempli.
       const prenom = lirePrenom();
       if (prenom) d.names.first[/[\u0600-\u06ff]/.test(prenom) ? "ar" : "fr"] = prenom;
+      if (initialPack) d.pack = initialPack;
       saveDraft(d);
-    } else if (model && draft.templateSlug !== model.slug) {
+      return;
+    }
+    if (initialPack && draft.pack !== initialPack) update({ pack: initialPack });
+    if (model && draft.templateSlug !== model.slug) {
       update({
         templateSlug: model.slug,
         eventType: model.eventTypes.includes(draft.eventType)
@@ -79,7 +83,7 @@ export function Wizard({
           : model.eventTypes[0],
       });
     }
-  }, [draft, initialModel, templates, update]);
+  }, [draft, initialModel, initialPack, templates, update]);
 
   if (!draft) return <div className="min-h-[60vh]" aria-busy="true" />;
 
@@ -90,6 +94,8 @@ export function Wizard({
   const models = templates.filter((m) => m.eventTypes.includes(draft.eventType));
   const theme = THEMES[draft.templateSlug]?.theme;
   const req = t("required");
+  const moreErrors = (keys: (keyof DetailErrors)[], from: Record<string, string> = errors) =>
+    Object.fromEntries(keys.filter((k) => from[k]).map((k) => [k, from[k]])) as DetailErrors;
 
   const validate = (s: number): Record<string, string> => {
     const e: Record<string, string> = {};
@@ -97,7 +103,7 @@ export function Wizard({
     if (s === 1) {
       if (!draft.names.first.fr.trim() && !draft.names.first.ar.trim()) e.first = req;
       if (
-        TWO_NAMES.includes(draft.eventType) &&
+        COUPLE_EVENTS.includes(draft.eventType) &&
         !draft.names.second.fr.trim() &&
         !draft.names.second.ar.trim()
       )
@@ -112,8 +118,13 @@ export function Wizard({
             e[`ev${i}.${field}`] = field === "mapsUrl" ? t("mapsError") : req;
           }
         }
+        if (m.date && m.date < todayInAlgiers()) e[`ev${i}.date`] = t("pastDate");
         if (!m.venueName.trim()) e[`ev${i}.venueName`] = req;
       });
+    }
+    if (s === 1 || s === 3) {
+      const found = detailErrors(draft.details, draft.events, draft.eventType, todayInAlgiers());
+      Object.assign(e, moreErrors(s === 1 ? ["age"] : ["endTime", "replyBy"], found));
     }
     if (s === 5 && draft.languages.length === 0) e.languages = req;
     return e;
@@ -160,7 +171,7 @@ export function Wizard({
                 onClick={() => go(i)}
                 aria-current={i === step ? "step" : undefined}
                 aria-label={`${i + 1}. ${label}`}
-                className="flex h-7 w-full items-center"
+                className="flex h-12 w-full items-center"
               >
                 <span
                   className={`block h-2 w-full rounded-full ${i <= step ? "bg-sea" : "bg-wall"}`}
@@ -236,7 +247,7 @@ export function Wizard({
             <BilingualField
               label={t("second")}
               labels={labels}
-              help={TWO_NAMES.includes(draft.eventType) ? undefined : t("secondHelp")}
+              help={COUPLE_EVENTS.includes(draft.eventType) ? undefined : t("secondHelp")}
               value={draft.names.second}
               maxLength={40}
               error={errors.second}
@@ -259,128 +270,22 @@ export function Wizard({
               maxLength={240}
               onChange={(hosts) => update({ hosts })}
             />
+            <MoreInfo
+              draft={draft}
+              parts={["people"]}
+              errors={moreErrors(["age"])}
+              onChange={(details) => update({ details })}
+            />
           </>
         )}
 
         {step === 2 && (
-          <>
-            <h1 className="text-[28px] text-cedar">{t("s3q")}</h1>
-            {draft.events.map((m, i) => {
-              const set = (patch: Partial<typeof m>) =>
-                update({ events: draft.events.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
-              const err = (f: string) => errors[`ev${i}.${f}`];
-              const validDate = /^\d{4}-\d{2}-\d{2}$/.test(m.date) && /^\d{2}:\d{2}$/.test(m.time);
-              const hijri = validDate ? formatHijri(algiersToUtc(m.date, m.time), locale) : "";
-              return (
-                <fieldset
-                  key={i}
-                  className="space-y-4 rounded-card border border-wall bg-surface p-4"
-                >
-                  <legend className="px-1 font-bold text-cedar">{t("moment", { n: i + 1 })}</legend>
-                  <Field label={t("momentType")}>
-                    {(p) => (
-                      <select
-                        {...p}
-                        className={inputClass}
-                        value={m.type}
-                        onChange={(e) => {
-                          const type = e.target.value as (typeof PROGRAM_TYPES)[number];
-                          const fr = (t.raw("programTypes") as Record<string, string>)[type];
-                          set({ type, title: { fr, ar: m.title.ar } });
-                        }}
-                      >
-                        {PROGRAM_TYPES.map((p) => (
-                          <option key={p} value={p}>
-                            {t(`programTypes.${p}`)}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </Field>
-                  <BilingualField
-                    label={t("momentTitle")}
-                    labels={labels}
-                    value={m.title}
-                    maxLength={60}
-                    error={err("title")}
-                    onChange={(title) => set({ title })}
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <TextField
-                      label={t("date")}
-                      type="date"
-                      value={m.date}
-                      error={err("date")}
-                      onChange={(date) => set({ date })}
-                    />
-                    <TextField
-                      label={t("time")}
-                      type="time"
-                      value={m.time}
-                      error={err("time")}
-                      onChange={(time) => set({ time })}
-                    />
-                  </div>
-                  {hijri && (
-                    <p className="text-sm text-ink-soft">{t("hijriPreview", { date: hijri })}</p>
-                  )}
-                  <PlacePicker value={m} onPick={set} />
-                  <TextField
-                    label={t("venue")}
-                    value={m.venueName}
-                    maxLength={120}
-                    error={err("venueName")}
-                    onChange={(venueName) => set({ venueName })}
-                  />
-                  <TextField
-                    label={t("address")}
-                    value={m.address}
-                    maxLength={200}
-                    onChange={(address) => set({ address })}
-                  />
-                  <TextField
-                    label={t("mapsUrl")}
-                    help={m.mapsUrl ? undefined : t("mapsHelp")}
-                    type="url"
-                    inputMode="url"
-                    dir="ltr"
-                    value={m.mapsUrl}
-                    error={err("mapsUrl")}
-                    onChange={(mapsUrl) => set({ mapsUrl })}
-                  />
-                  {draft.events.length > 1 && (
-                    <button
-                      type="button"
-                      className={ghostBtn}
-                      onClick={() => update({ events: draft.events.filter((_, j) => j !== i) })}
-                    >
-                      {t("removeMoment")}
-                    </button>
-                  )}
-                </fieldset>
-              );
-            })}
-            {draft.events.length < 6 && (
-              <button
-                type="button"
-                className={secondaryBtn}
-                onClick={() =>
-                  update({
-                    events: [
-                      ...draft.events,
-                      {
-                        ...draft.events[draft.events.length - 1],
-                        type: "henne",
-                        title: { fr: t("programTypes.henne"), ar: "" },
-                      },
-                    ],
-                  })
-                }
-              >
-                {t("addMoment")}
-              </button>
-            )}
-          </>
+          <MomentsStep
+            events={draft.events}
+            errors={errors}
+            programTitles={programTitles}
+            onChange={(events) => update({ events })}
+          />
         )}
 
         {step === 3 && (
@@ -456,6 +361,12 @@ export function Wizard({
               maxLength={20}
               onChange={(contactPhone) => update({ contactPhone })}
             />
+            <MoreInfo
+              draft={draft}
+              parts={["practical"]}
+              errors={moreErrors(["endTime", "replyBy"])}
+              onChange={(details) => update({ details })}
+            />
           </>
         )}
 
@@ -521,7 +432,7 @@ export function Wizard({
         {t("draftSaved")}{" "}
         <button
           type="button"
-          className="font-bold text-sea underline"
+          className="inline-flex min-h-12 items-center font-bold text-sea underline"
           onClick={() => {
             saveDraft(emptyDraft());
             setMusicFile(null);
@@ -539,8 +450,8 @@ export function Wizard({
       )}
 
       {/* Retour / Suivant fixés en bas, lien WhatsApp */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-wall bg-bg/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur">
-        <div className="mx-auto flex max-w-2xl flex-col gap-2 pe-16 md:pe-0">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-wall bg-bg/95 px-4 pt-3 pb-[calc(4px+env(safe-area-inset-bottom))] backdrop-blur">
+        <div className="mx-auto flex max-w-2xl flex-col pe-16 md:pe-0">
           <div className="flex gap-3">
             {step > 0 && (
               <button
@@ -559,113 +470,12 @@ export function Wizard({
             href={waLink(SITE.whatsapp, t("whatsappHelp"))}
             target="_blank"
             rel="noopener"
-            className="text-center text-sm font-bold text-zellige"
+            className="flex min-h-12 items-center justify-center text-base font-bold text-zellige"
           >
             {t("preferWhatsapp")}
           </a>
         </div>
       </div>
     </div>
-  );
-}
-
-function MediaStep({
-  draft,
-  update,
-}: {
-  draft: WizardDraft;
-  update: (p: Partial<WizardDraft>) => void;
-}) {
-  const t = useTranslations("order");
-  const [busy, setBusy] = useState(false);
-  const [musicError, setMusicError] = useState("");
-  const [musicName, setMusicName] = useState(getMusicFile()?.name ?? "");
-  return (
-    <>
-      <h1 className="text-[28px] text-cedar">{t("s5q")}</h1>
-      <Toggle
-        label={t("discreet")}
-        help={t("discreetHelp")}
-        checked={draft.discreet}
-        onChange={(discreet) => update({ discreet })}
-      />
-      {!draft.discreet && (
-        <fieldset className="space-y-3">
-          <legend className="font-bold">{t("photos")}</legend>
-          <p className="text-sm text-ink-soft">{t("photosHelp")}</p>
-          <PhotoGrid
-            photos={draft.photos}
-            onChange={(photos) => update({ photos })}
-            labels={{
-              remove: t("removePhoto"),
-              removed: t("photoRemoved"),
-              undo: t("undo"),
-              drag: t("dragPhotos"),
-            }}
-          />
-          {draft.photos.length < 3 && (
-            <label
-              className={`${secondaryBtn} cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-3`}
-              aria-busy={busy}
-            >
-              {t("addPhoto")}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                disabled={busy}
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file) return;
-                  setBusy(true);
-                  try {
-                    const dataUrl = await compressPhoto(file);
-                    update({ photos: [...draft.photos, dataUrl].slice(0, 3) });
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              />
-            </label>
-          )}
-        </fieldset>
-      )}
-      <Choice
-        legend={t("music")}
-        options={[
-          { value: "generated", label: t("musicGenerated") },
-          { value: "none", label: t("musicNone") },
-          { value: "upload", label: t("musicUpload") },
-        ]}
-        value={draft.music}
-        onChange={(music) => update({ music })}
-      />
-      {draft.music === "upload" && (
-        <div className="space-y-1">
-          <input
-            type="file"
-            accept="audio/mpeg,.mp3"
-            aria-label={t("musicUpload")}
-            className="block w-full text-sm"
-            onChange={(e) => {
-              const f = e.target.files?.[0] ?? null;
-              if (f && f.size > 3 * 1024 * 1024) {
-                setMusicError(t("musicTooBig"));
-                setMusicFile(null);
-                setMusicName("");
-                return;
-              }
-              setMusicError("");
-              setMusicFile(f);
-              setMusicName(f?.name ?? "");
-            }}
-          />
-          {musicName && <p className="text-sm">{musicName}</p>}
-          {musicError && <p className="text-sm text-danger">{musicError}</p>}
-          <p className="text-sm text-ink-soft">{t("musicRights")}</p>
-        </div>
-      )}
-    </>
   );
 }

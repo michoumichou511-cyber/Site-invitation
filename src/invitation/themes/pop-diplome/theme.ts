@@ -1,15 +1,18 @@
 import { svgPattern, type ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
- * Pop diplôme : fête colorée (réussite, anniversaire) — cadeau à ouvrir, bougie à souffler,
- * polaroïds. Aucun décor image : tout est dessiné en SVG/CSS, donc léger.
+ * Pop diplôme : photo d'une enveloppe cachetée à l'ouverture (scene.webp).
  * Contrastes mesurés sur la palette (≥ 4,5:1).
+ * Mise en page « carte » : décor Canva « reussite » (themes/cartes.ts).
  */
 export const popDiplomeTheme: ThemeDefinition = {
   slug: "pop-diplome",
-  opener: "gift",
+  opener: "photo",
+  layout: "carte",
+  art: "pop-diplome",
+  carte: CARTES.reussite,
   galleryStyle: "polaroid",
-  candle: true,
   tone: "party",
   defaultPalette: "classique",
   palettes: {

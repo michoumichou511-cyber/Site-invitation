@@ -69,6 +69,13 @@ D1 n'a pas de règles d'accès intégrées : chaque requête serveur vérifie qu
 | Client connecté | ses orders, invitations, events, guests, rsvps, wishes, media | ses invitations (config), guests, rsvps manuelles, modération des wishes, checkins |
 | Admin | tout | tout ; chaque action sensible écrit une ligne dans activity\_log |
 
+**Règles à ne jamais oublier** (contrôle de sécurité du 24/12/2026)
+
+- Code d'accès : page, réponse, vœu, youyou et calendrier passent tous par `genericAccess()`.
+- Fichiers : on n'efface que les clés trouvées dans `media` pour l'invitation du client, jamais une adresse reçue du navigateur.
+- Admin = rôle admin ET double authentification active (`isFullAdmin`). Pas de lien magique pour un admin.
+- Adresse des liens envoyés : jamais lue dans `x-forwarded-host`.
+
 **Rétention**
 
 - `invitations.expires_at` = date du dernier événement + 6 mois. Une tâche planifiée (Cron Cloudflare, chaque nuit) supprime alors guests, rsvps, checkins, wishes, media et fichiers R2 de l'invitation.

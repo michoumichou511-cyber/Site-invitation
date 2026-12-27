@@ -1,10 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 import { setRequestLocale } from "next-intl/server";
 import { InvitationEditor, type EditorState } from "@/components/account/InvitationEditor";
+import { toDetailsDraft } from "@/components/order/details";
 import { events } from "@/db/schema";
 import type { BaseConfig } from "@/invitation/engine/config";
 import { invitationDicts } from "@/invitation/server/page";
 import { requireOwnedInvitation } from "@/lib/auth/client-guard";
+import { PROGRAM_TITLES } from "@/lib/orders/programTitles";
 import { siteUrl } from "@/lib/orders/notify";
 import { arefRuqaa, pinyonScript } from "@/app/fonts";
 import "@/invitation/invitation.css";
@@ -42,11 +44,13 @@ export default async function EditPage({ params }: PageProps<"/[locale]/compte/i
       venueName: e.venueName ?? "",
       address: e.address ?? "",
       mapsUrl: e.mapsUrl ?? "",
+      landmark: c.details?.landmarks?.find((l) => l.venue === e.venueName?.trim())?.text,
     })),
     eventIds: rows.map((e) => e.id),
+    details: toDetailsDraft(c.details),
     basmala: c.basmala,
     verse: c.verse,
-    program: c.program.map((p) => ({ time: p.time, title: p.title })),
+    program: c.program.map((p) => ({ time: p.time, title: p.title, note: p.note })),
     contactPhone: c.contactPhone ? c.contactPhone.replace(/^\+213/, "0") : "",
     photos: c.gallery.map((g) => g.src),
     discreet: invitation.discreetMode,
@@ -57,7 +61,9 @@ export default async function EditPage({ params }: PageProps<"/[locale]/compte/i
     accessCode: "",
     genericMaxSeats: c.genericMaxSeats,
     rsvpOpen: invitation.rsvpOpen,
-    rsvpDeadline: invitation.rsvpDeadline ? algiers(invitation.rsvpDeadline.getTime()).date : "",
+    rsvpDeadline: invitation.rsvpDeadline
+      ? algiers(invitation.rsvpDeadline.getTime()).date
+      : (c.details?.replyBy ?? ""),
     allowGenericLink: invitation.allowGenericLink,
   };
   return (
@@ -66,6 +72,8 @@ export default async function EditPage({ params }: PageProps<"/[locale]/compte/i
         key={invitation.updatedAt.getTime()}
         invitationId={invitation.id}
         initial={initial}
+        stored={c}
+        programTitles={PROGRAM_TITLES}
         dicts={invitationDicts}
         slug={invitation.slug}
         link={await siteUrl(`/i/${invitation.slug}`)}

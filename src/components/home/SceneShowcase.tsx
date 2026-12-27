@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { auCalme } from "@/lib/idle";
 import { use3d } from "../../invitation/openers/use3d";
 import { ShowcaseFrames } from "./ShowcaseFrames";
 
@@ -81,19 +82,13 @@ export function SceneShowcase<E>({
     const tot = () => setNear(true);
     addEventListener("patio-pret", tot, { once: true });
     // Mieux encore : dès que la ville est prête et que le visiteur ne défile pas (il lit, il écrit son prénom).
-    let bouge = 0;
-    let calme = 0;
-    const defile = () => (bouge = performance.now());
+    let annuler = () => {};
     const guette = () => {
-      bouge = performance.now() + 1500;
-      calme = window.setInterval(() => {
-        if (performance.now() - bouge < 1500) return;
-        clearInterval(calme);
-        tot();
-      }, 300);
+      // après le téléphone, qui vient avant dans la page
+      const id = setTimeout(() => (annuler = auCalme(tot)), 2400);
+      annuler = () => clearTimeout(id);
     };
     addEventListener("casbah-prete", guette, { once: true });
-    addEventListener("scroll", defile, { passive: true });
     const update = () => {
       const r = el.getBoundingClientRect();
       const top = 65; // hauteur de l'en-tête : la scène se fige juste dessous
@@ -111,8 +106,7 @@ export function SceneShowcase<E>({
       nearIo.disconnect();
       removeEventListener("patio-pret", tot);
       removeEventListener("casbah-prete", guette);
-      removeEventListener("scroll", defile);
-      clearInterval(calme);
+      annuler();
       removeEventListener("scroll", update);
       removeEventListener("resize", update);
     };

@@ -217,7 +217,7 @@ body {
 
   /* Titre de section : plus grand, mot en italique laiton avec <em>. */
   .h-section {
-    font-size: clamp(32px, 8.4vw, 52px);
+    font-size: clamp(28px, 7.4vw, 52px);
     line-height: 1.06;
     color: var(--cedar);
     text-wrap: balance;
@@ -1678,7 +1678,7 @@ html[data-lite] .shapes {
   max-width: 16ch;
   margin-top: 10px;
   font-family: var(--font-display-family), serif;
-  font-size: clamp(38px, 8.5vw, 84px);
+  font-size: clamp(32px, 8.5vw, 84px);
   line-height: 1.02;
   color: #fff;
   text-wrap: balance;
@@ -2103,7 +2103,7 @@ html[data-lite] .shapes {
 /* Fiche modèle (vitrine sombre) */
 .tpl-title {
   font-family: var(--font-display-family), serif;
-  font-size: clamp(38px, 7.5vw, 72px);
+  font-size: clamp(32px, 7.5vw, 72px);
   line-height: 1.02;
   color: #fff;
   text-wrap: balance;
@@ -2687,7 +2687,7 @@ table,
 }
 .show3d-chapter h2 {
   font-family: var(--font-display-family), serif;
-  font-size: clamp(34px, 5.4vw, 72px);
+  font-size: clamp(28px, 5.4vw, 72px);
   line-height: 1.04;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -2758,7 +2758,7 @@ table,
 }
 .show3d-hero h1 {
   font-family: var(--font-display-family), serif;
-  font-size: clamp(38px, 5.6vw, 84px);
+  font-size: clamp(32px, 5.6vw, 84px);
   line-height: 1.04;
   letter-spacing: -0.02em;
   text-wrap: balance;

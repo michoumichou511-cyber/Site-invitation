@@ -140,6 +140,22 @@
 .patio-3d:not([data-phase="image"]) .patio-portes {
   display: block;
 }
+/* Porte touchée, salle en route : le bord doré tourne, l'appui est pris en compte. */
+.patio-porte[aria-busy="true"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  border: 2px solid #e9c98d55;
+  border-top-color: #e9c98d;
+  border-radius: 50%;
+  animation: patio-tour 0.7s linear infinite;
+}
+@keyframes patio-tour {
+  to {
+    rotate: 1turn;
+  }
+}
 /* Coin haut gauche dans les deux langues : la position vient de la projection 3D. */
 .patio-3d:not([data-phase="image"]) .patio-porte {
   position: absolute;
@@ -175,8 +191,12 @@
 .patio-retour {
   inset-block-start: 16px;
   inset-inline-start: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-height: 48px;
-  padding: 0 20px;
+  padding-block: 0;
+  padding-inline: 12px 20px;
   border: 1px solid #fff3dc66;
   border-radius: 999px;
   color: #fff3dc;
@@ -193,6 +213,24 @@
 .patio:is([data-phase="entre"], [data-phase="salle"]) .patio-retour {
   opacity: 1;
   visibility: visible;
+}
+.patio-retour svg:dir(rtl) {
+  scale: -1 1;
+}
+/* Téléphone : la flèche seule, le nom reste lu par les lecteurs d'écran ; rien ne touche l'invitation. */
+@media (max-aspect-ratio: 1/1) {
+  .patio-retour {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+  }
+  .patio-retour span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .patio-son {
   position: absolute;
@@ -227,19 +265,18 @@
     font-size: 16px;
   }
 }
+/* Écran en hauteur : l'invitation reste entière, le nom et deux boutons dessous, sans cadre.
+   Hauteur gardée par la 3D (scene.ts, BARRE). Les autres fêtes sont à un appui : « Retour au patio ». */
 .patio-carte {
-  inset-inline: 12px;
-  inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
-  max-width: 440px;
+  inset-inline: 0;
+  inset-block-end: 0;
+  max-width: 460px;
   margin-inline: auto;
-  padding: 16px;
-  border: 1px solid #e9c98d40;
-  border-radius: 22px;
-  background: #0b1024eb;
+  padding: 0 16px 14px;
   text-align: center;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(20px);
+  transform: translateY(12px);
   transition:
     opacity 0.2s var(--sortie),
     transform 0.2s var(--sortie),
@@ -253,62 +290,80 @@
 }
 .patio-carte h3 {
   font-family: var(--font-display-family), serif;
-  font-size: 25px;
+  font-size: 22px;
   line-height: 1.2;
+  text-shadow: 0 1px 10px #060a1a;
 }
-.patio-carte p {
-  margin: 6px 0 12px;
-  font-size: 16px;
-  line-height: 1.45;
+.patio-carte p,
+.patio-autres {
+  display: none;
 }
 .patio-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
+  margin-top: 10px;
 }
-.patio-autres {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 8px;
+.patio-actions .btn {
+  flex: 1;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.patio-actions .btn-ghost {
+  background: #0b1024d9;
+}
+/* Écran large : la carte se pose à côté du téléphone, sans jamais le couvrir. */
+@media (min-aspect-ratio: 1/1) {
+  .patio-carte {
+    inset-inline: auto 6vw;
+    inset-block: auto;
+    top: 50%;
+    width: min(330px, 30vw);
+    margin: 0;
+    padding: 24px;
+    border: 1px solid #e9c98d40;
+    border-radius: 22px;
+    background: #0b1024e0;
+    text-align: start;
+    transform: translateY(calc(-50% + 12px));
+  }
+  .patio[data-phase="salle"] .patio-carte {
+    transform: translateY(-50%);
+  }
+  .patio-actions {
+    flex-direction: column;
+  }
+  .patio-actions .btn {
+    flex: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  .patio-carte p {
+    display: block;
+    margin: 6px 0 14px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .patio-autres {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 8px -10px 0;
+  }
 }
 .patio-autres a {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  padding: 0 14px;
+  padding: 0 10px;
   border-radius: 999px;
   color: #f0d9ae;
   font-size: 16px;
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-@media (min-width: 900px) {
-  .patio-carte {
-    inset-inline: auto 6vw;
-    inset-block: auto;
-    top: 50%;
-    max-width: 350px;
-    margin: 0;
-    padding: 26px;
-    text-align: start;
-    transform: translateY(calc(-50% + 20px));
-  }
-  .patio[data-phase="salle"] .patio-carte {
-    transform: translateY(-50%);
-  }
-  .patio-actions,
-  .patio-autres {
-    justify-content: flex-start;
-  }
-  .patio-autres {
-    margin-inline-start: -14px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .patio * {
+  .patio *,
+  .patio ::before {
+    animation: none !important;
     transition: none !important;
   }
 }

@@ -5,6 +5,7 @@ import { couvreFond } from "@/lib/couvreFond";
 import { onFirstInteraction, onIdle } from "@/lib/idle";
 import { partagerCarte, partagerPrenom } from "./cartePartagee";
 import type { TextesCarte } from "./lettre";
+import { gestesVille } from "./gestesVille";
 import { STYLES_CARTE, type DeCasbah, type StyleCarte, type VersCasbah } from "./messages";
 
 export type CasbahTextes = {
@@ -16,6 +17,9 @@ export type CasbahTextes = {
   exemple: string;
   encore: string;
   passer: string;
+  geste: string;
+  nuit: string;
+  jour: string;
   chargement: string;
   alt: string;
   style: string;
@@ -55,6 +59,7 @@ export function CasbahJourney({
   const envoyer = useRef<((m: VersCasbah) => void) | null>(null);
   const choix = useRef<StyleCarte>("alger");
   const [style, setStyle] = useState<StyleCarte>("alger");
+  const [nuit, setNuit] = useState(false);
 
   useEffect(() => {
     const box = racine.current!;
@@ -95,6 +100,8 @@ export function CasbahJourney({
       });
       const etape = x < 0.045 ? "debut" : x > 0.965 ? "fin" : "vol";
       if (vue.dataset.etape !== etape) vue.dataset.etape = etape;
+      const ville = x > 0.08 && x < 0.29 ? "oui" : "non";
+      if (vue.dataset.ville !== ville) vue.dataset.ville = ville;
     };
     const position = () => {
       const r = box.getBoundingClientRect();
@@ -161,9 +168,11 @@ export function CasbahJourney({
       envoyer.current = post;
     };
     // Derrière la porte d'accueil, la ville se prépare tout de suite ; sinon, au premier geste.
+    const lacher = gestesVille(vue, (m) => direct && post(m));
+    // Tout se passe dans un autre fil : rien à attendre pour commencer.
     const annuler =
       document.documentElement.dataset.bienvenue === "oui"
-        ? onIdle(lancer, 400)
+        ? onIdle(lancer, 60)
         : onFirstInteraction(lancer);
     const decouvrir = couvreFond(box);
 
@@ -182,6 +191,7 @@ export function CasbahJourney({
     suivre();
     return () => {
       annuler();
+      lacher();
       decouvrir();
       yeux.disconnect();
       cadre.disconnect();
@@ -230,6 +240,24 @@ export function CasbahJourney({
         <a className="cb-passer" href="#apres-intro">
           {t.passer}
         </a>
+        <p className="cb-geste">{t.geste}</p>
+        <button
+          type="button"
+          className="cb-jour"
+          onClick={() => {
+            envoyer.current?.({ nuit: !nuit });
+            setNuit(!nuit);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            {nuit ? (
+              <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1.5v2.6M12 19.9v2.6M1.5 12h2.6M19.9 12h2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+            ) : (
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5" />
+            )}
+          </svg>
+          {nuit ? t.jour : t.nuit}
+        </button>
         <form
           className="cb-saisie"
           onSubmit={(e) => {

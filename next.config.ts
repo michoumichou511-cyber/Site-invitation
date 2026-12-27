@@ -18,7 +18,7 @@ const SECURITY_HEADERS = [
     key: "Permissions-Policy",
     // Micro (youyou des invités) et position (choix du lieu) : seulement sur notre propre site.
     value:
-      "camera=(), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()",
+      "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

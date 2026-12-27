@@ -75,11 +75,8 @@ function Rig({
       for (const [i, u] of extra.cards.entries()) {
         try {
           const b = await (await fetch(u)).blob();
-          const im = await createImageBitmap(b, {
-            imageOrientation: "flipY",
-            resizeWidth: 720, // largeur réelle d'une carte à l'écran : trois fois moins à envoyer
-            resizeQuality: "high",
-          });
+          // déjà à 720 points de large (card-m) : la réduire ici occupait l'appareil 0,5 s par carte
+          const im = await createImageBitmap(b, { imageOrientation: "flipY" });
           if (fini) return;
           envoie(gl, maps[i], im);
         } catch {} // carte absente : le reste de l'anneau continue

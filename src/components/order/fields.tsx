@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 export const inputClass =
   "block min-h-12 w-full rounded-field border border-wall bg-surface px-3 text-base text-ink aria-[invalid=true]:border-danger focus-visible:border-sea";
@@ -136,19 +136,52 @@ export function Toggle({
 }) {
   const id = useId();
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex min-h-12 items-center gap-3">
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 size-6 flex-none accent-sea"
+        className="size-6 flex-none accent-sea"
       />
-      <label htmlFor={id} className="space-y-0.5">
+      <label htmlFor={id} className="flex min-h-12 flex-1 flex-col justify-center gap-0.5">
         <span className="block font-bold">{label}</span>
         {help && <span className="block text-sm text-ink-soft">{help}</span>}
       </label>
     </div>
+  );
+}
+
+/** Groupe facultatif replié. Reste ouvert tant qu'une erreur s'y trouve. */
+export function Disclosure({
+  summary,
+  defaultOpen = false,
+  forceOpen = false,
+  children,
+}: {
+  summary: string;
+  defaultOpen?: boolean;
+  forceOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <details
+      className="group rounded-card border border-wall bg-surface/60"
+      open={open || forceOpen}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary
+        className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-bold text-sea [&::-webkit-details-marker]:hidden"
+        onClick={(e) => forceOpen && e.preventDefault()}
+      >
+        {summary}
+        <span aria-hidden="true" className="text-2xl leading-none group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="space-y-5 px-4 pt-2 pb-4">{children}</div>
+    </details>
   );
 }
 

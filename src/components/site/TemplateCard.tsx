@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDa, type CatalogItem } from "@/lib/catalog";
+import { startingAmount } from "@/lib/orders/pricing";
 import { demoMedia } from "@/lib/demoMedia";
 import { CardVideo } from "./CardVideo";
 
@@ -71,7 +72,7 @@ export async function TemplateCard({
         </p>
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className="tc-price font-bold">
-            {c("from", { price: c("da", { amount: formatDa(item.basePriceDa, locale) }) })}
+            {c("from", { price: c("da", { amount: formatDa(startingAmount(item)) }) })}
           </span>
           <span className="tc-extra inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold backdrop-blur transition-colors group-hover:bg-white group-hover:text-cedar">
             {t("seeDemo")}

@@ -6,6 +6,7 @@ import { Closing } from "../sections/Closing";
 import { Countdown } from "../sections/Countdown";
 import { Gallery } from "../sections/Gallery";
 import { Guestbook } from "../sections/Guestbook";
+import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
@@ -133,7 +134,14 @@ export function Folders({
         </div>
       </div>
 
-      {windowFor("details", "folderProgram", <Program {...props} />)}
+      {windowFor(
+        "details",
+        "folderProgram",
+        <>
+          <Program {...props} />
+          <Infos {...props} />
+        </>,
+      )}
       {windowFor("venue", "folderVenue", <Venue {...props} />)}
       {windowFor("rsvp", "folderRsvp", rsvp)}
       {windowFor(

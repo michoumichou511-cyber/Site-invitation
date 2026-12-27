@@ -4,9 +4,12 @@ import { renderInvitation } from "@/invitation/server/page";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps<"/i/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  return invitationMetadata(slug);
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/i/[slug]">): Promise<Metadata> {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  return invitationMetadata(slug, typeof sp.lang === "string" ? sp.lang : undefined);
 }
 
 export default async function InvitationPage({ params, searchParams }: PageProps<"/i/[slug]">) {

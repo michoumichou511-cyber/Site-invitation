@@ -7,10 +7,16 @@ float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i)
 export const POUSSE = `float q=clamp((uPousse*1.12+.14-aI.x)*5.,0.,1.);q=1.-pow(1.-q,3.);q*=1.+.06*sin(q*3.1416);`;
 export const MAT = `uniform mediump sampler2DArray tMat;uniform sampler2D tL1,tL2;vec3 T(float l,vec2 p,float t){return texture(tMat,vec3(p/t,l)).rgb;}
 const vec3 LU=vec3(.3,.59,.11);`;
+/** Onde de lumière lancée par le visiteur : lumi remplace uLum, anneau est son bord doré. */
+export const ONDE = (ou: string) =>
+  `float od=distance(${ou},uOnde.xy),lumi=max(uLum,uOnde.w*(1.-smoothstep(uOnde.z-1.2,uOnde.z,od))),anneau=uOnde.w*exp(-pow((od-uOnde.z)*.9,2.));\n`;
 export const RELIEF = `{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float det=dot(sx,R1);vec2 dh=vec2(dFdx(bh),dFdy(bh));vec3 gr=sign(det)*(dh.x*R1+dh.y*R2);normal=normalize(abs(det)*normal-gr*clamp(1.6-length(vViewPosition)*.045,0.,1.));}`;
 
 /** Six matières (Poly Haven, CC0) empilées dans une texture en couches, et la lumière des ruelles calculée d'avance. */
-export function textures(couches: ImageBitmap[], l1: ImageBitmap, l2: ImageBitmap) {
+export function textures(
+  u: Record<"tMat" | "tL1" | "tL2", { value: THREE.Texture | null }>,
+  { matieres: couches, l1, l2 }: { matieres: ImageBitmap[]; l1: ImageBitmap; l2: ImageBitmap },
+) {
   const t = 512,
     x = new OffscreenCanvas(t, t).getContext("2d", { willReadFrequently: true })!,
     d = new Uint8Array(t * t * 4 * couches.length);
@@ -35,7 +41,9 @@ export function textures(couches: ImageBitmap[], l1: ImageBitmap, l2: ImageBitma
     q.needsUpdate = true;
     return q;
   });
-  return { tMat: { value: m }, tL1: { value: a }, tL2: { value: b } };
+  u.tMat.value = m;
+  u.tL1.value = a;
+  u.tL2.value = b;
 }
 
 const CACHE = "#include <project_vertex>\nif(q<.004)gl_Position=vec4(2.,2.,2.,1.);";
@@ -57,11 +65,11 @@ export function matiereVille(u: Uniformes) {
     s.fragmentShader = s.fragmentShader
       .replace(
         "#include <common>",
-        `#include <common>\nvarying vec4 vU,vI;varying float vQ;varying vec3 vW,vN;uniform float uLum,uT,uPalais;${BRUIT}${MAT}`,
+        `#include <common>\nvarying vec4 vU,vI;varying float vQ;varying vec3 vW,vN;uniform float uLum,uT,uPalais;uniform vec4 uOnde;${BRUIT}${MAT}`,
       )
       .replace(
         "#include <color_fragment>",
-        `#include <color_fragment>\nfloat bh,brillant,ao;\n${FACADE}`,
+        `#include <color_fragment>\nfloat bh,brillant,ao;\n${ONDE("vW.xz")}${FACADE.replaceAll("uLum", "lumi")}`,
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -70,7 +78,7 @@ export function matiereVille(u: Uniformes) {
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${RELIEF}`)
       .replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lit;",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lit+(diffuseColor.rgb+.04)*vec3(1.,.66,.28)*anneau*1.5;",
       )
       .replace(
         "#include <aomap_fragment>",

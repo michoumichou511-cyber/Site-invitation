@@ -44,9 +44,8 @@ export function Hero({ vm, lang, t }: SectionProps) {
       </div>
       {first && (
         <div className="inv-reveal inv-date">
-          <span className="d1">
-            {formatLongDate(first.startsAt, lang)} · <bdi>{formatTime(first.startsAt, lang)}</bdi>
-          </span>
+          <span className="d1">{formatLongDate(first.startsAt, lang)}</span>
+          <bdi className="d1">{formatTime(first.startsAt, lang)}</bdi>
           {hijri && <span className="d2">{t("hijri", { date: hijri })}</span>}
           {first.venueName && <span className="d3">{first.venueName}</span>}
         </div>

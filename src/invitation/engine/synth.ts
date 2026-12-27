@@ -45,6 +45,7 @@ const STYLES: Record<string, Style> = {
   "ciel-hortensia": { root: N.Bb, scale: MAJOR, bpm: 76, timbre: "bell" },
   "rose-pivoines": { root: N.E, scale: PENTA, bpm: 70, timbre: "harp" },
   "noir-ivoire": { root: N.C, scale: MINOR, bpm: 66, timbre: "pad" },
+  "costume-brode": { root: N.G, scale: DORIAN, bpm: 96, timbre: "oud", beat: true },
   "zellige-tlemcen": { root: N.A, scale: HIJAZ, bpm: 92, timbre: "oud", beat: true },
   "bijoux-kabyles": { root: N.E, scale: DORIAN, bpm: 98, timbre: "oud", beat: true },
   "baie-alger": { root: N.D, scale: MAJOR, bpm: 100, timbre: "harp" },

@@ -14,10 +14,23 @@ export function atelier(max: number) {
     I = new Float32Array(max * 12);
   let v = 0;
   const pt = (p: V3, n: V3, u: Pt, f: Fiche, g: number) => {
-    P.set([p[0] * E, p[1] * E, p[2] * E], v * 3);
-    N.set([n[0] * 127, n[1] * 127, n[2] * 127], v * 3);
-    U.set([u[0], u[1], g + 16 * Math.round(f.ht || 0), f.r], v * 4);
-    I.set([f.o, f.b * E, f.l, f.k], v * 4);
+    // appelé un million de fois : écrit case par case, sans créer de tableau
+    const a = v * 3,
+      b = v * 4;
+    P[a] = p[0] * E;
+    P[a + 1] = p[1] * E;
+    P[a + 2] = p[2] * E;
+    N[a] = n[0] * 127;
+    N[a + 1] = n[1] * 127;
+    N[a + 2] = n[2] * 127;
+    U[b] = u[0];
+    U[b + 1] = u[1];
+    U[b + 2] = g + 16 * Math.round(f.ht || 0);
+    U[b + 3] = f.r;
+    I[b] = f.o;
+    I[b + 1] = f.b * E;
+    I[b + 2] = f.l;
+    I[b + 3] = f.k;
     v++;
   };
   const tri = (a: V3, b: V3, c: V3, n: V3, ua: Pt, ub: Pt, uc: Pt, f: Fiche, g: number) => {

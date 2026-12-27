@@ -6,6 +6,7 @@ import { Countdown } from "../sections/Countdown";
 import { Gallery } from "../sections/Gallery";
 import { Guestbook } from "../sections/Guestbook";
 import { Hero } from "../sections/Hero";
+import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
@@ -131,7 +132,10 @@ export function BookPages({
           aria-label={t("bookPage", { n: 3, total: PAGE_COUNT })}
         >
           {ornament}
-          <div className="book-body">{config.sections.venue && <Venue {...props} />}</div>
+          <div className="book-body">
+            {config.sections.venue && <Venue {...props} />}
+            <Infos {...props} />
+          </div>
         </article>
         <article
           ref={(el) => {

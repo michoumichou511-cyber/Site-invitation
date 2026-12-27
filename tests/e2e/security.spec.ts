@@ -11,7 +11,7 @@ test("en-têtes de sécurité sur les pages publiques", async ({ request }) => {
     expect(h["x-content-type-options"]).toBe("nosniff");
     expect(h["x-frame-options"]).toBe("SAMEORIGIN");
     expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-    expect(h["permissions-policy"]).toContain("camera=()");
+    expect(h["permissions-policy"]).toContain("camera=(self)");
     expect(h["strict-transport-security"]).toContain("max-age=");
     expect(h["content-security-policy"]).toContain("frame-ancestors 'self'");
     expect(h["x-powered-by"]).toBeUndefined();

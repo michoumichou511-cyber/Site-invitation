@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
-import { onIdle } from "@/lib/idle";
+import { auCalme } from "@/lib/idle";
 import { use3d } from "../../invitation/openers/use3d";
 import { ShowcaseFrames } from "./ShowcaseFrames";
 
@@ -123,11 +123,12 @@ export function PhoneShowcase({
       rootMargin: "400% 0px",
     });
     nearIo.observe(el);
-    // Dès que la ville est prête, le visiteur écrit son prénom : le moment calme pour préparer le téléphone.
+    // Dès que la ville est prête, le visiteur écrit son prénom : le moment calme pour préparer le téléphone
+    // (jamais pendant qu'il défile : la ville s'arrêtait 0,3 à 0,7 s).
     let annuler = () => {};
     const tot = () => {
       // le temps que la porte d'accueil s'ouvre
-      const id = setTimeout(() => (annuler = onIdle(() => setNear(true))), 2800);
+      const id = setTimeout(() => (annuler = auCalme(() => setNear(true))), 1800);
       annuler = () => clearTimeout(id);
     };
     addEventListener("casbah-prete", tot, { once: true });

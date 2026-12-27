@@ -3,7 +3,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { EVENT_TYPES } from "@/db/schema";
 import { demoDate } from "@/invitation/engine/rules";
-import type { DraftEvent, OrderDraft } from "@/lib/orders/draft";
+import type { OrderDraft } from "@/lib/orders/draft";
+import type { Pack } from "@/lib/orders/pricing";
+import { FIRST_TITLE, toDetails, type DetailsDraft, type MomentDraft } from "./details";
 
 export type EventType = (typeof EVENT_TYPES)[number];
 type I18n = { fr: string; ar: string };
@@ -11,14 +13,18 @@ type I18n = { fr: string; ar: string };
 export type WizardDraft = {
   v: 1;
   templateSlug: string;
+  /** Pack choisi avant de commencer (page des tarifs) : déjà coché à la fin. */
+  pack?: Pack;
   eventType: EventType;
   names: { first: I18n; second: I18n };
   initials: string;
   hosts: I18n;
-  events: DraftEvent[];
+  events: MomentDraft[];
+  /** Absent des brouillons gardés avant l'ajout des précisions facultatives. */
+  details?: DetailsDraft;
   basmala: boolean;
   verse: "ar-rum-30-21" | null;
-  program: { time: string; title: I18n }[];
+  program: { time: string; title: I18n; note?: I18n }[];
   contactPhone: string;
   photos: string[];
   discreet: boolean;
@@ -45,7 +51,7 @@ export function emptyDraft(templateSlug = "", eventType: EventType = "mariage"):
     events: [
       {
         type: "fete_mixte",
-        title: { fr: "La fête", ar: "الحفل" },
+        title: { ...FIRST_TITLE },
         date: in60days(),
         time: "19:00",
         venueName: "",
@@ -142,15 +148,18 @@ export function toOrderDraft(d: WizardDraft): OrderDraft {
           fr: p.title.fr.trim() || p.title.ar.trim(),
           ar: p.title.ar.trim() || p.title.fr.trim(),
         },
+        ...(p.note ? { note: p.note } : {}),
       })),
     contactPhone: d.contactPhone.replace(/[\s.-]/g, "").replace(/^0/, "+213") || undefined,
     genericMaxSeats: d.genericMaxSeats,
+    details: toDetails(d.details, d.events, d.eventType),
     ...(d.variant ? { variant: d.variant } : {}),
   };
   return {
     templateSlug: d.templateSlug,
     eventType: d.eventType,
     config,
+    // Le repère de chaque moment est déjà dans config.details : zod le retire des moments.
     events: d.events,
     languages: d.languages,
     discreet: d.discreet,

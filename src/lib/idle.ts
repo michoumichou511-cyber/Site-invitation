@@ -64,3 +64,42 @@ export function onFirstInteraction(fn: () => void): () => void {
     job.done = true;
   };
 }
+
+/** Préparations lourdes (scènes 3D plus bas dans la page) : une à la fois, visiteur immobile. */
+const PAUSE = 1000;
+const ENTRE = 2500;
+const lourds: (() => void)[] = [];
+let veille = 0;
+let bouge = 0;
+let dernier = -Infinity;
+const defile = () => (bouge = performance.now());
+
+/**
+ * Lance `fn` quand le visiteur ne défile plus depuis une seconde, et jamais deux à la fois :
+ * préparer une scène arrête la page un instant, ce qui se voit si la caméra avance au même moment.
+ * Renvoie la fonction d'annulation.
+ */
+export function auCalme(fn: () => void): () => void {
+  lourds.push(fn);
+  if (!veille) {
+    bouge = performance.now();
+    addEventListener("scroll", defile, { passive: true });
+    veille = window.setInterval(() => {
+      const t = performance.now();
+      if (lourds.length && (t - bouge < PAUSE || t - dernier < ENTRE)) return;
+      const suivant = lourds.shift();
+      if (suivant) {
+        dernier = t;
+        suivant();
+        return;
+      }
+      clearInterval(veille);
+      veille = 0;
+      removeEventListener("scroll", defile);
+    }, 200);
+  }
+  return () => {
+    const i = lourds.indexOf(fn);
+    if (i >= 0) lourds.splice(i, 1);
+  };
+}

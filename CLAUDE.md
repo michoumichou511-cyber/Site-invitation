@@ -108,6 +108,7 @@ dans docs/UI_UX.md. Pas de pin GSAP (utiliser position: sticky) : le CLS doit re
 - Avant tout travail de design, d'animation ou de 3D, ouvrir le SKILL.md des skills qui
   s'appliquent (.agents/skills : Blender, Poly Haven, GSAP, impeccable, emil, taste,
   reanimate) et les suivre sans attendre qu'on le demande.
+- Toute création 3D (objet, décor, film, scène du site) suit le skill `film-3d-realiste` (demande du 23/12/2026).
 - S'il en manque un, en chercher et l'installer avec `npx skills add <owner/repo> -y`, puis
   l'utiliser tout de suite. Lire son SKILL.md et ses scripts avant de les exécuter (ils ont
   tous les droits de la session) ; dépôt douteux ou script qui envoie des données : demander.

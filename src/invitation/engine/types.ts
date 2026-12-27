@@ -44,6 +44,8 @@ export type InvitationViewModel<C extends BaseConfig = BaseConfig> = {
   rsvp: RsvpState;
   existingRsvp: ViewRsvp | null;
   maxSeats: number;
+  /** Pack Prestige : l'invité nominatif reçoit un QR d'entrée avec son billet. */
+  entryPass?: boolean;
   isPast: boolean;
   preview: boolean;
   discreet: boolean;

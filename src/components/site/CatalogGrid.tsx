@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { CatalogItem } from "@/lib/catalog";
+import { STYLE_FAMILIES, styleFamily } from "@/lib/styleFamilies";
 import { TemplateCard } from "./TemplateCard";
 
 /** Grille du catalogue + filtres en pastilles (liens : marche sans JavaScript). */
@@ -8,7 +9,7 @@ export async function CatalogGrid({
   items,
   locale,
   event,
-  style,
+  style: rawStyle,
 }: {
   items: CatalogItem[];
   locale: "fr" | "ar";
@@ -18,9 +19,13 @@ export async function CatalogGrid({
   const t = await getTranslations("catalog");
   const ev = await getTranslations("events");
   const events = [...new Set(items.flatMap((i) => i.eventTypes))];
-  const styles = [...new Set(items.map((i) => i.style))];
+  const style = rawStyle ? styleFamily(rawStyle) : undefined;
+  const present = new Set(items.map((i) => styleFamily(i.style)));
+  const styles = STYLE_FAMILIES.filter((f) => present.has(f));
   const filtered = items.filter(
-    (i) => (!event || i.eventTypes.includes(event as never)) && (!style || i.style === style),
+    (i) =>
+      (!event || i.eventTypes.includes(event as never)) &&
+      (!style || styleFamily(i.style) === style),
   );
   const pill = (active: boolean) =>
     `inline-flex min-h-12 flex-none items-center rounded-full px-5 font-medium ${active ? "bg-sea text-white" : "border border-wall bg-surface text-ink"}`;
@@ -79,7 +84,7 @@ export async function CatalogGrid({
                 className={pill(style === s)}
                 data-flip={style === s ? "pill-style" : undefined}
               >
-                {t.has(`styles.${s}`) ? t(`styles.${s}`) : s}
+                {t(`styles.${s}`)}
               </Link>
             ))}
           </nav>

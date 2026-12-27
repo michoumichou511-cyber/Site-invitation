@@ -6,19 +6,22 @@ import { createOrder } from "@/actions/createOrder";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Turnstile } from "@/invitation/engine/Turnstile";
 import { contactSchema } from "@/lib/orders/draft";
-import { PACK_PRICES, type Pack } from "@/lib/orders/pricing";
+import type { Pack } from "@/lib/orders/pricing";
 import { dataUrlToFile, getMusicFile, saveDraft, toOrderDraft, useDraft } from "./draft";
 import { primaryBtn, TextField, Toggle } from "./fields";
 
-export type PackInfo = { id: Pack; name: string; price: string; delay: string; items: string[] };
+export type PackInfo = { id: Pack; name: string; delay: string; items: string[] };
 
 /** Choix du pack + coordonnées, puis création de la commande. */
 export function PackForm({
   packs,
+  prices,
   turnstileSiteKey,
   initialPack,
 }: {
   packs: PackInfo[];
+  /** Prix par modèle puis par pack, calculés par le serveur ; pack absent = non proposé. */
+  prices: Record<string, Partial<Record<Pack, string>>>;
   turnstileSiteKey: string | null;
   initialPack?: Pack;
 }) {
@@ -26,7 +29,7 @@ export function PackForm({
   const locale = useLocale() as "fr" | "ar";
   const router = useRouter();
   const { draft } = useDraft();
-  const [pack, setPack] = useState<Pack>(initialPack ?? "premium");
+  const [chosen, setPack] = useState<Pack>(initialPack ?? "premium");
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
@@ -51,6 +54,11 @@ export function PackForm({
       </div>
     );
   }
+
+  const modelPrices = prices[draft.templateSlug] ?? {};
+  const offered = packs.filter((p) => modelPrices[p.id]);
+  // Un modèle peut exiger un pack minimum : on ne garde jamais un choix non proposé.
+  const pack = modelPrices[chosen] ? chosen : (offered[0]?.id ?? chosen);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,10 +110,10 @@ export function PackForm({
       <h1 className="text-[28px] text-cedar">{t("packTitle")}</h1>
       <fieldset className="grid gap-3">
         <legend className="sr-only">{t("packTitle")}</legend>
-        {packs.map((p) => (
+        {offered.map((p) => (
           <label
             key={p.id}
-            className="block cursor-pointer rounded-card border-2 border-wall bg-surface p-4 has-[:checked]:border-sea has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-sea"
+            className={`block cursor-pointer rounded-card border-2 p-4 ${pack === p.id ? "border-sea bg-sea/10" : "border-wall bg-surface"} has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-sea`}
           >
             <input
               type="radio"
@@ -116,8 +124,16 @@ export function PackForm({
               className="sr-only"
             />
             <span className="flex items-baseline justify-between gap-3">
-              <span className="text-xl font-bold text-cedar">{p.name}</span>
-              <span className="font-bold text-sea">{p.price}</span>
+              <span className="flex items-center gap-3 text-xl font-bold text-cedar">
+                <span
+                  aria-hidden="true"
+                  className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-sea"
+                >
+                  {pack === p.id && <span className="size-3 rounded-full bg-sea" />}
+                </span>
+                {p.name}
+              </span>
+              <span className="font-bold text-sea">{modelPrices[p.id]}</span>
             </span>
             <span className="block text-sm text-ink-soft">{p.delay}</span>
             <span className="mt-2 block text-sm">{p.items.slice(0, 4).join(" · ")}</span>
@@ -173,12 +189,7 @@ export function PackForm({
 
       <div className="flex items-center justify-between rounded-card bg-surface p-4">
         <span className="font-bold">{t("total")}</span>
-        <span className="text-2xl font-bold text-sea">
-          {new Intl.NumberFormat(locale === "ar" ? "ar-DZ-u-nu-latn" : "fr-FR").format(
-            PACK_PRICES[pack],
-          )}{" "}
-          DA
-        </span>
+        <span className="text-2xl font-bold text-sea">{modelPrices[pack]}</span>
       </div>
       {serverError && (
         <p role="alert" className="rounded-field bg-danger/10 p-3 text-danger">

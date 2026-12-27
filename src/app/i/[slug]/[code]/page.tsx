@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/i/[slug]/[code]">): Promise<Metadata> {
-  const { slug } = await params;
-  return invitationMetadata(slug);
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  return invitationMetadata(slug, typeof sp.lang === "string" ? sp.lang : undefined);
 }
 
 export default async function GuestInvitationPage({

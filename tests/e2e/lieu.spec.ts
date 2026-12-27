@@ -30,7 +30,7 @@ for (const [locale, t] of Object.entries({
     await page.goto(`/${locale}/commander?modele=karakou`);
     await page.getByText(t.type, { exact: true }).click();
     await page.getByRole("button", { name: t.suivant }).click();
-    const noms = page.locator("fieldset input");
+    const noms = page.locator("fieldset input:visible");
     for (let i = 0; i < (await noms.count()); i++) await noms.nth(i).fill(i < 2 ? "Yacine" : "نور");
     await page.getByRole("button", { name: t.suivant }).click();
 
@@ -62,7 +62,7 @@ test("un lieu choisi avant l'arrivée de la carte n'est pas perdu", async ({ pag
   await page.goto("/fr/commander?modele=karakou");
   await page.getByText("Mariage", { exact: true }).click();
   await page.getByRole("button", { name: "Suivant" }).click();
-  const noms = page.locator("fieldset input");
+  const noms = page.locator("fieldset input:visible");
   for (let i = 0; i < (await noms.count()); i++) await noms.nth(i).fill(i < 2 ? "Yacine" : "نور");
   await page.getByRole("button", { name: "Suivant" }).click();
   // Connexion lente : le code de la carte reste bloqué pendant le choix.

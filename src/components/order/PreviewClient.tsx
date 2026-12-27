@@ -46,7 +46,10 @@ export function PreviewClient({ dicts }: { dicts: Dicts }) {
           <Link href="/commander" className={`${secondaryBtn} flex-1`}>
             {t("previewEdit")}
           </Link>
-          <Link href="/commander/pack" className={`${primaryBtn} flex-[2]`}>
+          <Link
+            href={draft.pack ? `/commander/pack?pack=${draft.pack}` : "/commander/pack"}
+            className={`${primaryBtn} flex-[2]`}
+          >
             {t("previewChoose")}
           </Link>
         </div>

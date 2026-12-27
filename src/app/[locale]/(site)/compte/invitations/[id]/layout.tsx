@@ -9,7 +9,7 @@ export default async function InvitationSpaceLayout({
 }: LayoutProps<"/[locale]/compte/invitations/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const { invitation } = await requireOwnedInvitation(locale, id);
+  const { invitation, order } = await requireOwnedInvitation(locale, id);
   const t = await getTranslations("account");
   const base = `/compte/invitations/${id}`;
   return (
@@ -33,6 +33,9 @@ export default async function InvitationSpaceLayout({
           { href: `${base}/invites`, label: t("tabs.guests") },
           { href: `${base}/reponses`, label: t("tabs.answers") },
           { href: `${base}/voeux`, label: t("tabs.wishes") },
+          ...(order.pack === "prestige"
+            ? [{ href: `${base}/entree`, label: t("tabs.entry") }]
+            : []),
         ]}
       />
       <div className="mt-6">{children}</div>

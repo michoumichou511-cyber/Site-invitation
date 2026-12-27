@@ -19,6 +19,8 @@ export type Options = {
   /** Une porte commence à s'ouvrir. */
   onPorte: () => void;
   onPhase: (p: Phase, choix: number) => void;
+  /** Salle en cours de téléchargement après un appui (-1 : plus rien n'attend). */
+  onCharge: (porte: number) => void;
   onPret: () => void;
   onPerdu: () => void;
 };
@@ -35,6 +37,13 @@ const doux = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+/** Le visiteur regarde l'invitation s'ouvrir et commencer à défiler avant que les boutons arrivent. */
+const REGARD = 7;
+/** Écran en hauteur : place gardée en bas pour les boutons (patio.css, --barre) et en haut, en pixels. */
+const BARRE = 132;
+const HAUT = 14;
+/** Téléphone 3D à l'échelle 1 : largeur et hauteur. */
+const BOITIER = [1.34, 2.72] as const;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** Position sur un trajet en étapes, chaque étape adoucie. */
@@ -170,6 +179,7 @@ export function monterPatio(op: Options) {
   /* Mouvement */
   let choix = 0;
   let suivant = -1;
+  let demande = -1;
   let ouverte = false;
   let manuel = false;
   let but = 0;
@@ -210,6 +220,12 @@ export function monterPatio(op: Options) {
     const e = entre;
     const p = PORTES[choix];
     const w = large();
+    // téléphone tenu en main : l'invitation 3D tient entière entre le haut et les boutons
+    const pan = Math.tan((56 * Math.PI) / 360);
+    const place = Math.max(120, H - BARRE - HAUT);
+    const vu = Math.min(place, ((L - 130) * BOITIER[1]) / BOITIER[0]);
+    const recul = (BOITIER[1] * 0.52 * H) / (2 * pan * vu);
+    const pente = Math.atan((1 - (2 * (HAUT + place / 2)) / H) * pan);
     const o = doux(0.05, 0.42, e);
     if (o > 0.02 !== ouverte) {
       ouverte = !ouverte;
@@ -239,7 +255,7 @@ export function monterPatio(op: Options) {
         [
           [0, B],
           [0.45, V(p.x, p.y + 1.7, 0)],
-          [1, V(p.x, p.y + (w ? 1.4 : 0.92), -3)],
+          [1, V(p.x, p.y + (w ? 1.4 : 1.56 - Math.tan(pente + 0.14 / recul) * 3.1), -3)],
         ],
         e,
         Q,
@@ -293,7 +309,7 @@ export function monterPatio(op: Options) {
       tel.g.position.set(
         p.x,
         p.y + 0.76 + (1 - lv) * 0.03 + lv * 0.66 + Math.sin(temps * 0.9) * 0.012 * lv,
-        -2.7 + lv * (w ? 0.55 : 0.25) - presse * 0.03,
+        (w ? -2.7 + lv * 0.55 : -2.7 + lv * (2.8 - recul)) - presse * 0.03,
       );
       tel.g.rotation.set(
         (-Math.PI / 2) * (1 - lv) - presse * 0.035,
@@ -304,7 +320,7 @@ export function monterPatio(op: Options) {
     gl.render(sc, cam);
 
     const ph: Phase =
-      e > 0.02 ? (debout > 1.5 ? "salle" : "entre") : lisse > 0.32 ? "choix" : "titre";
+      e > 0.02 ? (debout > REGARD ? "salle" : "entre") : lisse > 0.32 ? "choix" : "titre";
     if (ph + choix !== phase) {
       phase = ph + choix;
       op.onPhase(ph, choix);
@@ -426,11 +442,16 @@ export function monterPatio(op: Options) {
         ecrans[i] = e;
       }
     },
-    /** Entre par cette porte ; depuis une autre salle, on ressort d'abord. */
+    /** Entre par cette porte ; depuis une autre salle, on ressort d'abord. Faux : salle introuvable. */
     async ouvre(i: number) {
+      demande = i;
       oublie([i, choix]);
+      if (!salles[i]) op.onCharge(i);
       await uneSalle(i).catch(() => {});
-      if (mort || !salles[i]) return;
+      // une autre porte a été touchée entre-temps : la dernière gagne
+      if (mort || demande !== i) return true;
+      op.onCharge(-1);
+      if (!salles[i]) return false;
       manuel = true;
       if (entre > 0.02 && i !== choix) {
         suivant = i;
@@ -440,8 +461,11 @@ export function monterPatio(op: Options) {
         suivant = -1;
         but = 1;
       }
+      return true;
     },
     retour() {
+      demande = -1;
+      op.onCharge(-1);
       manuel = true;
       suivant = -1;
       but = 0;

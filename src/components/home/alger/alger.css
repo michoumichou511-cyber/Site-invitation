@@ -1,0 +1,126 @@
+/* Le tour de la vraie ville est plus long que celui de la Casbah : plus de défilement pour la même vitesse. */
+.cb-piste.al-piste:not([data-etat="fixe"]) {
+  height: 1100svh;
+}
+/* Images fixes du voyage : là dès l'ouverture, elles suivent le défilement jusqu'à ce que la 3D prenne leur place. */
+.al-arrets,
+.al-arrets img[data-t] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.al-arrets {
+  transition: visibility 0s 0.6s;
+}
+.al-arrets img[data-t] {
+  object-fit: cover;
+}
+.al-arrets img[data-t]:not([data-t="0"]) {
+  opacity: 0;
+  visibility: hidden;
+}
+/* Même taille et même place que l'enveloppe en 3D (scene.ts, enveloppe). */
+.al-arrets .al-enveloppe {
+  --e: 80svh;
+  --vol: 0;
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: calc(48.41svh + var(--e) * 0.0338);
+  width: auto;
+  max-width: none;
+  height: calc(var(--e) * 0.4028);
+  transform: translateY(-50%) translateX(calc(var(--vol) * var(--vol) * (50vw + 25svh)))
+    perspective(159svh) rotateX(calc(var(--vol) * 0.95rad)) scale(calc(1 - 0.58 * var(--vol)));
+}
+.al-piste .cb-canvas {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+.al-piste .cb-vue[data-montre="oui"] .cb-canvas {
+  opacity: 1;
+}
+.al-piste .cb-vue[data-montre="oui"] .al-arrets {
+  visibility: hidden;
+}
+/* Pas de voile sur la ville : la mer et les rues gardent leurs couleurs. Chaque texte porte son propre fond sombre.
+   L'ombre garde pourtant sa taille : passer à la version calme ne déplace rien à l'écran (CLS). */
+.al-piste .cb-ombre {
+  inset: 0;
+  height: auto;
+  background: linear-gradient(transparent 82%, rgba(6, 8, 18, 0.3));
+}
+.al-piste:not([data-etat="fixe"]) :is(.cb-phrase, .cb-geste, .cb-passer, .cb-saisie label) {
+  background: rgba(16, 22, 42, 0.8);
+  text-shadow: none;
+}
+.al-piste .cb-phrase {
+  width: fit-content;
+  max-width: min(18em, 100% - 44px);
+  padding: 0.35em 0.9em 0.45em;
+  border-radius: 1.1em;
+}
+.al-piste .cb-geste {
+  width: fit-content;
+  max-width: calc(100% - 44px);
+  margin-inline: auto;
+  padding: 8px 18px;
+  border-radius: 20px;
+}
+/* un peu d'air sous l'en-tête, qui les touchait */
+.al-piste :is(.cb-passer, .cb-jour) {
+  margin-top: 10px;
+}
+.al-piste .cb-passer {
+  padding-inline: 18px;
+  border-radius: 999px;
+}
+/* À 375 px, la largeur naturelle du champ poussait le bouton hors de l'écran. */
+.al-piste .cb-saisie {
+  grid-template-columns: minmax(0, 1fr);
+}
+.al-piste .cb-saisie label {
+  justify-self: center;
+  padding: 4px 16px;
+  border-radius: 999px;
+}
+/* En plein jour, le titre est écrit à l'encre sur le ciel clair. */
+.al-piste:not([data-etat="fixe"]) .cb-vue:not([data-nuit]) .cb-titre {
+  color: #2b140a;
+  text-shadow: 0 0 18px rgba(255, 246, 228, 0.9);
+}
+/* On voyage déjà : pas de « La ville arrive… », les phrases sont à leur place. */
+.al-piste:not([data-etat]) .cb-phrase {
+  visibility: visible;
+}
+.al-piste:not([data-etat]) .cb-vue[data-etape="vol"] .cb-attente {
+  opacity: 0;
+}
+/* Sans 3D : le même voyage en images. Rien ne peut écrire le prénom sur l'enveloppe, on ne le demande donc pas. */
+.al-piste[data-etat="images"] :is(.cb-saisie, .cb-styles) {
+  display: none;
+}
+.al-piste[data-etat="images"] .cb-vue[data-etape="debut"] .cb-fixe {
+  display: grid;
+}
+.al-piste[data-etat="fixe"] .al-arrets {
+  display: none;
+}
+@media (orientation: portrait) {
+  .al-arrets .al-enveloppe {
+    --e: min(92svh, 155vw);
+    top: calc(44.45svh + var(--e) * 0.0338);
+  }
+}
+/* Sur téléphone, le conseil peut tenir sur deux lignes : la phrase se tient au-dessus. */
+@media (max-width: 767px) {
+  .al-piste[data-etat="direct"] .cb-phrase {
+    bottom: calc(var(--bas) + 72px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-piste.al-piste:not([data-etat="fixe"]) {
+    height: 100svh;
+  }
+}

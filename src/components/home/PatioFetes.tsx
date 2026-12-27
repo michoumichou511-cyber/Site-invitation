@@ -45,6 +45,8 @@ export function PatioFetes({
   const etiquettes = useRef<(HTMLAnchorElement | null)[]>([]);
   const scene = useRef<ReturnType<typeof monterPatio> | null>(null);
   const [vue, setVue] = useState<{ phase: Phase; choix: number }>({ phase: "titre", choix: 0 });
+  // Porte touchée dont la salle arrive encore : on le montre tout de suite.
+  const [charge, setCharge] = useState(-1);
   // Son éteint au départ ; tout est fabriqué au premier appui sur le bouton.
   const [son, setSon] = useState(false);
   const sons = useRef<ReturnType<typeof sonsPatio> | null>(null);
@@ -82,6 +84,7 @@ export function PatioFetes({
           setVue({ phase, choix });
           sons.current?.loin(phase === "salle" ? 1 : 0);
         },
+        onCharge: setCharge,
         onPret: () => suite.current.onReady(),
         onPerdu: () => suite.current.onLost(),
       });
@@ -140,7 +143,9 @@ export function PatioFetes({
   const entrer = (i: number) => (ev: React.MouseEvent) => {
     if (!shown || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
     ev.preventDefault();
-    void scene.current?.ouvre(i);
+    void scene.current?.ouvre(i).then((ok) => {
+      if (!ok) location.assign(portes[i].fete); // réseau coupé : la page de cette fête
+    });
   };
   return (
     <section
@@ -184,6 +189,7 @@ export function PatioFetes({
                 href={q.fete}
                 onClick={entrer(i)}
                 className="patio-porte"
+                aria-busy={charge === i || undefined}
               >
                 {q.nom}
               </a>
@@ -193,7 +199,17 @@ export function PatioFetes({
         {active && (
           <>
             <button type="button" className="patio-retour" onClick={() => scene.current?.retour()}>
-              {textes.retour}
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path
+                  d="M15 5l-7 7 7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{textes.retour}</span>
             </button>
             <button
               type="button"
@@ -223,10 +239,10 @@ export function PatioFetes({
                   <h3>{p.titre}</h3>
                   <p>{p.texte}</p>
                   <div className="patio-actions">
-                    <a href={p.commande} className="btn btn-gold px-6">
+                    <a href={p.commande} className="btn btn-gold">
                       {textes.creer}
                     </a>
-                    <a href={p.modele} className="btn btn-ghost px-5">
+                    <a href={p.modele} className="btn btn-ghost">
                       {textes.voir}
                     </a>
                   </div>

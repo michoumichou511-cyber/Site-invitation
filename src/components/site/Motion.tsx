@@ -7,7 +7,7 @@ import { usePathname } from "@/i18n/navigation";
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Compte de 0 jusqu'au nombre écrit dans l'élément (« 2 500 DA » reste mis en forme). */
+/** Compte de 0 jusqu'au nombre écrit dans l'élément (« 1 000 DA » reste mis en forme). */
 function countUp(el: HTMLElement) {
   const text = el.textContent ?? "";
   const m = text.match(/\d[\d\s  ]*/);

@@ -47,7 +47,7 @@ export default async function AdminPayments({ params }: PageProps<"/[locale]/adm
                 {order.contactName} · {templateName[lang]} · {order.pack}
               </p>
               <p className="text-2xl font-bold">
-                {t("expected", { amount: formatDa(payment.amountDa, locale) })}
+                {t("expected", { amount: formatDa(payment.amountDa) })}
               </p>
               <p className="text-ink-soft">{t("method", { method: payment.method })}</p>
               <p className="text-ink-soft">{t("sent", { date: fmt.format(payment.createdAt) })}</p>
@@ -82,8 +82,8 @@ export default async function AdminPayments({ params }: PageProps<"/[locale]/adm
           <ul className="space-y-1 text-sm">
             {recent.map(({ payment, order }) => (
               <li key={payment.id}>
-                <span dir="ltr">{order.trackingCode}</span> · {formatDa(payment.amountDa, locale)}{" "}
-                DA · <b>{payment.status}</b>
+                <span dir="ltr">{order.trackingCode}</span> · {formatDa(payment.amountDa)} DA ·{" "}
+                <b>{payment.status}</b>
                 {payment.refusalReason && ` · ${payment.refusalReason}`}
               </li>
             ))}

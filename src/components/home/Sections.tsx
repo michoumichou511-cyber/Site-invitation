@@ -6,7 +6,8 @@ import { Ornament } from "./Ornament";
 import { SealPlayground } from "./SealPlayground";
 import { TemplateCard } from "@/components/site/TemplateCard";
 import { Link } from "@/i18n/navigation";
-import type { CatalogItem, PublicReview } from "@/lib/catalog";
+import { formatDa, type CatalogItem, type PublicReview } from "@/lib/catalog";
+import { orderAmount } from "@/lib/orders/pricing";
 
 export const PACK_IDS = ["essentiel", "premium", "prestige"] as const;
 
@@ -219,9 +220,17 @@ export async function Compare() {
 }
 
 /** Trois packs : le pack mis en avant passe en cèdre profond, un peu plus haut que les autres. */
-export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
+export async function Packs({
+  showTitle = true,
+  model,
+}: {
+  showTitle?: boolean;
+  /** Page d'un modèle : ses vrais prix, et il suit le client avec le pack choisi. */
+  model?: Pick<CatalogItem, "slug" | "basePriceDa" | "minPack">;
+}) {
   const t = await getTranslations("packs");
   const h = await getTranslations("home");
+  const c = await getTranslations("common");
   return (
     <section data-hue="330" className="mx-auto max-w-site px-4 py-20 md:py-28">
       {showTitle && (
@@ -254,9 +263,11 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
               <div>
                 <p
                   data-count=""
-                  className={`font-display text-[32px] leading-tight text-balance ${popular ? "text-white" : "text-ink"}`}
+                  className={`font-display text-[28px] leading-tight text-balance ${popular ? "text-white" : "text-ink"}`}
                 >
-                  {t(`${id}.price`)}
+                  {model
+                    ? c("da", { amount: formatDa(orderAmount(id, model.basePriceDa)) })
+                    : t(`${id}.price`)}
                 </p>
                 <p className={`mt-1 text-sm ${popular ? "text-wall/80" : "text-ink-soft"}`}>
                   {t(`${id}.delay`)}
@@ -273,7 +284,7 @@ export async function Packs({ showTitle = true }: { showTitle?: boolean }) {
                 ))}
               </ul>
               <Link
-                href={`/commander?pack=${id}`}
+                href={`/commander?${model ? `modele=${model.slug}&` : ""}pack=${id}`}
                 className={`btn ${popular ? "btn-gold" : "btn-ghost"}`}
               >
                 {t("choose", { name: t(`${id}.name`) })}

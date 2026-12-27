@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { submitYouyou } from "@/actions/submitYouyou";
-import { createConfetti } from "../engine/confetti";
 import { Turnstile } from "../engine/Turnstile";
 import type { SectionProps } from "./types";
 
@@ -14,8 +13,8 @@ type State = "idle" | "recording" | "review" | "sending" | "done" | "error" | "m
 
 /**
  * La zaghrouta collective : l'invité enregistre un youyou (8 s), le réécoute et l'envoie aux
- * mariés. Des barres bougent avec sa voix ; à l'envoi, pluie de fête. Le micro n'est demandé
- * qu'au premier toucher et coupé dès la fin de l'enregistrement.
+ * mariés. Des barres bougent avec sa voix ; aucun confetti ne passe devant le texte. Le micro n'est
+ * demandé qu'au premier toucher et coupé dès la fin de l'enregistrement.
  */
 export function Youyou({ vm, lang, t }: SectionProps) {
   const [state, setState] = useState<State>("idle");
@@ -26,19 +25,12 @@ export function Youyou({ vm, lang, t }: SectionProps) {
   const onToken = useCallback((tk: string | null) => setToken(tk), []);
   const bars = useRef<HTMLDivElement>(null);
   const stop = useRef<() => void>(() => {});
-  const sky = useRef<HTMLCanvasElement>(null);
-  const party = useRef<ReturnType<typeof createConfetti>>(null);
 
-  useEffect(
-    () => () => {
-      stop.current();
-      party.current?.destroy();
-    },
-    [],
-  );
+  useEffect(() => () => stop.current(), []);
   useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
 
   if (vm.preview) return null;
+  const couple = Boolean(vm.config.names.second);
 
   const record = async () => {
     let stream: MediaStream;
@@ -104,10 +96,6 @@ export function Youyou({ vm, lang, t }: SectionProps) {
       if (!res.ok) return setState("error");
       setDemo(res.demo);
       setState("done");
-      if (sky.current) {
-        party.current ??= createConfetti(sky.current, ["#f9dc8a", "#f4a3b4", "#d9b3ff", "#fff1c9"]);
-        party.current.burst(0.7);
-      }
     } catch {
       setState("error");
     }
@@ -115,8 +103,7 @@ export function Youyou({ vm, lang, t }: SectionProps) {
 
   return (
     <section className="inv-reveal inv-paper youyou" aria-labelledby="h-youyou">
-      <canvas ref={sky} className="youyou-sky" aria-hidden="true" />
-      <h2 id="h-youyou">{t("youyouTitle")}</h2>
+      <h2 id="h-youyou">{t(couple ? "youyouTitle" : "youyouTitleFamily")}</h2>
       <p>{t("youyouLead")}</p>
 
       <div
@@ -174,7 +161,7 @@ export function Youyou({ vm, lang, t }: SectionProps) {
             disabled={state === "sending" || !name.trim()}
             onClick={send}
           >
-            {state === "sending" ? t("sending") : t("youyouSend")}
+            {state === "sending" ? t("sending") : t(couple ? "youyouSend" : "youyouSendFamily")}
           </button>
           <button type="button" className="inv-btn" onClick={record}>
             {t("youyouRedo")}

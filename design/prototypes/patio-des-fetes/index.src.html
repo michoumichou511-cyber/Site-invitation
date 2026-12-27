@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le patio des fêtes</title>
+<meta name="claude:search" content="Essai de page d'accueil en 3D pour des invitations de fête algériennes. On fait défiler : la caméra descend dans un patio, une porte s'ouvre sur une salle et un téléphone montre l'invitation. Photos réalistes de nuit, portes en bois, zelliges et lanternes. Scroll animation 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Marcellus;src:url(data:font/woff2;base64,%MARCELLUS%)}
+@font-face{font-family:"Aref Ruqaa";src:url(data:font/woff2;base64,%AREF%);unicode-range:U+600-6FF,U+FB50-FEFC}
+@font-face{font-family:Tajawal;font-weight:400;src:url(data:font/woff2;base64,%TAJ%)}
+@font-face{font-family:Tajawal;font-weight:400;src:url(data:font/woff2;base64,%TAJAR%);unicode-range:U+600-6FF,U+FB50-FEFC}
+:root{color-scheme:dark;--nuit:#0b1024;--creme:#fff3dc;--or:#e9c98d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nuit);color:var(--creme);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,"Aref Ruqaa",serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+#piste{height:620svh;position:relative}
+#cadre{position:sticky;top:0;height:100svh;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--nuit)}
+#cadre::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b1024b0,#0b102400 24%,#0b102400 66%,#0b1024c8)}
+#titre,#choisir,#carte,#retour,#langue,.porte{position:absolute;z-index:2}
+#titre{inset-inline:20px;top:12svh;text-align:center;pointer-events:none;text-shadow:0 2px 24px #000a}
+#titre::before{content:"";position:absolute;inset:-14svh -20px -5svh;z-index:-1;background:linear-gradient(#0b1024f2,#0b1024cc 62%,#0b102400)}#titre h1{font-size:clamp(34px,6.4vw,64px)}#titre p{margin:12px auto 0;max-width:34ch;font-size:18px}
+#choisir{inset-inline:20px;bottom:5svh;text-align:center;font-size:18px;margin:0;pointer-events:none;opacity:0;text-shadow:0 1px 12px #000}
+.porte{left:0;top:0;min-height:48px;padding:6px 18px;border:1px solid #e9c98d99;border-radius:999px;background:#0b1024cc;color:var(--creme);font:18px/1.2 Marcellus,"Aref Ruqaa",serif;cursor:pointer;opacity:0;visibility:hidden;white-space:nowrap}
+[data-choix="1"] .porte{visibility:visible}
+.porte:hover{background:var(--or);color:#22140a}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+#carte{inset-inline:16px;bottom:max(16px,3svh);margin-inline:auto;max-width:430px;padding:16px 18px;border-radius:20px;background:#0b1024e6;opacity:0;visibility:hidden;text-align:center}
+#carte[data-on="1"]{visibility:visible}#carte h2{font-size:25px}#carte p{margin:6px 0 12px;font-size:16px;line-height:1.45}
+.bouton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:linear-gradient(#f4d9a4,#d9ad62);color:#22140a;font-size:17px;text-decoration:none}
+#retour,#langue{top:16px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #fff3dc66;background:#0b1024b3;color:var(--creme);font:16px Tajawal,system-ui;cursor:pointer}
+#retour{inset-inline-start:16px;visibility:hidden}[data-salle="1"] #retour{visibility:visible}#langue{inset-inline-end:16px}
+#charge{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:var(--nuit);transition:opacity .5s}[data-pret="1"] #charge{opacity:0;pointer-events:none}
+main{max-width:1080px;margin:auto;padding:72px 20px 88px}main h2{font-size:clamp(30px,4.5vw,44px)}main>p{max-width:62ch}
+ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+li h3{font-size:22px;color:var(--or)}li p{margin:6px 0 0}
+details{margin-top:14px;border-top:1px solid #fff3dc33;padding:12px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:18px}details p{margin:4px 0 10px;max-width:75ch;direction:ltr;text-align:left}
+@media(min-width:900px){#carte{inset-inline:auto 6vw;bottom:auto;top:36svh;margin:0;max-width:340px;text-align:start;padding:24px}}
+@media(prefers-reduced-motion:reduce){#piste{height:100svh}#charge{transition:none}#titre{display:none}}
+</style></head><body>
+<section id="piste" aria-label="Le patio des fêtes"><div id="cadre"><canvas id="scene" aria-hidden="true"></canvas>
+<div id="titre"><h1 data-t="titre"></h1><p data-t="sous"></p></div>
+<p id="choisir" data-t="choisir"></p>
+<button class="porte" id="p-mariage"></button><button class="porte" id="p-henne"></button><button class="porte" id="p-naissance"></button><button class="porte" id="p-anniversaire"></button>
+<div id="carte" aria-live="polite"><h2 id="c-titre"></h2><p id="c-texte"></p><a class="bouton" id="c-lien" target="_blank" rel="noopener" data-t="voir"></a></div>
+<button id="retour" data-t="retour"></button><button id="langue" data-t="langue"></button>
+<div id="charge" data-t="charge"></div></div></section>
+<main dir="ltr" lang="fr"><h2>Comment c'est fait</h2><p>C'est la méthode de la vidéo, sans son étape payante. Là-bas, une IA vidéo filme le trajet. Ici, les photos sont posées sur la 3D : la caméra bouge pour de vrai, et chaque visiteur choisit sa porte.</p>
+<ol><li><h3>Le décor en 3D simple</h3><p>Un patio, quatre portes, une salle derrière chacune, codés avec de vraies mesures.</p></li><li><h3>La caméra</h3><p>Elle part d'en haut et descend vers la façade, comme dans la vidéo.</p></li><li><h3>Les photos</h3><p>Chaque vue 3D devient une photo réaliste grâce aux prompts ci-dessous. Même angle, même place pour chaque porte.</p></li><li><h3>La page</h3><p>Le doigt fait avancer la caméra, la porte s'ouvre, le téléphone montre la vraie invitation.</p></li></ol>
+<div style="margin-top:44px"><h2 style="font-size:30px">Les prompts utilisés</h2>%PROMPTS%</div></main>
+<script>
+{const F="https://site-invitation.michoumichou511.workers.dev/",A=location.hash==="#ar",l=A?"ar":"fr",m=s=>F+l+"/modeles/"+s;
+const T=A?{titre:"ما هي مناسبتكم؟",sous:"مرّروا للأسفل: يُفتح الباب على دعوتكم.",choisir:"اختاروا بابًا",voir:"شاهدوا هذا النموذج",retour:"العودة إلى الفناء",langue:"Français",charge:"لحظة، الفناء يُضاء…"}:{titre:"Quelle fête préparez-vous ?",sous:"Descendez : une porte s'ouvre sur votre invitation.",choisir:"Choisissez une porte",voir:"Voir ce modèle",retour:"Retour au patio",langue:"العربية",charge:"Un instant, le patio s'éclaire…"};
+const N=A?{mariage:"الزفاف",henne:"الحنّة",naissance:"المولود",anniversaire:"عيد الميلاد"}:{mariage:"Mariage",henne:"Henné",naissance:"Naissance",anniversaire:"Anniversaire"};
+window.TEXTES=A?{mariage:["الزفاف","أسماؤكم، القاعة على الخريطة، وتأكيد حضور المدعوّين.",m("bordeaux-soie")],henne:["ليلة الحنّة","فانوس مضيء وبرنامج السهرة في هاتف كل مدعوّ.",m("fanous-henne")],naissance:["المولود الجديد","بشّروا العائلة ببطاقات ناعمة تُقلَّب.",m("berceau-nuages")],anniversaire:["عيد الميلاد","بالونات وكعكة، والدعوة تُلعب قبل أن تُقرأ.",m("univers-fete")]}:{mariage:["Le mariage","Vos prénoms, la salle sur la carte et les réponses de vos invités.",m("bordeaux-soie")],henne:["La soirée du henné","Un fanous allumé et le programme de la soirée, dans le téléphone de chaque invité.",m("fanous-henne")],naissance:["La naissance","Annoncez votre bébé à la famille avec des cartes douces à faire défiler.",m("berceau-nuages")],anniversaire:["L'anniversaire","Ballons et gâteau : une invitation à toucher avant même de la lire.",m("univers-fete")]};
+document.documentElement.lang=l;document.documentElement.dir=A?"rtl":"ltr";for(const e of document.querySelectorAll("[data-t]"))e.textContent=T[e.dataset.t];for(const k in N)document.getElementById("p-"+k).textContent=N[k];
+langue.onclick=()=>{location.hash=A?"fr":"ar";location.reload()};
+window.FICHIERS={iphone:"iphone.glb","patio-tel":"patio-tel.webp","patio-pc":"patio-pc.webp"};for(const k in N){FICHIERS["salle-"+k]="salle-"+k+".webp";FICHIERS["ecran-"+k]="ecran-"+k+(A?".ar":"")+".webp"}}
+</script><script src="patio.js"></script></body></html>

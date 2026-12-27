@@ -1,13 +1,20 @@
 import { svgPattern, type ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
  * Zellige de Tlemcen — médersa Tachfiniya et plaques de zellige (PRD) :
  * plâtre #C6BBAF, vert zellige #16544E, ocre #A88861, sable #CBB59A, brun #6E4719,
  * noir #2B3130. Sable éclairci (#D6C3A8) pour le texte sur le vert (5:1).
+ * Mise en page « carte » : décor Canva « zellige » (themes/cartes.ts), enveloppe en photo.
+ * Les couleurs viennent du décor : la variante « ocre » reste acceptée par le schéma pour les
+ * invitations déjà créées, mais n'est plus proposée.
  */
 export const zelligeTheme: ThemeDefinition = {
   slug: "zellige-tlemcen",
-  opener: "envelope",
+  opener: "photo",
+  layout: "carte",
+  carte: CARTES.zellige,
+  art: "zellige-tlemcen",
   defaultPalette: "zellige",
   palettes: {
     zellige: {
@@ -19,17 +26,6 @@ export const zelligeTheme: ThemeDefinition = {
       paper: "#F3EEE7",
       ink: "#2B3130",
       action: "#16544E",
-      onAction: "#FFFFFF",
-    },
-    ocre: {
-      ground: "#6E4719",
-      groundDeep: "#55360F",
-      accent: "#E3D2B4",
-      soft: "#EFE6DA",
-      bright: "#FBF8F3",
-      paper: "#F3EEE7",
-      ink: "#2B3130",
-      action: "#6E4719",
       onAction: "#FFFFFF",
     },
   },

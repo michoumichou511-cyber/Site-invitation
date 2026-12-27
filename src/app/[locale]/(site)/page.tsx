@@ -2,10 +2,10 @@ import { Bienvenue } from "@/components/home/Bienvenue";
 import type { Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { HeroCopy } from "@/components/hero/HeroStage";
-import { CreditCasbah, SiteCasbah } from "@/components/home/SiteCasbah";
+import { CreditAlger, SiteAlger } from "@/components/home/SiteAlger";
 import { PhoneShowcase } from "@/components/home/PhoneShowcase";
 import { OccasionsRail, type RailItem } from "@/components/home/OccasionsRail";
-import { PatioFetes } from "@/components/home/PatioFetes";
+import { MaisonFetes } from "@/components/home/MaisonFetes";
 import { OrbitShowcase } from "@/components/home/OrbitShowcase";
 import { FaqList, FinalCta, Packs } from "@/components/home/Sections";
 import { SplitTitle } from "@/components/site/SplitTitle";
@@ -30,13 +30,14 @@ const ORBIT = [
   "zellige-tlemcen",
 ];
 
-/** Portes du patio : une fête, son modèle le plus parlant (ordre de patio/decor.ts). */
+/** Portes de la maison des fêtes : une fête, son modèle le plus parlant. */
 const PORTES = [
   ["mariage", "bordeaux-soie"],
   ["fiancailles", "ecrin-velours"],
   ["henne", "fanous-henne"],
   ["naissance", "berceau-nuages"],
   ["anniversaire", "univers-fete"],
+  ["reussite", "pop-diplome"],
 ] as const;
 
 export const dynamic = "force-dynamic";
@@ -73,12 +74,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     };
   }).filter((r) => r.previews.length > 0);
 
-  const pa = await getTranslations("patio");
+  const ma = await getTranslations("maison");
   const portes = PORTES.map(([id, slug]) => ({
     id,
     nom: ev(id),
-    titre: pa(`t_${id}`),
-    texte: pa(`p_${id}`),
+    titre: ma(`t_${id}`),
+    texte: ma(`p_${id}`),
     fete: `/${locale}/modeles/c/${id}`,
     modele: `/${locale}/modeles/${slug}`,
     commande: `/${locale}/commander?modele=${slug}`,
@@ -117,7 +118,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           entrer: t("bvEnter"),
         }}
       />
-      <SiteCasbah locale={locale} />
+      <SiteAlger locale={locale} />
       <PhoneShowcase
         label={t("showLabel")}
         rtl={locale === "ar"}
@@ -140,18 +141,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ),
         ]}
       />
-      <PatioFetes
+      <MaisonFetes
         portes={portes}
         langue={locale}
         textes={{
-          titre: pa("titre"),
-          sous: pa("sous"),
-          choisir: pa("choisir"),
-          voir: pa("voir"),
-          creer: pa("creer"),
-          retour: pa("retour"),
-          autres: pa("autres"),
-          son: pa("son"),
+          titre: ma("titre"),
+          sous: ma("sous"),
+          choisir: ma("choisir"),
+          voir: ma("voir"),
+          creer: ma("creer"),
+          retour: ma("retour"),
+          autres: ma("autres"),
+          son: ma("son"),
+          cour: ma("cour"),
         }}
       />
       <OccasionsRail
@@ -165,7 +167,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         title={t("howTitle")}
         rtl={locale === "ar"}
         steps={[1, 2, 3, 4].map((n) => ({ title: t(`how${n}`), text: t(`how${n}p`) }))}
-        cards={ORBIT.map((slug) => demoMedia(slug, locale)?.cardHd ?? "").filter(Boolean)}
+        cards={ORBIT.map((slug) => demoMedia(slug, locale)?.cardM ?? "").filter(Boolean)}
       />
       <Packs />
       <section data-hue="212" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
@@ -178,7 +180,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <FaqList limit={4} />
       </section>
       <FinalCta />
-      <CreditCasbah />
+      <CreditAlger />
     </main>
   );
 }

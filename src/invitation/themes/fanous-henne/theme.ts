@@ -1,12 +1,16 @@
 import type { ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
  * Fanous du henné : photo du modèle (public/themes/fanous-henne/scene.webp) animée par
  * openers/PhotoScene.tsx. Contrastes du texte ≥ 4,5:1.
+ * Mise en page « carte » : décor Canva « henne » (themes/cartes.ts).
  */
 export const fanousHenneTheme: ThemeDefinition = {
   slug: "fanous-henne",
   opener: "photo",
+  layout: "carte",
+  carte: CARTES.henne,
   art: "fanous-henne",
   defaultPalette: "classique",
   palettes: {

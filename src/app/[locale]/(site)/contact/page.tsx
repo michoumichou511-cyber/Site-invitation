@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { PageHero } from "@/components/site/PageHero";
-import { SITE, waLink } from "@/config/site";
+import { SITE, SITE_READY, waLink } from "@/config/site";
 
 export async function generateMetadata({
   params,
@@ -21,18 +21,19 @@ export default function ContactPage({ params }: PageProps<"/[locale]/contact">) 
 async function ContactContent() {
   const t = await getTranslations("contact");
   const c = await getTranslations("common");
-  const links = [
-    [t("whatsapp"), waLink(SITE.whatsapp, c("whatsappMessage")), `+${SITE.whatsapp}`],
-    [t("email"), `mailto:${SITE.email}`, SITE.email],
-    [t("instagram"), SITE.instagram, "Instagram"],
-    [t("tiktok"), SITE.tiktok, "TikTok"],
-  ];
+  const all = [
+    ["whatsapp", t("whatsapp"), waLink(SITE.whatsapp, c("whatsappMessage")), `+${SITE.whatsapp}`],
+    ["email", t("email"), `mailto:${SITE.email}`, SITE.email],
+    ["instagram", t("instagram"), SITE.instagram, "Instagram"],
+    ["tiktok", t("tiktok"), SITE.tiktok, "TikTok"],
+  ] as const;
+  const links = all.filter(([key]) => SITE_READY[key]);
   return (
     <main className="aurora-page" data-hue="190">
       <PageHero title={t("title")} lead={t("lead")} image="/pages/contact.webp" />
       <div className="mx-auto max-w-site px-4 pb-20">
         <ul className="mt-4 grid gap-4 md:grid-cols-2">
-          {links.map(([label, href, value]) => (
+          {links.map(([, label, href, value]) => (
             <li key={label}>
               <a
                 href={href}
@@ -46,7 +47,7 @@ async function ContactContent() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-ink-soft">{t("hours")}</p>
+        <p className="mt-6 text-ink-soft">{t(links.length ? "hours" : "soon")}</p>
       </div>
     </main>
   );

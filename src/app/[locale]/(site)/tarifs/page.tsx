@@ -24,7 +24,7 @@ async function PricingContent() {
   return (
     <main className="aurora-page py-10" data-hue="330">
       <div className="mx-auto max-w-site px-4">
-        <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
+        <h1 className="text-[32px] text-cedar md:text-[56px]">{t("title")}</h1>
         <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
       </div>
       <Packs showTitle={false} />

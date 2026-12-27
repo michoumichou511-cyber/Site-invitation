@@ -41,7 +41,7 @@ export default async function CategoryPage({
         id={`modeles-${evenement}`}
         className={`mx-auto max-w-site scroll-mt-20 px-4 ${wedding ? "py-16" : "py-10"}`}
       >
-        <h1 className="text-[36px] text-cedar md:text-[56px]">
+        <h1 className="text-[32px] text-cedar md:text-[56px]">
           {t("categoryTitle", { event: ev(evenement) })}
         </h1>
         <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>

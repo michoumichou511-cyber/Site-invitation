@@ -6,6 +6,7 @@ import { Countdown } from "../sections/Countdown";
 import { Gallery } from "../sections/Gallery";
 import { Guestbook } from "../sections/Guestbook";
 import { Hero } from "../sections/Hero";
+import { Infos } from "../sections/Infos";
 import { Program } from "../sections/Program";
 import type { SectionProps } from "../sections/types";
 import { Venue } from "../sections/Venue";
@@ -113,7 +114,10 @@ export function CardDeck({
         {card(
           1,
           t("bookPage", { n: 2, total: COUNT }),
-          config.sections.program ? <Program {...props} /> : null,
+          <>
+            {config.sections.program && <Program {...props} />}
+            <Infos {...props} />
+          </>,
         )}
         {card(
           2,

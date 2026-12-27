@@ -14,6 +14,7 @@ import {
 } from "../../invitation/openers/three-kit";
 
 import { lireCarte, suivreCarte } from "./casbah/cartePartagee";
+import { refletsTelephone } from "./refletsTelephone";
 
 const rien = () => null;
 /** Texture d'une image du visiteur (déjà retournée par le fil de la ville). */
@@ -94,7 +95,10 @@ function sample(KEYS: Key[], p: number): Key {
   return { p: c, x: l("x"), y: l("y"), rx: l("rx"), ry: l("ry"), rz: l("rz"), s: l("s") };
 }
 
-/** Environnement de studio : bandes lumineuses (blanche, violette, chaude) sur fond sombre. */
+/**
+ * Environnement de studio : bandes lumineuses (blanche, violette, chaude) sur fond sombre.
+ * Son résultat est enregistré (refletsTelephone) ; ce calcul, lourd, ne sert plus que de secours.
+ */
 function studio(gl: THREE.WebGLRenderer, hdr?: THREE.Texture) {
   const sc = new THREE.Scene();
   if (hdr) {
@@ -206,15 +210,23 @@ function Rig({
   useEffect(() => {
     let env: THREE.Texture | null = null;
     let dead = false;
-    // Reflets calculés une seule fois (opération lourde) : avec le HDRI, ou sans lui s'il ne vient pas.
-    const eclairer = (hdr?: THREE.DataTexture) => {
-      if (dead) return;
-      env = studio(gl, hdr);
-      scene.environment = env;
-      hdr?.dispose();
+    const pose = (t: THREE.Texture) => {
+      env = t;
+      scene.environment = t;
       setEnvReady(true);
     };
-    new RGBELoader().load("/hdr/studio.hdr", eclairer, undefined, () => eclairer());
+    // Reflets lus tout prêts ; sinon calculés sur place, avec le HDRI, ou sans lui s'il ne vient pas.
+    const eclairer = (hdr?: THREE.DataTexture) => {
+      if (dead) return;
+      pose(studio(gl, hdr));
+      hdr?.dispose();
+    };
+    refletsTelephone().then(
+      (t) => (dead ? t.dispose() : pose(t)),
+      () => {
+        if (!dead) new RGBELoader().load("/hdr/studio.hdr", eclairer, undefined, () => eclairer());
+      },
+    );
     new GLTFLoader().load("/models/iphone.glb", (gltf) => {
       if (dead) return;
       const out: Record<string, THREE.BufferGeometry> = {};

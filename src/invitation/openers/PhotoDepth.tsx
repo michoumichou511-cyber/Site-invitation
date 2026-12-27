@@ -26,7 +26,7 @@ function load(src: string) {
   });
 }
 
-export function PhotoDepth({ slug }: { slug: string }) {
+export function PhotoDepth({ slug, ratio = 4 / 3 }: { slug: string; ratio?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -113,7 +113,7 @@ export function PhotoDepth({ slug }: { slug: string }) {
         if (dead) return;
         const dpr = Math.min(devicePixelRatio || 1, 2);
         canvas.width = Math.min(1080, Math.round(canvas.clientWidth * dpr)) || 540;
-        canvas.height = Math.round((canvas.width * 4) / 3);
+        canvas.height = Math.round(canvas.width * ratio);
         gl.viewport(0, 0, canvas.width, canvas.height);
         texture(0, photo);
         texture(1, depth);
@@ -137,7 +137,7 @@ export function PhotoDepth({ slug }: { slug: string }) {
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onLost);
     };
-  }, [slug]);
+  }, [slug, ratio]);
 
   return <canvas ref={ref} className="photo-depth" aria-hidden="true" />;
 }

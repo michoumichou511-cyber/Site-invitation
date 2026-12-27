@@ -18,5 +18,17 @@ export const SITE = {
   },
 } as const;
 
+/**
+ * Vrai dès que les coordonnées d'exemple ci-dessus sont remplacées. Tant que c'est faux, le site
+ * n'affiche aucun compte de paiement : personne ne doit envoyer d'argent sur un numéro inventé.
+ */
+export const SITE_READY = {
+  whatsapp: !/^2130+$/.test(SITE.whatsapp),
+  email: !SITE.email.endsWith(".example"),
+  instagram: new URL(SITE.instagram).pathname !== "/",
+  tiktok: new URL(SITE.tiktok).pathname !== "/",
+  payment: !/^0+ /.test(SITE.payment.ccpAccount) && !/0{12}$/.test(SITE.payment.rip),
+};
+
 export const waLink = (phone: string, text?: string) =>
   `https://wa.me/${phone.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

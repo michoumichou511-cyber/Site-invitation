@@ -71,7 +71,7 @@ const ecrire = (
   x.direction = ar ? "rtl" : "ltr";
   x.textAlign = "center";
   x.textBaseline = "middle";
-  let t = ar ? taille * 0.78 : taille;
+  let t = ar ? taille * (script ? 0.88 : 1.32) : taille;
   const f = () =>
     (x.font = script
       ? ar
@@ -85,6 +85,11 @@ const ecrire = (
     t *= 0.94;
     f();
   }
+  // un filet de la même encre épaissit les traits : vus de loin, les pleins et déliés s'effaçaient
+  x.strokeStyle = x.fillStyle;
+  x.lineJoin = "round";
+  x.lineWidth = script ? t * 0.026 : t * (ar ? 0.03 : 0.045);
+  x.strokeText(s, cx, y);
   x.fillText(s, cx, y);
 };
 
@@ -242,7 +247,8 @@ export function lettre(textes: { fr: TextesCarte; ar: TextesCarte }, reflets: TH
   C.add(pli);
   const hau = new THREE.Mesh(moitie(true), pap(carte));
   hau.rotation.y = Math.PI;
-  hau.position.y = CH / 2;
+  // les deux moitiés se recouvrent d'un cheveu : au pli, une fente d'un pixel laissait voir le fond
+  hau.position.y = CH / 2 - 0.006;
   pli.add(hau);
   const cou = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), pap(couverture));
   cou.position.set(0, CH / 2, 0.004);
@@ -309,10 +315,9 @@ export function lettre(textes: { fr: TextesCarte; ar: TextesCarte }, reflets: TH
         c.fill();
       }
     }, "#c8954a");
-    x.fillStyle = "#8a6428";
-    ecrire(x, mots.pour, 540, 246, 40, 300, false);
     x.fillStyle = st.encre;
-    ecrire(x, n, 540, 392, 212, 620, true);
+    ecrire(x, mots.pour, 540, 246, 80, 340, false);
+    ecrire(x, n, 540, 398, 228, 640, true);
     // verso et rabat fermé
     for (const f of [verso, rabat]) {
       f.fond(st.velours);
@@ -376,21 +381,21 @@ export function lettre(textes: { fr: TextesCarte; ar: TextesCarte }, reflets: TH
     }, "#c8954a");
     carte.or((c) => {
       rosace(c, 540, 345, 92, 16, 2.6);
-      c.fillRect(400, 916, 280, 3);
+      c.fillRect(400, 920, 280, 4);
       c.beginPath();
-      c.arc(540, 917, 8, 0, 7);
+      c.arc(540, 922, 9, 0, 7);
       c.fill();
     }, "#c8954a");
     const y = carte.x;
     y.fillStyle = st.encre;
-    ecrire(y, n, 540, 590, 190, 700, true);
-    ecrire(y, mots.ligne1, 540, 756, 58, 700, false);
-    ecrire(y, mots.ligne2, 540, 834, 58, 700, false);
-    ecrire(y, mots.maries, 540, 1040, 130, 720, true);
-    ecrire(y, mots.lieux[style], 540, 1180, 50, 700, false);
-    y.globalAlpha = 0.75;
-    ecrire(y, mots.exemple, 540, 1280, 36, 640, false);
-    y.globalAlpha = 1;
+    ecrire(y, n, 540, 580, 214, 720, true);
+    // l'arabe a de hautes lettres et des points au-dessus et au-dessous : plus petit, plus espacé
+    const [l1, l2, corps] = arabe(n) ? [732, 846, 62] : [746, 836, 76];
+    ecrire(y, mots.ligne1, 540, l1, corps, 730, false);
+    ecrire(y, mots.ligne2, 540, l2, corps, 730, false);
+    ecrire(y, mots.maries, 540, 1040, 160, 750, true);
+    ecrire(y, mots.lieux[style], 540, 1184, 72, 700, false);
+    ecrire(y, mots.exemple, 540, 1286, 52, 700, false);
     // couverture pliée : grande rosace de plafond
     couverture.fond(st.velours);
     couverture.gaufre((c) => zellige(c, 1080, 746, 90, 3), st.gaufre);

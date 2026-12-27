@@ -1,14 +1,16 @@
 import type { ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
  * Émeraude arche : velours émeraude, arche islamique dorée, jasmin et sceau khatam.
- * Table de scrapbook (layouts/Scrapbook.tsx) et ouverture en lettre ; décors générés avec Canva
- * dans public/themes/emeraude-arche/. Contrastes mesurés sur la palette (≥ 4,5:1).
+ * Pochette de velours brodée d'or, cachetée (PhotoScene, `layers`), puis un décor par écran
+ * (layouts/Carte.tsx, `velours` de themes/cartes.ts). Contrastes mesurés (≥ 4,5:1).
  */
 export const emeraudeArcheTheme: ThemeDefinition = {
   slug: "emeraude-arche",
-  opener: "letter",
-  layout: "scrapbook",
+  opener: "photo",
+  layout: "carte",
+  carte: CARTES.velours,
   art: "emeraude-arche",
   tone: "love",
   defaultPalette: "classique",

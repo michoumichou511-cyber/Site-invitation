@@ -18,7 +18,8 @@ export function Guestbook(props: SectionProps) {
   );
 }
 
-function Wishes({ vm, lang, t }: SectionProps) {
+/** Le livre d'or seul, quand le youyou a son propre écran. */
+export function Wishes({ vm, lang, t }: SectionProps) {
   const [wishes, setWishes] = useState<ViewWish[]>(vm.wishes);
   const [name, setName] = useState(vm.guest?.name ?? "");
   const [message, setMessage] = useState("");

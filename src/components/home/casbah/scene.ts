@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { film } from "./film";
 import { ciel, etoiles, lanternes, lueur } from "./decor";
 import { quartiers } from "./decoupe";
 import { details, VUE } from "./details";
@@ -11,12 +12,14 @@ import type { StyleCarte } from "./messages";
 import type { Plan } from "./outils";
 import { photos } from "./photos";
 import { plateau } from "./plateau";
+import { programmes } from "./programmes";
+import type { Routes } from "./routes";
 import { batiments } from "./ville";
+import { vivant } from "./vivant";
 
-export type Fichiers = {
-  plan: Plan;
-  pieces: Pieces;
-  lanternes: number[];
+/** Le plan de la ville : très léger, il arrive en premier et suffit pour bâtir. */
+export type Plans = { plan: Plan; pieces: Pieces; routes: Routes; lanternes: number[] };
+export type Images = {
   matieres: ImageBitmap[];
   l1: ImageBitmap;
   l2: ImageBitmap;
@@ -28,14 +31,18 @@ export type Casbah = {
   carte(nom: string, style: StyleCarte): void;
   /** Vraie image de la ville prise au moment t du vol : elle habille les maisons. */
   photo(t: number, im: ImageBitmap): void;
-  /** Prépare tous les programmes graphiques en même temps (l'un après l'autre, c'est bien plus long). */
-  prepare(): Promise<void>;
+  /** À appeler une fois la ville montrée : les programmes de la cour finale, sans retenir l'arrivée. */
+  suite(): Promise<void>;
   /** Dessine la position x (0 → 1) du défilement au temps T (secondes). */
   dessine(x: number, T: number): void;
   /** Mesure une image ; baisse la définition si l'appareil ne suit pas. */
   /** Vrai quand le défilement est arrêté : image plus fine. */
   repos(oui: boolean): void;
   mesure(dt: number): void;
+  /** Gestes du visiteur (voir vivant.ts). */
+  tourne(angle: number): void;
+  touche(x: number, y: number, T: number): void;
+  nuit(oui: boolean): void;
 };
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -51,11 +58,12 @@ const COUPE = 0.865;
  * « Votre nom est sur l'enveloppe » : la Casbah se construit sur un plateau de cuivre, l'enveloppe survole
  * les toits, les maisons s'allument, elle descend dans la cour de Dar Aziza et la carte s'ouvre.
  */
-export function creerCasbah(
+export async function creerCasbah(
   canvas: OffscreenCanvas,
-  F: Fichiers,
+  lire: { plans: Promise<Plans>; images: Promise<Images>; polices: Promise<unknown> },
   o: { telephone: boolean; paysage: boolean; textes: { fr: TextesCarte; ar: TextesCarte } },
-): Casbah {
+  avance: (n: number) => void,
+): Promise<Casbah> {
   const r = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -66,11 +74,10 @@ export function creerCasbah(
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
   r.shadowMap.autoUpdate = false;
-  const D = F.plan;
   const NUIT = new THREE.Color(0x060a1a);
-  const CREP = new THREE.Color(0x3a2a3c);
+  const CREP = new THREE.Color(0xb48a68); // horizon doré du jour
   const fondCiel = new THREE.Color();
-  const brume = new THREE.Fog(0x060a1a, 60, 190);
+  const brume = new THREE.Fog(0x060a1a, 46, 175);
   const sc = new THREE.Scene();
   sc.fog = brume;
   sc.background = fondCiel;
@@ -81,9 +88,56 @@ export function creerCasbah(
     uT: { value: 0 },
     uPalais: { value: 0 },
     uEch: { value: 1 },
-    ...textures(F.matieres, F.l1, F.l2),
+    uOnde: { value: new THREE.Vector4() },
+    tMat: { value: null as THREE.Texture | null },
+    tL1: { value: null as THREE.Texture | null },
+    tL2: { value: null as THREE.Texture | null },
   };
+  // La carte graphique fabrique ses programmes (le plus long) pendant que ce fil bâtit la ville : chaque
+  // matière lui est donc confiée dès qu'elle existe, une fois les lumières en place.
+  const { prepare, prepareOmbres, pretes } = programmes(r, cam);
 
+  const lune = new THREE.DirectionalLight(0xffffff, 2);
+  lune.position.set(38, 46, -30);
+  lune.castShadow = true;
+  lune.shadow.mapSize.setScalar(o.telephone ? 2048 : 3072);
+  Object.assign(lune.shadow.camera, {
+    left: -48,
+    right: 48,
+    top: 48,
+    bottom: -48,
+    near: 5,
+    far: 150,
+  });
+  lune.shadow.bias = -0.0008;
+  lune.shadow.normalBias = 0.05;
+  lune.shadow.radius = 2.2; // bord d'ombre adouci, comme un vrai soleil
+  const jour = new THREE.HemisphereLight(0x7d92c8, 0x6b4a34, 1);
+  const et = etoiles();
+  // Reflets : longs à calculer. Une image vide de même forme tient leur place pendant que les programmes se font.
+  const reflets = new THREE.PMREMGenerator(r); // un seul pour les deux décors : ses programmes ne sont faits qu'une fois
+  const attente = new THREE.Texture({ width: 768, height: 1024 });
+  attente.mapping = THREE.CubeUVReflectionMapping;
+  sc.environment = attente;
+  const lampe = new THREE.PointLight(0xffb866, 0, 9, 1.6);
+  const face = new THREE.DirectionalLight(0xffe9cc, 0);
+  sc.add(lune, jour, et, lampe, face, face.target);
+  const { m, d } = matiereVille(u);
+  const vraies = photos(r);
+  // Le plus lourd est confié en premier, sur un triangle : la vraie ville reprendra le même programme.
+  const patron = new THREE.Mesh(new THREE.BufferGeometry(), m);
+  patron.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
+  patron.geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(9), 3));
+  vraies.habille(patron);
+  prepare(patron, sc);
+  await lire.polices;
+  const L = lettre(o.textes, attente);
+  sc.add(L.G);
+  prepare(L.G, sc);
+
+  const F = await lire.plans;
+  avance(3);
+  const D = F.plan;
   const habillees = new Set(F.pieces.maisons);
   // Trajet : des hauteurs de la Casbah jusqu'à Dar Aziza, juste au-dessus des toits.
   const { g, palais, meta } = batiments(D, habillees);
@@ -134,7 +188,6 @@ export function creerCasbah(
   );
   for (let i = 0; i < ai.count; i++) ai.setZ(i, instant.get(au.getW(i)) ?? 0.5);
 
-  const { m, d } = matiereVille(u);
   const ville = quartiers(g, m);
   for (const q of ville) {
     q.customDepthMaterial = d;
@@ -144,8 +197,10 @@ export function creerCasbah(
   vie.add(...habillage(F.pieces, meta, u, (b) => quand(b.cx / 10, b.cz / 10)));
   const socle = plateau(D, u, (x, z) => quand(x / 10, z / 10));
   sc.add(...ville, socle, vie);
-  const vraies = photos(r);
-  for (const x of [ville[0], socle, vie]) vraies.habille(x);
+  const vit = vivant(D, F.routes, meta, u, (x, z) => quand(x / 10, z / 10), passage, o.telephone);
+  sc.add(vit.G);
+  for (const x of [socle, vie]) vraies.habille(x);
+  for (const x of [socle, vit.G]) prepare(x, sc);
   /** Quartiers proches d'abord (les façades cachées ne sont pas calculées), petits détails lointains ignorés. */
   const trier = (toutes: boolean) => {
     for (const q of ville)
@@ -157,26 +212,8 @@ export function creerCasbah(
     }
   };
 
-  const lune = new THREE.DirectionalLight(0xffffff, 2);
-  lune.position.set(38, 46, -30);
-  lune.castShadow = true;
-  lune.shadow.mapSize.setScalar(o.telephone ? 2048 : 3072);
-  Object.assign(lune.shadow.camera, {
-    left: -48,
-    right: 48,
-    top: 48,
-    bottom: -48,
-    near: 5,
-    far: 150,
-  });
-  lune.shadow.bias = -0.0008;
-  lune.shadow.normalBias = 0.05;
-  const jour = new THREE.HemisphereLight(0x7d92c8, 0x6b4a34, 1);
-  const et = etoiles();
-  const reflets = new THREE.PMREMGenerator(r); // un seul pour les deux décors : ses programmes ne sont faits qu'une fois
-  sc.environment = ciel(reflets);
   const feux = lanternes(F.lanternes, D, u, quand);
-  sc.add(lune, jour, et, feux);
+  sc.add(feux);
 
   const rond = lueur();
   const halo = (couleur: number, t: number) => {
@@ -193,14 +230,10 @@ export function creerCasbah(
     s.scale.setScalar(t);
     return s;
   };
-  const L = lettre(o.textes, studio(reflets));
-  reflets.dispose();
-  const lampe = new THREE.PointLight(0xffb866, 0, 9, 1.6);
   const aura = halo(0xffb060, 3.4);
   const porte = halo(0xffa445, 5);
   porte.position.set(B.x, B.y + 0.6, B.z);
-  const face = new THREE.DirectionalLight(0xffe9cc, 0);
-  sc.add(L.G, lampe, aura, porte, face, face.target);
+  sc.add(aura, porte);
 
   // Traînée dorée
   const NT = o.telephone ? 260 : 420;
@@ -225,12 +258,10 @@ export function creerCasbah(
   const s2 = new THREE.Scene();
   const c2 = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
   c2.position.z = 10;
-  s2.environment = sc.environment;
   s2.environmentIntensity = 0.5;
-  const image = new THREE.Texture(F.cour);
+  const image = new THREE.Texture();
   image.flipY = false; // l'image est déjà retournée par createImageBitmap
   image.colorSpace = THREE.SRGBColorSpace;
-  image.needsUpdate = true;
   const fm = new THREE.MeshBasicMaterial({ toneMapped: false, map: image });
   const fond = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fm);
   fond.position.z = -6;
@@ -239,6 +270,26 @@ export function creerCasbah(
   const p2 = new THREE.PointLight(0xffa850, 12, 14);
   p2.position.set(3, -2.5, 3);
   s2.add(fond, p1, p2, new THREE.AmbientLight(0xffe6cc, 0.55));
+  const pellicule = film(r);
+  // Les petits détails ne se voient que de près, en plein vol : leurs programmes attendront (voir suite).
+  sc.remove(vie);
+  prepare(sc, sc);
+  prepareOmbres(sc, sc);
+  sc.add(vie);
+  prepare(pellicule.scene, pellicule.scene);
+  avance(3);
+  sc.environment = s2.environment = ciel(reflets);
+  const eclat = studio(reflets);
+  reflets.dispose();
+  L.G.traverse((x) => {
+    const m = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (m?.envMap === attente) m.envMap = eclat;
+  });
+  const Im = await lire.images;
+  textures(u, Im);
+  image.image = Im.cour;
+  image.needsUpdate = true;
+  avance(3);
 
   // Définition : une en mouvement (elle baisse jusqu'à tenir 60 images/s), une très fine à l'arrêt.
   let W0 = 1;
@@ -261,7 +312,7 @@ export function creerCasbah(
     cam.updateProjectionMatrix();
     c2.updateProjectionMatrix();
     const H = 32 * Math.tan(THREE.MathUtils.degToRad(17.5));
-    const im = F.cour.width / F.cour.height;
+    const im = Im.cour.width / Im.cour.height;
     const k = Math.max(H * ar, H * im) * 1.04;
     fond.scale.set(k, k / im, 1);
   };
@@ -305,7 +356,7 @@ export function creerCasbah(
     const b = ss(0.27, 0.4, t);
     const c = ss(0.72, 0.8, t);
     const e = ss(0.79, COUPE, t);
-    const ang = 0.12 + ss(0.05, 0.42, t);
+    const ang = 0.12 + ss(0.05, 0.42, t) + vit.tour * (1 - ss(0.25, 0.335, t));
     const large = V(Math.sin(ang) * 58, 40 - aube * 8, Math.cos(ang) * 58).multiplyScalar(
       portrait * (1 - aube * 0.16),
     );
@@ -328,6 +379,18 @@ export function creerCasbah(
     return { suivi, vise, b, c, v };
   };
 
+  // Rendu « film » : il monte doucement à l'arrêt et s'efface dès que ça bouge.
+  let force = 0;
+  let suit = true;
+  let avant = 0;
+  const rend = (s: THREE.Scene, c: THREE.PerspectiveCamera, net: number, T: number) => {
+    const dt = Math.min(0.1, Math.max(0, T - avant));
+    avant = T;
+    force = Math.min(1, Math.max(0, force + (calme && suit ? dt * 1.6 : -dt * 7)));
+    if (force > 0) pellicule.rend(s, c, force, net, s === sc ? 1 : 0, T);
+    else r.render(s, c);
+  };
+
   const dansLaVille = (t: number, T: number) => {
     if (L.G.parent !== sc || t < 0.02) {
       sc.add(L.G);
@@ -335,9 +398,16 @@ export function creerCasbah(
     }
     // au départ, le tour de la ville est déjà bâti : l'enveloppe est posée au milieu
     const pousse = 0.46 + 0.54 * (1 - Math.pow(1 - cl((t - 0.035) / 0.29), 1.5));
-    const nuit = ss(0.18, 0.42, t);
+    const aube = ss(0.05, 0.2, t);
+    const nuit = Math.max(ss(0.22, 0.4, t), vit.nuit);
     u.uPousse.value = pousse;
-    u.uLum.value = ss(0.36, 0.8, t);
+    // au départ la ville dort, lumières allumées ; elles s'éteignent à l'aube et reviennent avec l'enveloppe
+    u.uLum.value = Math.max(
+      ss(0.36, 0.8, t),
+      vit.nuit * (1 - ss(0.27, 0.34, t)),
+      1 - ss(0.05, 0.13, t),
+    );
+    vit.anime(T, t, Math.max(nuit, 1 - aube), u.uEch.value);
     u.uPalais.value = ss(0.72, 0.84, t);
     feux.visible = u.uLum.value > 0; // éteintes, les lanternes ne coûtent rien
     // Pendant la construction, les ombres se recalculent une image sur trois.
@@ -347,9 +417,10 @@ export function creerCasbah(
       dernier = pousse;
       ombre = false;
     }
-    const aube = ss(0.05, 0.2, t);
     fondCiel.lerpColors(CREP, NUIT, Math.max(nuit, 1 - aube));
     brume.color.copy(fondCiel);
+    vit.ciel.uFond.value.copy(fondCiel);
+    vit.ciel.uJour.value = aube * (1 - nuit);
     lune.color.lerpColors(JOUR, LUNE, nuit);
     lune.intensity = (3.6 - nuit * 1.75) * (0.1 + 0.9 * aube);
     jour.intensity = (1.3 - nuit * 0.72) * (0.2 + 0.8 * aube);
@@ -416,8 +487,13 @@ export function creerCasbah(
     }
     trier(r.shadowMap.needsUpdate && pousse === 1);
     cam.updateMatrixWorld();
-    vraies.regle(t, ss(0.3, 0.36, t) * (1 - ss(0.79, 0.84, t)), cam);
-    r.render(sc, cam);
+    vraies.regle(t, ss(0.3, 0.36, t) * (1 - ss(0.79, 0.84, t)), cam, T);
+    rend(
+      sc,
+      cam,
+      t < 0.06 || b > 0 ? cam.position.distanceTo(L.G.position) : cam.position.length(),
+      T,
+    );
   };
 
   const dansLaCour = (t: number, T: number) => {
@@ -438,9 +514,11 @@ export function creerCasbah(
     p2.intensity = 11 + Math.sin(T * 7) * 1.5 + Math.sin(T * 11.3) * 1.2;
     fm.color.setScalar(0.92 - ouvert * 0.42);
     fond.position.z = -6 + ss(COUPE, 1, t) * 0.7;
-    r.render(s2, c2);
+    rend(s2, c2, 10, T);
   };
 
+  await pretes();
+  avance(3);
   let images = 0;
   let duree = 0;
   return {
@@ -453,17 +531,24 @@ export function creerCasbah(
     },
     carte: L.dessine,
     apercu: L.apercu,
-    async prepare() {
-      const cachees: THREE.Object3D[] = [];
-      sc.traverse((x) => {
-        if (!x.visible) cachees.push(x);
-      });
-      for (const x of cachees) x.visible = true;
-      await r.compileAsync(sc, cam).catch(() => {});
-      for (const x of cachees) x.visible = false;
+    async suite() {
+      // un par un, pour ne pas gêner l'ouverture de la porte
+      const faits = new Set<unknown>();
+      const lots: [THREE.Object3D, THREE.Scene][] = [];
+      for (const x of vie.children) lots.push([x, sc]);
+      for (const x of [fond, ...L.G.children]) lots.push([x, s2]);
+      for (const [x, dans] of lots) {
+        const cle = (x as THREE.Mesh).material ?? x;
+        if (faits.has(cle)) continue;
+        faits.add(cle);
+        prepare(x, dans);
+        await pretes();
+      }
+      prepareOmbres(vie, sc);
+      await pretes();
     },
     photo(t, im) {
-      const vu = [L.G, aura, traine, porte, et, feux].map((x) => [x, x.visible] as const);
+      const vu = [L.G, aura, traine, porte, et, feux, vit.G].map((x) => [x, x.visible] as const);
       for (const [x] of vu) x.visible = false;
       for (const x of vie.children) x.visible = true;
       const pousse = u.uPousse.value;
@@ -488,6 +573,9 @@ export function creerCasbah(
       if (f2) dansLaCour(x, T);
       else dansLaVille(x, T);
     },
+    tourne: vit.tourne,
+    nuit: vit.veutNuit,
+    touche: (x, y, T) => vit.touche(x, y, cam, T),
     repos(oui) {
       if (oui === calme) return;
       calme = oui;
@@ -500,10 +588,14 @@ export function creerCasbah(
       if (++images < (calme ? 8 : 20)) return;
       const moyenne = duree / images;
       images = duree = 0;
-      if (moyenne < (calme ? 48 : 18.5)) return;
+      if (moyenne < (calme ? 22 : 18.5)) return;
       const q = calme ? qRepos : fin ? qCarte : qVille;
-      const n = Math.max(calme ? 1 : fin ? 0.8 : 0.66, Math.min(ecran, q) * 0.86);
-      if (n >= q) return;
+      const n = Math.max(calme ? 0.9 : fin ? 0.8 : 0.66, Math.min(ecran, q) * 0.86);
+      if (n >= q) {
+        // même au plus léger, l'appareil peine à l'arrêt : on garde l'image simple
+        if (calme) suit = false;
+        return;
+      }
       if (calme) qRepos = n;
       else if (fin) qCarte = n;
       else qVille = n;

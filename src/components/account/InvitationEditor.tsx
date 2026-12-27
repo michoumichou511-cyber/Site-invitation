@@ -7,6 +7,15 @@ import {
   removeInvitationPhoto,
   updateInvitation,
 } from "@/actions/client/updateInvitation";
+import {
+  detailErrors,
+  editedConfig,
+  retitle,
+  toDetailsDraft,
+  withLandmark,
+  type DetailErrors,
+  type ProgramTitles,
+} from "@/components/order/details";
 import { dataUrlToFile, toOrderDraft, type WizardDraft } from "@/components/order/draft";
 import {
   BilingualField,
@@ -20,15 +29,18 @@ import {
   Toggle,
 } from "@/components/order/fields";
 import { compressPhoto } from "@/components/order/image";
+import { LandmarkField, MoreInfo } from "@/components/order/MoreInfo";
 import { PlacePicker } from "@/components/order/PlacePicker";
 import { previewViewModel } from "@/components/order/preview";
 import { PROGRAM_TYPES } from "@/db/schema";
 import { useRouter } from "@/i18n/navigation";
 import { formatHijri } from "@/invitation/engine/dates";
+import type { BaseConfig } from "@/invitation/engine/config";
 import type { Dicts } from "@/invitation/engine/i18n";
 import { InvitationApp } from "@/invitation/engine/InvitationApp";
 import { THEMES } from "@/invitation/themes";
 import { ImageCardButton } from "./ImageCardButton";
+import { firstDate, todayInAlgiers } from "@/lib/orders/details";
 import { algiersToUtc } from "@/lib/orders/draft";
 
 export type EditorState = WizardDraft & {
@@ -43,12 +55,17 @@ export type EditorState = WizardDraft & {
 export function InvitationEditor({
   invitationId,
   initial,
+  stored,
+  programTitles,
   dicts,
   slug,
   link,
 }: {
   invitationId: string;
   initial: EditorState;
+  /** Config enregistrée : ce que l'éditeur ne montre pas est gardé. */
+  stored: BaseConfig;
+  programTitles: ProgramTitles;
   dicts: Dicts;
   slug: string;
   link: string;
@@ -65,14 +82,43 @@ export function InvitationEditor({
   const labels = { fr: o("inFrench"), ar: o("inArabic") };
   const theme = THEMES[s.templateSlug]?.theme;
 
-  const vm = useMemo(() => previewViewModel(s, locale, s.musicSrc), [s, locale]);
+  const [errors, setErrors] = useState<DetailErrors>({});
+  // Une seule date limite : celle qui ferme les réponses est aussi celle que lisent les invités.
+  const draft = useMemo(
+    () => ({ ...s, details: { ...(s.details ?? toDetailsDraft()), replyBy: s.rsvpDeadline } }),
+    [s],
+  );
+  const vm = useMemo(
+    () => previewViewModel(draft, locale, s.musicSrc),
+    [draft, locale, s.musicSrc],
+  );
 
-  const save = () =>
+  // L'erreur de date limite s'affiche sous son propre champ, hors du groupe facultatif.
+  const groupErrors: DetailErrors = { age: errors.age, endTime: errors.endTime };
+  const save = () => {
+    // Une fête ou une date limite déjà passée reste modifiable. La date limite n'est comparée à la
+    // fête que si l'une des deux a changé : une ancienne invitation peut toujours être enregistrée.
+    const changed =
+      s.rsvpDeadline !== initial.rsvpDeadline || firstDate(s.events) !== firstDate(initial.events);
+    const late = changed && s.rsvpDeadline > firstDate(s.events);
+    const { age, endTime } = detailErrors(s.details, s.events, s.eventType, todayInAlgiers());
+    const found: DetailErrors = {
+      ...(age && { age }),
+      ...(endTime && { endTime }),
+      ...(late && { replyBy: "replyByLate" }),
+    };
+    setErrors(found);
+    if (Object.keys(found).length) {
+      setMsg({ ok: false, text: o("fixErrors") });
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(),
+      );
+      return;
+    }
     start(async () => {
-      const draft = toOrderDraft(s);
       const r = await updateInvitation({
         invitationId,
-        config: draft.config,
+        config: editedConfig(stored, toOrderDraft(draft).config),
         events: s.events.map((e, i) => ({ ...e, id: s.eventIds[i] ?? null })),
         discreet: s.discreet,
         rsvpOpen: s.rsvpOpen,
@@ -86,6 +132,7 @@ export function InvitationEditor({
       );
       if (r.ok) router.refresh();
     });
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -136,9 +183,10 @@ export function InvitationEditor({
                     {...p}
                     className={inputClass}
                     value={m.type}
-                    onChange={(e) =>
-                      set({ type: e.target.value as (typeof PROGRAM_TYPES)[number] })
-                    }
+                    onChange={(e) => {
+                      const type = e.target.value as (typeof PROGRAM_TYPES)[number];
+                      set({ type, title: retitle(m.title, type, programTitles) });
+                    }}
                   >
                     {PROGRAM_TYPES.map((p) => (
                       <option key={p} value={p}>
@@ -185,6 +233,10 @@ export function InvitationEditor({
                 maxLength={200}
                 onChange={(address) => set({ address })}
               />
+              <LandmarkField
+                value={m.landmark}
+                onChange={(landmark) => update({ events: withLandmark(s.events, i, landmark) })}
+              />
               <TextField
                 label={o("mapsUrl")}
                 help={m.mapsUrl ? undefined : o("mapsHelp")}
@@ -221,7 +273,7 @@ export function InvitationEditor({
                   {
                     ...s.events[s.events.length - 1],
                     type: "henne",
-                    title: { fr: o("programTypes.henne"), ar: "" },
+                    title: { ...programTitles.henne },
                   },
                 ],
                 eventIds: [...s.eventIds, null],
@@ -231,6 +283,13 @@ export function InvitationEditor({
             {o("addMoment")}
           </button>
         )}
+
+        <MoreInfo
+          draft={s}
+          errors={groupErrors}
+          hideReplyBy
+          onChange={(details) => update({ details })}
+        />
 
         <Toggle
           label={o("basmala")}
@@ -379,6 +438,7 @@ export function InvitationEditor({
             label={t("deadline")}
             type="date"
             value={s.rsvpDeadline}
+            error={errors.replyBy && o(`more.${errors.replyBy}`)}
             onChange={(rsvpDeadline) => update({ rsvpDeadline })}
           />
           <TextField

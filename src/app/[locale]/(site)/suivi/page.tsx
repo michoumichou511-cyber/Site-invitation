@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { trackOrder } from "@/actions/trackOrder";
 import { PaymentForm } from "@/components/order/PaymentForm";
 import { OrderRecap } from "@/components/order/OrderRecap";
+import { ShareInvitation } from "@/components/order/ShareInvitation";
 import { getEnv } from "@/db";
 import { TRACK_STEPS } from "@/lib/orders/status";
 
@@ -33,6 +34,8 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
     }).format(ms);
   const current = order ? TRACK_STEPS.indexOf(order.status) : -1;
   const refused = order?.payment?.status === "refuse";
+  // On ne propose d'envoyer l'invitation aux invités qu'une fois livrée.
+  const ready = order?.status === "livree" || order?.status === "terminee";
 
   return (
     <main className="sheet space-y-6">
@@ -116,6 +119,7 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
               {t("seeInvitation")}
             </a>
           )}
+          {order.invitationUrl && ready && <ShareInvitation path={order.invitationUrl} />}
           {order.canUploadReceipt && (
             <>
               <OrderRecap
@@ -123,7 +127,6 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
                 templateName={order.templateName[lang]}
                 pack={order.pack}
                 amountDa={order.amountDa}
-                locale={locale}
               />
               {refused && <h2 className="text-xl text-cedar">{t("resend")}</h2>}
               <PaymentForm code={order.code} turnstileSiteKey={env.TURNSTILE_SITE_KEY || null} />

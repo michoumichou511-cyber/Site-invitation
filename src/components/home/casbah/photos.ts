@@ -33,9 +33,16 @@ vec4 photoVraie(vec3 v){
 void main() {
   if (poids.x < 0.) { gl_FragColor = vec4(vViewPosition.z, 0., 0., 1.); return; }
   vec4 vraie = photoVraie(-vViewPosition);
-  if (vraie.a > .96) { gl_FragColor = vec4(vraie.rgb, 1.); return; }`;
+  // seulement si les quatre pixels voisins sont couverts : sinon leur relief se calcule sur du vide (points noirs)
+  if (vraie.a - fwidth(vraie.a) > .96) { gl_FragColor = vec4(vraie.rgb, 1.); return; }`;
 
-type Prise = { t: number; m: THREE.Matrix4; z: THREE.WebGLRenderTarget; f: THREE.Texture };
+type Prise = {
+  t: number;
+  m: THREE.Matrix4;
+  z: THREE.WebGLRenderTarget;
+  f: THREE.Texture;
+  vie: number;
+};
 
 export function photos(r: THREE.WebGLRenderer) {
   const u = {
@@ -49,6 +56,7 @@ export function photos(r: THREE.WebGLRenderer) {
     poids: { value: new THREE.Vector3() },
   };
   const prises: Prise[] = [];
+  let avant = 0;
   /** Ajoute la projection à une matière éclairée de three.js, sans toucher à son propre programme. */
   const pose = (m: THREE.Material) => {
     const avant = m.onBeforeCompile;
@@ -116,20 +124,31 @@ export function photos(r: THREE.WebGLRenderer) {
         m: new THREE.Matrix4().multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse),
         z,
         f,
+        vie: 0,
       });
       prises.sort((a, b) => a.t - b.t);
     },
     /** Avant chaque image : les deux prises les plus proches du moment t, et leur part. */
-    regle(t: number, force: number, cam: THREE.Camera) {
+    regle(t: number, force: number, cam: THREE.Camera, T: number) {
+      const dt = Math.min(0.1, Math.max(0, T - avant));
+      avant = T;
       u.mC.value.copy(cam.matrixWorld);
       const n = prises.length;
       u.poids.value.set(0, 0, n ? force : 0);
       if (!n) return;
       let i = 0;
       while (i < n - 1 && prises[i + 1].t <= t) i++;
-      const a = prises[i];
+      let a = prises[i];
       const b = prises[Math.min(n - 1, i + 1)];
-      const e = a === b ? 0 : Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)));
+      let e = a === b ? 0 : Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)));
+      // Une image arrivée pendant que le visiteur est déjà là apparaît en fondu, jamais d'un coup.
+      if (force > 0) b.vie = Math.min(1, b.vie + dt * 1.8);
+      else for (const q of prises) q.vie = 1;
+      if (a !== b) e *= b.vie;
+      else if (b.vie < 1 && i > 0) {
+        a = prises[i - 1];
+        e = b.vie;
+      } else u.poids.value.z = force * b.vie;
       u.fA.value = a.f;
       u.zA.value = a.z.texture;
       u.mA.value = a.m;

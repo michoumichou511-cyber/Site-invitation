@@ -98,10 +98,10 @@
 .cb-styles button {
   display: grid;
   place-items: center;
-  min-height: 54px;
+  min-height: 48px;
   padding-inline: 20px;
-  border-radius: 12px;
-  font-size: 1.0625rem;
+  border-radius: 999px;
+  font-size: 1rem;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
@@ -145,6 +145,67 @@
 .cb-vue[data-etape="vol"] .cb-passer {
   opacity: 1;
   visibility: visible;
+}
+.cb-vue {
+  touch-action: pan-y;
+}
+.cb-vue[data-ville="oui"] {
+  cursor: grab;
+}
+.cb-vue[data-tient="oui"] {
+  cursor: grabbing;
+  user-select: none;
+}
+/* La ville répond : on la tourne, on la touche, on choisit le jour ou la nuit. */
+.cb-jour,
+.cb-geste {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease-out,
+    visibility 0.25s,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cb-piste[data-etat="direct"] .cb-vue[data-ville="oui"] :is(.cb-jour, .cb-geste) {
+  opacity: 1;
+  visibility: visible;
+}
+.cb-piste[data-etat="direct"] .cb-vue[data-essaye="oui"] .cb-geste {
+  opacity: 0;
+}
+.cb-jour {
+  inset-inline-start: 14px;
+  top: var(--haut);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 14px 18px;
+  border: 1px solid rgba(226, 189, 124, 0.5);
+  border-radius: 999px;
+  background: rgba(16, 22, 42, 0.86);
+  color: #fff4e0;
+  font-family: var(--font-body-family), sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cb-jour svg {
+  fill: none;
+  stroke: #e2bd7c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cb-geste {
+  inset-inline: 22px;
+  bottom: calc(var(--bas) + 1.2svh);
+  text-align: center;
+  font-family: var(--font-body-family), sans-serif;
+  font-size: 1rem;
+  text-shadow: 0 1px 8px rgba(4, 6, 16, 0.95);
+  pointer-events: none;
 }
 .cb-eclat {
   position: absolute;
@@ -226,6 +287,10 @@
 .cb-piste:not([data-etat]) .cb-vue[data-etape="vol"] .cb-attente {
   opacity: 0.9;
 }
+/* Pendant le chargement, « La ville arrive… » prend la place de la phrase. */
+.cb-piste:not([data-etat]) .cb-phrase {
+  visibility: hidden;
+}
 .cb-credit {
   padding: 14px 20px;
   background: #060a1a;
@@ -278,7 +343,7 @@
   background: linear-gradient(rgba(6, 8, 18, 0.85), rgba(6, 8, 18, 0.1) 45%, rgba(6, 8, 18, 0.74));
 }
 .cb-piste[data-etat="fixe"]
-  :is(.cb-saisie, .cb-phrase, .cb-fin, .cb-passer, .cb-barre, .cb-attente) {
+  :is(.cb-saisie, .cb-phrase, .cb-fin, .cb-passer, .cb-barre, .cb-attente, .cb-jour, .cb-geste) {
   display: none;
 }
 .cb-piste[data-etat="fixe"] .cb-fixe {
@@ -299,7 +364,8 @@
   .cb-piste {
     height: 100svh;
   }
-  .cb-vue :is(.cb-saisie, .cb-phrase, .cb-fin, .cb-passer, .cb-barre, .cb-attente) {
+  .cb-vue
+    :is(.cb-saisie, .cb-phrase, .cb-fin, .cb-passer, .cb-barre, .cb-attente, .cb-jour, .cb-geste) {
     display: none;
   }
   .cb-vue .cb-fixe {

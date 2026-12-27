@@ -37,9 +37,13 @@ export async function adminLogin(
   return page;
 }
 
-export async function visitorOrder(page: Page, names = { first: "Rayan", second: "Ines" }) {
+export async function visitorOrder(
+  page: Page,
+  names = { first: "Rayan", second: "Ines" },
+  pack?: string,
+) {
   await fillWizard(page, names);
-  const code = await orderToPayment(page);
+  const code = await orderToPayment(page, pack);
   await sendReceipt(page);
   await expect(page).toHaveURL(/\/commander\/merci/);
   return code;
@@ -50,8 +54,9 @@ export async function publishFlow(
   page: Page,
   admin: Page,
   names: { first: string; second: string },
+  pack?: string,
 ) {
-  const code = await visitorOrder(page, names);
+  const code = await visitorOrder(page, names, pack);
   await admin.goto("/fr/admin/paiements");
   await admin
     .getByTestId("payment")

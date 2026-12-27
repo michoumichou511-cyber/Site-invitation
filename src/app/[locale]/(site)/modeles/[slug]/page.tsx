@@ -7,7 +7,8 @@ import { TemplateCard } from "@/components/site/TemplateCard";
 import { Link } from "@/i18n/navigation";
 import { SITE, waLink } from "@/config/site";
 import { DEMOS } from "@/invitation/demos";
-import { getCatalog } from "@/lib/catalog";
+import { formatDa, getCatalog } from "@/lib/catalog";
+import { startingAmount } from "@/lib/orders/pricing";
 
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
@@ -59,7 +60,7 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
             ))}
           </ul>
           <p className="text-ink-soft">
-            {c("from", { price: c("da", { amount: item.basePriceDa.toLocaleString("fr-FR") }) })}
+            {c("from", { price: c("da", { amount: formatDa(startingAmount(item)) }) })}
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Link href={`/commander?modele=${item.slug}`} className="btn btn-primary sheen px-7">
@@ -106,7 +107,7 @@ export default async function TemplatePage({ params }: PageProps<"/[locale]/mode
       </section>
 
       <h2 className="h-section mx-auto max-w-site px-4">{t("packs")}</h2>
-      <Packs showTitle={false} />
+      <Packs showTitle={false} model={item} />
 
       {others.length > 0 && (
         <section className="mx-auto max-w-site px-4 py-14">

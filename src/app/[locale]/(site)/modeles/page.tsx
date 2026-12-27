@@ -23,7 +23,7 @@ export default async function CatalogPage({
   const items = await getCatalog();
   return (
     <main className="aurora-page mx-auto max-w-site px-4 py-10" data-hue="212">
-      <h1 className="text-[36px] text-cedar md:text-[56px]">{t("title")}</h1>
+      <h1 className="text-[32px] text-cedar md:text-[56px]">{t("title")}</h1>
       <p className="mt-2 max-w-prose text-ink-soft">{t("lead")}</p>
       <CatalogGrid
         items={items}

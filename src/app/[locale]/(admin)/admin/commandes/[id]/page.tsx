@@ -66,7 +66,7 @@ export default async function AdminOrderPage({
             <h2 className="text-xl text-cedar">{t("order.invitation")}</h2>
             <p>
               {template.name[lang]} · {o(`statuses.${order.status}`)} · {order.pack} ·{" "}
-              {formatDa(order.amountDa, locale)} DA
+              {formatDa(order.amountDa)} DA
             </p>
             <p className={invitation.isPublished ? "text-zellige" : "text-ink-soft"}>
               {invitation.isPublished ? t("order.published") : t("order.unpublished")}
@@ -97,7 +97,7 @@ export default async function AdminOrderPage({
                 className="flex flex-wrap items-center justify-between gap-2 border-t border-wall pt-2"
               >
                 <span>
-                  {fmt.format(p.createdAt)} · {p.method} · {formatDa(p.amountDa, locale)} DA ·{" "}
+                  {fmt.format(p.createdAt)} · {p.method} · {formatDa(p.amountDa)} DA ·{" "}
                   <b>{p.status}</b>
                   {p.refusalReason && (
                     <span className="block text-sm text-danger">{p.refusalReason}</span>

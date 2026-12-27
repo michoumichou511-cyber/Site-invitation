@@ -1,14 +1,16 @@
 import type { ThemeDefinition } from "../../engine/theme";
+import { CARTES } from "../cartes";
 
 /**
- * Bordeaux soie : satin bordeaux, roses sombres et cadre baroque doré, photographiques.
- * Table de scrapbook (layouts/Scrapbook.tsx) et ouverture en lettre ; décors générés avec Canva
- * dans public/themes/bordeaux-soie/. Contrastes mesurés sur la palette (≥ 4,5:1).
+ * Bordeaux soie : satin bordeaux, roses sombres et arche dorée sur papier, photographiques.
+ * Carte plein écran faite dans Canva (layouts/Carte.tsx, décor « mariage » de themes/cartes.ts)
+ * et ouverture en photo : enveloppe cachetée (public/themes/bordeaux-soie/scene.webp). Contrastes ≥ 4,5:1.
  */
 export const bordeauxSoieTheme: ThemeDefinition = {
   slug: "bordeaux-soie",
-  opener: "letter",
-  layout: "scrapbook",
+  opener: "photo",
+  layout: "carte",
+  carte: CARTES.mariage,
   art: "bordeaux-soie",
   tone: "love",
   defaultPalette: "classique",
